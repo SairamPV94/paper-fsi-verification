@@ -124,7 +124,7 @@ This is a consistency check of the two implementations, not a bound on the itera
 Conversely, a difference in solution quality between couplings need not come from the coupling algorithm: in the ring added-mass problem the amplitude loss of IQN-ILS came from its zero-gradient interface pressure condition, and with the full condition the two couplings agree (Section~\ref{sec:ring}).
 Which coupling is cheaper is case dependent: IQN-ILS in the ring added-mass problem, Turek--Hron FSI3 and, narrowly, the Womersley tube, and Robin--Neumann in the 3-D pressure-pulse tube.
 In FSI3 (L1) IQN-ILS needed $5.05$ coupling iterations per step on average against $8.85$ for Robin--Neumann, and its coupled phase took $9.3$ against $13.2\,\mathrm{h}$ on the same hardware (Section~\ref{sec:fsi23}); a Robin--Neumann iteration was about $20\%$ cheaper, so the wall-time ratio of $1.4$ is smaller than the iteration ratio of $1.75$.
-The Robin--Neumann iterations converged without relaxation or quasi-Newton acceleration. For the squeeze modes of the flag, which is wetted on both sides, the Robin condition with a single impedance estimate predicts a best contraction factor of about $0.3$ per iteration; at that rate about eleven iterations reduce the residual by six orders of magnitude, close to the eight to eleven observed once the oscillation has developed.
+The Robin--Neumann iterations converged without relaxation or quasi-Newton acceleration.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Published references and model-form differences}\label{sec:published_reliability}
