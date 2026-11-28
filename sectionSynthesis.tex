@@ -119,10 +119,12 @@ Where the all-measure test could not be met there, the cause was the unconverged
 Without such repeats, neither outcome could have been known in advance.
 
 \emph{Internal agreement is not external verification.}
-IQN-ILS and Robin--Neumann agree to $4\times10^{-4}\%$ (ring added-mass frequency), $2.1\times10^{-4}$ (Womersley tube), $0.01\%$ (FSI1) and $0.07\%$ (3-D pressure-pulse tube).
+IQN-ILS and Robin--Neumann agree to $4\times10^{-4}\%$ (ring added-mass frequency), $2.1\times10^{-4}$ (Womersley tube), $0.01\%$ (FSI1), $0.002\%$ (FSI3, L1) and $0.07\%$ (3-D pressure-pulse tube).
 This is a consistency check of the two implementations, not a bound on the iterative error of either, since both can share an incomplete field solve and their discrete interface conditions differ, and it says nothing about the shared discretisation error.
 Conversely, a difference in solution quality between couplings need not come from the coupling algorithm: in the ring added-mass problem the amplitude loss of IQN-ILS came from its zero-gradient interface pressure condition, and with the full condition the two couplings agree (Section~\ref{sec:ring}).
-Which coupling is cheaper is case dependent: IQN-ILS in the ring added-mass problem and, narrowly, the Womersley tube, and Robin--Neumann in the 3-D pressure-pulse tube.
+Which coupling is cheaper is case dependent: IQN-ILS in the ring added-mass problem, Turek--Hron FSI3 and, narrowly, the Womersley tube, and Robin--Neumann in the 3-D pressure-pulse tube.
+In FSI3 (L1) IQN-ILS needed $5.05$ coupling iterations per step on average against $8.85$ for Robin--Neumann, and its coupled phase took $9.3$ against $13.2\,\mathrm{h}$ on the same hardware (Section~\ref{sec:fsi23}); a Robin--Neumann iteration was about $20\%$ cheaper, so the wall-time ratio of $1.4$ is smaller than the iteration ratio of $1.75$.
+The Robin--Neumann iterations converged without relaxation or quasi-Newton acceleration.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Published references and model-form differences}\label{sec:published_reliability}
