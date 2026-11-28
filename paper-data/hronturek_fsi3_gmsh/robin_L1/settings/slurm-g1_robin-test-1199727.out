@@ -1,0 +1,13 @@
+sonic81.compute
+Model name:                              INTEL(R) XEON(R) GOLD 6542Y
+Fri 27 Nov 21:06:55 GMT 2026
+/scratch/pcardiff/OpenFOAM/gmshpart-v2512/platforms/linux64GccDPInt32Opt/bin/solids4Foam
+endTime         2;
+startFrom       startTime;
+stage A exit=0
+Fri 27 Nov 21:31:21 GMT 2026
+switched 48 files at t = 2
+endTime         2.1;
+startFrom       latestTime;
+stage B exit=0
+Fri 27 Nov 21:57:42 GMT 2026

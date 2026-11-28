@@ -16,6 +16,7 @@ its own statistics driver.
 | `window_sensitivity.csv` | The five-period window slid back period by period (window end 4.55–5.84 s), per level. |
 | `compute_orders.py` | `python3 compute_orders.py g123.csv > orders.csv` (standard library only). |
 | `sensitivity_L1/` | Level-1 coupling-tolerance (1e-7) and time-step (1e-4 s) checks; own README. |
+| `robin_L1/` | Level-1 Robin–Neumann run against the IQN-ILS baseline (QoIs, iterations, wall time, audit); own README. |
 
 ## Analysis command
 
@@ -151,10 +152,19 @@ On level 1, a coupling tolerance of 1e-7 (job 1191796) and a halved time step Δ
 0.04–1.8 %. These replace, in the paper, the coupling studies of the uniform block-structured
 family. Details in `sensitivity_L1/README.md`.
 
+## Coupling comparison (`robin_L1/`)
+
+On level 1, Robin–Neumann coupling (acceleration-only `elasticWallPressure` with a secant
+coefficient, `elasticWallVelocity`, unrelaxed fixed-point iterations; same tolerance 1e-6 and
+all-measure test; Sonic jobs 1199727 and 1202503) from the same t = 2 s state as the baseline:
+every QoI agrees with IQN-ILS to ≤ 0.002 %, at 8.85 iterations per step (max 18) against 5.05
+(max 20) and 13.2 h against 9.3 h for the coupled phase on 24 ranks. All 21 000 coupled steps met
+every criterion. Details in `robin_L1/README.md`.
+
 ## Not done on this family
 
-No time-step study on the finer levels (Δt is scaled with h), no coupling-algorithm comparison,
-no solid-only refinement and no second-code solution. The second-solid-code run on the ring+box
+No time-step study on the finer levels (Δt is scaled with h), no coupling-algorithm comparison
+on levels 2–3 (level 1: `robin_L1/`), no solid-only refinement and no second-code solution. The second-solid-code run on the ring+box
 1x′ mesh (`fsi3_precice_calculix/`) is on another mesh.
 
 ## History figure (`figure/`, Fig. `fig:fsi3_histories`)
