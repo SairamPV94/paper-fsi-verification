@@ -22,6 +22,43 @@ Ground rules:
 
 ---
 
+## 0. Suite membership: author decisions (2026-11-29)
+
+Applied in `sectionSynthesis.tex` (`tab:suite_tiers`, `sec:core_suite`,
+`sec:extended_suite`) and `sectionBenchmarkSuite.tex`:
+
+- **mokLidDrivenCavity: core suite.** The case relaxes the non-final PIMPLE
+  outer correctors (p 0.3, U 0.7, final corrector unrelaxed, residual
+  control); the all-measure test is then met in every step on every level,
+  and the QoIs change by at most 0.18 % against the unrelaxed values of
+  `tab:mok`. The tutorial change is a separate solids4foam PR (in
+  preparation). IQN-ILS vs Aitken quantified on 32² (all-measure: 1e-6 m;
+  either-measure: ≤ 0.026 % in the QoIs; source
+  `claude-runs/drafts/mok_collapsible_checks.md` §2).
+- **cavityFlexibleBottom: core suite.**
+- **beamInCrossFlow: extended suite, category C, no L5.** The text states
+  that the observed order has not been shown to stabilise.
+- **Manufactured FSI solution: core suite**, presented as the transient FSI
+  case with an exact solution at large deformation. The table footnote
+  points to solids4foam PR #775
+  (`tutorials/fluidSolidInteraction/manufacturedSolutionFSI`), highlighted
+  until the PR is merged.
+- **Hessenthaler flap: extended suite** with a mesh-sensitivity statement.
+
+Still open:
+
+- 3dTube: the fourth three-dimensional level (running; due 30 Nov 2026) sets
+  its status in `tab:suite_tiers` (`\todo` at the end of `sec:extended_suite`).
+- Tutorial follow-up (not a paper item): the mokLidDrivenCavity driver's
+  group-B envelope still includes the Kratos tutorial example until the
+  fixed-opening reference is merged into the tutorial.
+- beamInCrossFlow viscous-term check (`sec:beam`): the refinement factor of
+  the second mesh of the PR #777 test (Sonic, `mwp721/sonic_tests/beam/*_m2`)
+  is not recorded; both runs compare the tip displacement at t = 1 s.
+- 3dTube digitisation: pixel width of Fig. 5.6 of the Eken (2016) thesis
+  (the Lozovskiy et al. 2019 figure is done: 0.046 ms and 0.58/0.73e-6 m per
+  pixel).
+
 ## 1. Highest priority (needed to support or settle current main-text claims)
 
 | # | Case | Computation | Why it matters |
@@ -60,7 +97,7 @@ must contain no numbers until this exists.
 | S1 | Hron–Turek FSI1 | 4x level (>14 h on 3 ranks). | Gives a reference-free order for u_y. Until then, write "converging towards Featflow". |
 | S2 | collapsibleChannel | Δt study on fluid level 3 or 4. | The finer-mesh temporal error is unmeasured. |
 | S3 | Hron–Turek FSI3 | Independent Δt study on 2x. | There is no separate Δt study for FSI2/3. |
-| S4 | mokLidDrivenCavity | Diagnose the 128² divergence. Compute Richardson estimates for peak and trough, and quantify the IQN-ILS vs Aitken difference. | The trough order (<0.5) is poorly established. |
+| S4 | mokLidDrivenCavity | **Done (2026-11-29)** except Richardson estimates (not made: not asymptotic). Diagnose the 128² divergence. Compute Richardson estimates for peak and trough, and quantify the IQN-ILS vs Aitken difference. | The trough order (<0.5) is poorly established. |
 | S5 | cavityFlexibleBottom | Partitioned level 4 at reduced pseudo-Δt, a pseudo-Δt check and a coupling comparison. Explain the ~5% u_y offset at equal F_y by diffing the set-up against Tuković (2018). | This is the rehabilitation route, together with a COMSOL reference. Partitioned evidence only. Update 2026-10-26: COMSOL (PR #12) is within about 0.5% of the solids4foam StVK solution once its 0.7% higher force is allowed for; Tuković forces, corrected to per unit depth, match solids4foam to 0.01%. See `cavity_plate_material_law_findings.md`. |
 | S6 | blobInTreacle | Time study below Δt = 0.03125 s with tolerances tightened by about two decades. | The present orders (2.4–2.5) are super-nominal and limited by the tolerance floor. |
 | S7 | ringAddedMass | Investigate the mesh-dependent IQN-ILS amplitude loss. | Links to item 4. |
@@ -90,7 +127,7 @@ Missing from `bibliography.bib` (marked `\citetodo{}`):
 - Formaggia et al. (2001); Fernández & Moubachir (2005).
 - Liu et al., arXiv:1401.0082.
 - Hessenthaler et al. (2017, IJNMBE) and the companion numerical paper(s).
-- The citable source of the Featflow FSI tables, as distinct from the Turek & Hron (2006) summary values.
+- ~~The citable source of the Featflow FSI tables~~ Done: `FeatflowFSI`, `FeatflowCFD`, `FeatflowCSM` (web pages, accessed 29 Nov 2026) and `Turek2010`.
 
 Checks:
 
