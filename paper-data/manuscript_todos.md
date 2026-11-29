@@ -55,9 +55,10 @@ Still open:
 - beamInCrossFlow viscous-term check (`sec:beam`): the refinement factor of
   the second mesh of the PR #777 test (Sonic, `mwp721/sonic_tests/beam/*_m2`)
   is not recorded; both runs compare the tip displacement at t = 1 s.
-- 3dTube digitisation: pixel width of Fig. 5.6 of the Eken (2016) thesis
-  (the Lozovskiy et al. 2019 figure is done: 0.046 ms and 0.58/0.73e-6 m per
-  pixel).
+- ~~3dTube digitisation: pixel width of Fig. 5.6 of the Eken (2016) thesis~~
+  Done (29 Nov 2026): 0.022 ms and 0.24/0.27e-6 m per pixel (Lozovskiy et al.
+  2019: 0.046 ms and 0.58/0.73e-6 m); see
+  `3dtube_level3_corrected_ecore/figure/data/reference/Eken2016_fig5.6_pixel_scale.md`.
 
 ## 1. Highest priority (needed to support or settle current main-text claims)
 

@@ -35,12 +35,12 @@ Appendix~\ref{app:reference_values} collects the recommended reference values of
 		manufactured FSI$^\S$ & 2-D & transient & large & A & 4 & scaled & Aitken/RN/QM$^\ddagger$ \\
 		collapsibleChannel & 2-D & transient & large & B & 4 (fluid) & 4 & IQN-ILS/RN; $\rho_S$ sweep \\
 		Turek--Hron FSI1 & 2-D & steady & large & B & 4 & 2 & IQN-ILS/RN \\
-		Turek--Hron FSI3 & 2-D & self-excited & large & B & 3 & scaled; 2 (L1) & tolerance pair (L1) \\
+		Turek--Hron FSI3 & 2-D & self-excited & large & B & 3 & scaled; 2 (L1) & IQN-ILS/RN; tolerance pair (L1) \\
 		mokLidDrivenCavity & 2-D & periodic (forced) & large & B & 4 & 3 & IQN-ILS/Aitken \\
 		cavityFlexibleBottom & 2-D & steady & large & B & 4 & scaled & QM$^\ddagger$ \\
 		Turek--Hron FSI2 & 2-D & self-excited & large & C & 2 & scaled & tolerance sweep \\
 		beamInCrossFlow & 3-D & steady & small & C & 4 & -- & tolerance sweep \\
-		3dTube & 3-D & transient pulse & small & D & 3 & scaled & IQN-ILS/RN \\
+		3dTube & 3-D & transient pulse & small & D & 3; 4 (axisym.) & scaled & IQN-ILS/RN \\
 		Hessenthaler & 3-D & steady (Phase I) & large & D & 3 (fluid) & -- & IQN-ILS/QM$^\ddagger$ \\
 		blobInTreacle & 2-D & trans.\,$\to$\,steady & large & D & 4 & 4 & none \\
 		\bottomrule
@@ -1011,7 +1011,7 @@ All coupling criteria were met at every step (mean 4.8, 3.9 and 3.2 coupling ite
 The point-A QoIs on L3 are also collected in Table~\ref{tab:refvals_3dtube} (Appendix~\ref{app:reference_values}).
 
 The published BDF1 curves in Fig.~\ref{fig:3dtube_histories} were extracted from raster figures, averaged over five pixel columns and resampled at the published time step, $0.1\,\mathrm{ms}$; the extracted curves are in \texttt{paper-data/3dtube\_level3\_corrected\_ecore/figure/data/reference/}.
-Their uncertainty is about $\pm3\times10^{-6}\,\mathrm{m}$, the reading accuracy, about $2.5\%$ of their peaks; the smoothing adds less than a third of this, as the same averaging applied to our L3 history changes its radial peak and axial trough by at most $0.9\times10^{-6}\,\mathrm{m}$. In the raster figure of~\citet{Lozovskiy2019} one pixel spans $0.046\,\mathrm{ms}$ in time and $0.58\times10^{-6}\,\mathrm{m}$ (axial) and $0.73\times10^{-6}\,\mathrm{m}$ (radial) in displacement, so the reading accuracy corresponds to four to five pixels, comparable with the plotted line width (two to seven pixels), and the five-column average spans $0.23\,\mathrm{ms}$ \hl{[check: pixel width of Fig.~5.6 of the Eken thesis; the thesis was not available for this check]}.
+Their uncertainty is about $\pm3\times10^{-6}\,\mathrm{m}$, the reading accuracy, about $2.5\%$ of their peaks; the smoothing adds less than a third of this, as the same averaging applied to our L3 history changes its radial peak and axial trough by at most $0.9\times10^{-6}\,\mathrm{m}$. In the raster figure of~\citet{Lozovskiy2019} one pixel spans $0.046\,\mathrm{ms}$ in time and $0.58\times10^{-6}\,\mathrm{m}$ (axial) and $0.73\times10^{-6}\,\mathrm{m}$ (radial) in displacement, so the reading accuracy corresponds to four to five pixels, comparable with the plotted line width (two to seven pixels), and the five-column average spans $0.23\,\mathrm{ms}$. In Fig.~5.6 of the thesis of A.~Eken, a raster figure of $1065\times918$ pixels, one pixel spans $0.022\,\mathrm{ms}$ in time and $0.24\times10^{-6}\,\mathrm{m}$ (axial) and $0.27\times10^{-6}\,\mathrm{m}$ (radial) in displacement, so the reading accuracy corresponds to eleven to twelve pixels, comparable with the width of the plotted curves with their markers (11 to 14 pixels), and the five-column average spans $0.11\,\mathrm{ms}$.
 This uncertainty is much smaller than the $20$--$25\%$ by which these curves differ from our time-converged results.
 
 \paragraph{Independent numerical comparisons.}

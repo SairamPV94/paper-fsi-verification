@@ -290,3 +290,40 @@ Suggested caption and footnote text:
   `0a3719424`) per `febio_ring_added_mass/tools/phaseD_results.py:191`, so its OpenFOAM
   "n.r." can become v2412. `1576edcc` is the tutorial definition the FEBio model was built
   from, not the s4f run commit.
+
+## Addendum, 29 November 2026: compilers and flags recovered read-only
+
+Commands were read-only (file listings, `readelf -p .comment`, `git log`, build logs).
+
+- **UCD Sonic.** `~/OpenFOAM/env-v2512.sh` loads `openmpi/5.0.5-gcc-11.5.0` and OpenFOAM
+  v2512 built from source (`WM_COMPILER=Gcc`, `WM_OPTIONS=linux64GccDPInt32Opt`); `g++` is
+  `/usr/bin/g++`, GCC 11.5.0 20240719 (Red Hat 11.5.0-14). The `.comment` section of
+  `libsolids4FoamModels.so` in every Sonic user build (`/scratch/pcardiff/OpenFOAM/{gmshpart,
+  mwp721,mwp721gp,pr760,mokrelax,mokfd,pcardiff}-v2512`, `~/OpenFOAM/pcardiff-v2512`) and of
+  OpenFOAM's `libfiniteVolume.so` reads `GCC: (GNU) 11.5.0 20240719 (Red Hat 11.5.0-14)`.
+  The wmake rules give `c++OPT = -O3` (`wmake/rules/linux64Gcc/c++Opt`) and no `-march`;
+  the compile lines of `/scratch/pcardiff/mwp721/log.Allwmake.s4f` confirm
+  `g++ -std=c++17 -m64 -pthread ... -O3 -DNoRepository -ftemplate-depth-100 ... -fPIC`.
+  The FSI3 Gmsh L1-L2 source tree `/scratch/pcardiff/s4f-gmshpart` is at `9e6d1bfb2`, clean.
+  Applies to: ring (Table tab:ring, tolerance sweep), FSI3 Gmsh L1-L2 and L1 checks, FSI3
+  block-structured 4x, 3dTube time-step/StVK/axisymmetric runs, Hessenthaler, FEBio-ring
+  solids4foam side.
+- **xenosim, blobInTreacle.** The values of the paper (steady u_x 0.124852, 0.135581,
+  0.139075, 0.139948 m; order 2.002; extrapolated 0.140238 m) are those of
+  `~/OpenFOAM/philipc-v2512/mok128/s4f/runs/blob_fs_r0/verification/postProcessing/
+  verification_summary.md` (run Nov 10 2026, `Host : xenosim`, `Build : _87ed40d2-20251219`,
+  4 ranks). The build is `~/OpenFOAM/philipc-v2512/mok128` (`env.sh`: system OpenFOAM v2512,
+  solids4foam 206437983, clean tree; tutorial files of PR #694 in the run directory);
+  `build.log` has 359 compile lines, all `-O3`, none with `-march`; the library's
+  `.comment` reads `GCC: (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0`. The sibling run `blob_fs`
+  (coupling reuse 5) differs in the fourth digit and is not the one reported.
+- **MeluXina, FSI3 Gmsh L3.** `/project/home/p201287/philip/fsi3-l3`: `env.sh` loads
+  `env/staging/2024.1`, `foss/2024a` and PETSc 3.22.0 and a user-built OpenFOAM v2512;
+  `log.build.5468633` (build of `9e6d1bfb2`, clean tree) has 366 compile lines, all with
+  `-O2 -fno-tree-vectorize -march=znver2` (no `-fno-math-errno`); the library's `.comment`
+  reads `GCC: (GNU) 13.3.0`. Run logs `g3_np128/log.solids4Foam*`: `Build : _87ed40d256-20251219`,
+  hosts `mel0342` etc.
+
+Still not recoverable: the working-tree state of the `$^a$` README-recorded runs (no logs
+survive for the zero-gradient ring and the collapsible channel) and the exact Apple Clang
+build string of the macOS runs.

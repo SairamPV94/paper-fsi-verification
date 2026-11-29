@@ -34,8 +34,9 @@ enclosed fluid), `../ring_added_mass_mwp/ringAddedMass_results.csv` (L3 = mesh
 factor 4, 100 steps per period, high-order solid).
 
 Pending (marked `pending` here and `[pending]` in the paper): Turek-Hron FSI2
-(rerun on the Gmsh family). The SU2-CalculiX cavity limits are
-quoted as in the paper, pending the merge of the SU2 data.
+(rerun on the Gmsh family). The cavity reference is the SU2-CalculiX limit
+(`../cavity_su2_calculix/`), with the FEniCSx limit as the second independent solution
+(category B).
 
 The partitioned manufactured-solution errors (Aitken, Robin-Neumann) are the final
 results of `../mms_fsi/results/partitioned_final/` (Table `tab:mms_fsi`); the

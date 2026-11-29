@@ -6,6 +6,7 @@
 
 Table~\ref{tab:provenance} records, for each result, the solids4foam commit, the OpenFOAM release, the compiler and the platform, and whether the build contains the corrections of the aliasing and interpolation-weight defects (Appendix~\ref{app:lessons}).
 Results computed without these corrections are affected only where an interface is three-dimensional and transferred non-conformally, or where the aliasing defect can occur (\texttt{-O3} builds); this is checked case by case in Section~\ref{sec:benchmark_suite}.
+The GCC~11.5 builds are those of UCD Sonic (GCC 11.5.0, Red Hat 11.5.0-14) and the GCC~11.4 builds those of xenosim (GCC 11.4.0, Ubuntu 11.4.0-1ubuntu1\textasciitilde22.04.3); both compile with the OpenFOAM \texttt{Opt} flags, \texttt{-O3} without \texttt{-march}.
 
 \begin{table}[htbp]
 	\centering
@@ -18,25 +19,25 @@ Results computed without these corrections are affected only where an interface 
 		Case or study & solids4foam & OpenFOAM & Compiler & Platform & \#546 \\
 		\midrule
 		ringAddedMass, zero-gradient interface (earlier values quoted in the text) & \texttt{0a3719424}$^a$ & v2412 & GCC 11.4 \texttt{-O3} & Linux & before \\
-		ringAddedMass (Table~\ref{tab:ring}; tolerance sweep) & \texttt{7a2f0a63e} with the interface-pressure branch$^\|$; Robin--Neumann tolerance sweep: \texttt{b9b5e2b9e}$^\|$ & v2512 & GCC \texttt{-O3} & Linux (UCD Sonic) & after \\
+		ringAddedMass (Table~\ref{tab:ring}; tolerance sweep) & \texttt{7a2f0a63e} with the interface-pressure branch$^\|$; Robin--Neumann tolerance sweep: \texttt{b9b5e2b9e}$^\|$ & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
 		womersleyTube & \texttt{a507bfd41} (PR \#533); rerun \texttt{b200718f4}$^\dagger$ & v2512 & GCC 11.4 \texttt{-O3} & Linux & before; rerun after \\
 		collapsibleChannel & \texttt{c59dbf84a}$^a$; mesh-study figure \texttt{a421f063d}$^\dagger$ & v2412; v2512 & GCC 11.4 \texttt{-O3}; Clang \texttt{-O3}; GCC 13.3 \texttt{-O2}$^\ddagger$ & Linux; macOS (static study); MeluXina & before; after \\
 		Turek--Hron FSI1 (four levels) & \texttt{a421f063d} & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & after \\
 		Turek--Hron FSI2 & \texttt{18a052637}$^a$ & v2412 & Clang \texttt{-O3} & macOS & before \\
 		FSI3, baseline set-up and diagnostics & \texttt{d49552f4c} and diagnostic branches & v2512 & GCC 11.4, \texttt{-O3} & Linux & before; A/B identical \\
-		Turek--Hron FSI3, Gmsh family L1--L2 (Table~\ref{tab:hronturek_gmsh}), L1 tolerance and time-step checks (jobs 1191796, 1192165) and L1 Robin--Neumann run (jobs 1199727, 1202503) & \texttt{9e6d1bfb2} (development \texttt{206437983}, after \#671, merged into the quasi-monolithic branch) & v2512 & GCC \texttt{-O3} & Linux (UCD Sonic) & after \\
-		Turek--Hron FSI3, Gmsh family L3 (Table~\ref{tab:hronturek_gmsh}) & \texttt{9e6d1bfb2} & v2512 & GCC 13.3, flags not recorded & MeluXina & after \\
-		FSI3, uniform block-structured family, 1x--4x (wall-derivative and non-orthogonal-correction checks) & \texttt{206437983} (after \#671) & v2512 & Clang \texttt{-O3} (1x, 2x); GCC \texttt{-O3} (4x) & macOS; Linux (UCD Sonic) & after \\
+		Turek--Hron FSI3, Gmsh family L1--L2 (Table~\ref{tab:hronturek_gmsh}), L1 tolerance and time-step checks (jobs 1191796, 1192165) and L1 Robin--Neumann run (jobs 1199727, 1202503) & \texttt{9e6d1bfb2} (development \texttt{206437983}, after \#671, merged into the quasi-monolithic branch) & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
+		Turek--Hron FSI3, Gmsh family L3 (Table~\ref{tab:hronturek_gmsh}) & \texttt{9e6d1bfb2} & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & after \\
+		FSI3, uniform block-structured family, 1x--4x (wall-derivative and non-orthogonal-correction checks) & \texttt{206437983} (after \#671) & v2512 & Clang \texttt{-O3} (1x, 2x); GCC 11.5 \texttt{-O3} (4x) & macOS; Linux (UCD Sonic) & after \\
 		FSI3, uniform block-structured family, 8x (Appendix~\ref{app:lessons}; before \#671) & \texttt{30d6e22f3} with PR \#562 & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & before; 2-D argument \\
 		3dTube, corrected meshes (Table~\ref{tab:3dtube}) & \texttt{206437983} with the meshes of \texttt{9b52c2303} & v2512 & Clang \texttt{-O3}, 8 ranks (L1--L2); GCC 13.3 \texttt{-O3} (L3) & macOS; Linux (desktop) & after \\
 		3dTube, time-step study, same-platform L2 control, St Venant--Kirchhoff wall and axisymmetric sequence & \texttt{206437983} with the meshes of \texttt{9b52c2303} and one local commit not used by the case & v2512 & GCC 11.5, 1--44 ranks & Linux (UCD Sonic) & after \\
 		mokLidDrivenCavity & \texttt{6e69ddb6c}$^a$; coupling-test study \texttt{a421f063d}$^\dagger$ & v2412; v2512 & Clang \texttt{-O3}; GCC 13.3 \texttt{-O2}$^\ddagger$ & macOS; MeluXina & before; after \\
 		cavityFlexibleBottom & \texttt{206437983} & v2512 & Clang \texttt{-O3} & macOS & after \\
-		blobInTreacle & \texttt{206437983} with PR \#694 (merged as \texttt{1b5ab0963}) & v2512 & GCC \texttt{-O3} & Linux & after \\
+		blobInTreacle & \texttt{206437983} with PR \#694 (merged as \texttt{1b5ab0963}) & v2512 & GCC 11.4 \texttt{-O3} & Linux (xenosim) & after \\
 		Hessenthaler & \texttt{206437983} with PR \#676 (\texttt{64896b0a5}) & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
 		beamInCrossFlow (Appendix~\ref{app:beam}) & \texttt{aee0c8e35} & v2412 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & before \\
 		Tolerance sweep of the collapsible channel & \texttt{a421f063d} & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & after \\
-		FEBio ring (solids4foam side) & as ringAddedMass (Table~\ref{tab:ring}); definition \texttt{1576edcc} & v2512 & GCC \texttt{-O3} & Linux (UCD Sonic) & after \\
+		FEBio ring (solids4foam side) & as ringAddedMass (Table~\ref{tab:ring}); definition \texttt{1576edcc} & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
 		Manufactured FSI solution, quasi-monolithic & \texttt{4071b431e} ($n \leq 64$); \texttt{677865f55} ($n = 128$) & v2512 & Clang \texttt{-O3} & macOS (arm64) & after \\
 		Manufactured FSI solution, partitioned (Table~\ref{tab:mms_fsi} and the flat variant) & \texttt{7a2f0a63e} with PRs \#756 and \#776 (unmerged); Robin--Neumann: \texttt{e38f3b06f} with the interface-pressure branch$^\|$ & v2512 & Clang \texttt{-O3} & macOS (arm64) & after \\
 		\bottomrule
@@ -47,7 +48,13 @@ Results computed without these corrections are affected only where an interface 
 % READMEs, completed 2026-11-03 (paper-data/provenance_audit_2026-11-03.md); ancestry of commits relative to PR #546 (978ffc8dd) checked with
 % git merge-base. 3dTube used the branch commits 635ff464f and 0ff7f462b,
 % the fixes later merged (rebased) as #546.
-\todo{Provenance not recoverable: the working-tree state behind the README-recorded results (the commits are upper bounds, and no logs survive for ring and collapsible), the GCC version of the blobInTreacle runs (Linux, xenosim), the GCC version of the Sonic build and the optimisation flags of the MeluXina build of the FSI3 Gmsh family (both \texttt{linux64GccDPInt32Opt}; build \texttt{9e6d1bfb2} recorded in \texttt{run\_provenance.txt} for all five level-3 jobs) and the exact Apple Clang build of the earlier macOS runs. Recovered on 21 November 2026: the corrected-mesh 3dTube L1--L2 (\texttt{206437983} with the full-precision \texttt{blockMeshDict}s of \texttt{9b52c2303}, wmake \texttt{Opt}, 8 ranks; log headers in \texttt{tube3d/post671/3dTube/verification/work/}) and the manufactured-solution build (the local worktree in which both commits were built, \texttt{darwin64ClangDPInt32Opt}, Apple Clang with \texttt{-O3} in its build logs). Evidence: \texttt{paper-data/provenance\_audit\_2026-11-03.md}. Plan a Zenodo archive of case set-ups, drivers, raw CSV outputs and reference files.}
+% Recovered read-only on 29 November 2026 (paper-data/provenance_audit_2026-11-03.md,
+% section "Addendum, 29 November 2026"): every solids4foam and OpenFOAM v2512 library
+% on UCD Sonic was compiled by GCC 11.5.0 (Red Hat 11.5.0-14) with -O3 and no -march;
+% the blobInTreacle runs (Nov 10 2026, 4 ranks) used a xenosim build of 206437983 with
+% GCC 11.4.0 (Ubuntu) and -O3; the MeluXina build of 9e6d1bfb2 for FSI3 L3 used GCC
+% 13.3.0 with -O2 -fno-tree-vectorize -march=znver2.
+\todo{Provenance not recoverable: the working-tree state behind the README-recorded results marked $^a$ (the commits are upper bounds, and no run logs survive for the zero-gradient ring and the collapsible channel), and the exact Apple Clang build string of the macOS runs (inferred to be that of Xcode 27.0; it is not stored in the binaries).}
 
 \paragraph{Computational cost.}
 Table~\ref{tab:cost} records the cost of the verification studies summarised in Section~\ref{sec:cost}.
