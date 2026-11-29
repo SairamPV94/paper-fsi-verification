@@ -115,7 +115,7 @@ Restarted with the all-measure test, $\max(r_1, r_2)$, the tip settled within $\
 A steadiness check on the QoI, for example a change below $0.04\%$ over the last second, would have accepted the drifting solution.
 A convergence measure normalised by a large total quantity can thus be met without converging the step, and the error it admits is invisible to checks on the solution itself; the residual reduction at acceptance should be reported.
 Accepted unconverged steps do not always matter: in the Mok lid-driven cavity the either-measure test accepted about $98\%$ of the steps with $r_1$ above the tolerance, yet the all-measure test changes the periodic statistics by at most $0.025\%$ (Section~\ref{sec:mok}).
-Where the all-measure test is not met there, the cause is the unconverged, unrelaxed outer loop of the segregated fluid rather than the coupling; with the non-final outer correctors relaxed it is met in every step, and the QoIs change by at most $0.18\%$.
+Where the all-measure test is not met there, the cause is the unconverged, unrelaxed outer loop of the segregated fluid rather than the coupling; with the non-final outer correctors relaxed it is met in every step, and the QoIs change by at most $0.21\%$.
 Without such repeats, neither outcome could have been known in advance.
 
 \emph{Internal agreement is not external verification.}
