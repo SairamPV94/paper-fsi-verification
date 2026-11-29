@@ -1,0 +1,8 @@
+input_set=/home/cloner0110/raid/kratos/cases/tube3d/inputs/gen/_dbg_f2_stvk_rec_bicgstab_15steps
+threads=8
+start=2026-11-27T23:08:32Z
+load_before=0.36 3.65 5.63
+end=2026-11-27T23:56:29Z
+load_after=7.02 7.12 7.25
+exit=0
+max_iterations_warnings=1

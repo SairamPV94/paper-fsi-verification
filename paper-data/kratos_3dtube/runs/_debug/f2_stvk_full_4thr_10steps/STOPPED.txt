@@ -1,0 +1,1 @@
+Stopped by hand on 2026-11-27 about 17:45 UTC: step 1 stalled (50 iterations, 2.37e-8 m) and the wall Newton failed in step 2, as in _crashed/f2_dt1.25e-5_bdf2_amg_stvk (8 threads). Full MVQN fails at level 2 with the StVK wall at 4 and 8 threads.
