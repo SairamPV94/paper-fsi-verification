@@ -4,7 +4,10 @@ pressure, clamped at both ends, with the same symmetry constraints as the FSI ca
 radial displacement is compared with the Lame thick-cylinder solution with zero axial strain (the
 clamped ends keep the mean axial strain at zero) and with free ends (zero axial stress).
 
-Usage (from the tube3d case directory): python tools/wall_static_check.py <work dir> <factor> [...]
+With --wall stvk the wall is St Venant-Kirchhoff (total Lagrangian, as tube_case.py --wall stvk) and the
+pressure follows the deformed inner face, so the response is no longer exactly linear.
+
+Usage (from the tube3d case directory): python tools/wall_static_check.py <work dir> <factor> [...] [--wall stvk]
 """
 import json
 import math
@@ -24,10 +27,10 @@ def lame(r, plane_strain=True):
     return P * a * a / (E * (b * b - a * a)) * ((1 - nu) * r + (1 + nu) * b * b / r)
 
 
-def write_case(work, f):
+def write_case(work, f, wall="linear"):
     os.makedirs(work)
     path = os.path.join(work, tc.SOLID_MDPA + ".mdpa")
-    info = tc.write_solid(path, f, 0, 0)
+    info = tc.write_solid(path, f, 0, 0, element=tc.WALL_ELEMENT[wall])
     text = open(path).read().replace("Begin Conditions SurfaceCondition3D3N",
                                      "Begin Conditions SurfaceLoadCondition3D3N")
     open(path, "w").write(text)
@@ -40,7 +43,8 @@ def write_case(work, f):
         "problem_data": {"problem_name": "wall", "parallel_type": "OpenMP", "echo_level": 0,
                          "start_time": 0.0, "end_time": 1.0},
         "solver_settings": {"solver_type": "Static", "model_part_name": "Structure", "domain_size": 3,
-                            "echo_level": 0, "analysis_type": "linear",
+                            "echo_level": 0, "analysis_type": "linear" if wall == "linear" else "non_linear",
+                            **(tc.WALL_NEWTON if wall == "stvk" else {}),
                             "model_import_settings": {"input_type": "mdpa", "input_filename": tc.SOLID_MDPA},
                             "material_import_settings": {"materials_filename": "StructuralMaterials.json"},
                             "time_stepping": {"time_step": 1.0}, "rotation_dofs": False},
@@ -79,12 +83,19 @@ def run(work):
 
 
 def main():
-    work_root, factors = sys.argv[1], [int(f) for f in sys.argv[2:]]
+    argv = sys.argv[1:]
+    wall = "linear"
+    if "--wall" in argv:
+        i = argv.index("--wall")
+        wall = argv[i + 1]
+        del argv[i:i + 2]
+    work_root, factors = argv[0], [int(f) for f in argv[1:]]
+    print(f"wall: {wall}")
     print(f"Lame, zero axial strain: inner {lame(tc.R) * 1e3:.5f} mm, outer {lame(tc.R + tc.H) * 1e3:.5f} mm")
     print(f"Lame, zero axial stress: inner {lame(tc.R, False) * 1e3:.5f} mm, outer {lame(tc.R + tc.H, False) * 1e3:.5f} mm")
     for f in factors:
         work = os.path.join(work_root, f"wall_f{f}")
-        info = write_case(work, f)
+        info = write_case(work, f, wall)
         u = run(work)
         print(f"factor {f} ({info['wall_through']} x {info['wall_around']} x {info['wall_along']} hexes): "
               f"inner {u['inner'] * 1e3:.5f} mm ({100 * (u['inner'] / lame(tc.R) - 1):+.2f}% vs plane strain), "

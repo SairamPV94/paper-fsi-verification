@@ -17,6 +17,11 @@ Usage:
                       [--nl-tol 1e-9] [--vtk-every 1e-3]
 --scheme euler: implicit Euler (BDF1) in the fluid (via MainKratos_tube.py), wall and mesh velocity;
 --scheme bdf2:  BDF2 in all three.
+--wall linear:  small-strain linear elastic wall (SmallDisplacementElement3D8N, linear analysis), the default;
+--wall stvk:    St Venant-Kirchhoff wall (TotalLagrangianElement3D8N with LinearElastic3DLaw, S = C : E with
+                the Green-Lagrange strain), solved by Newton iterations in every coupling iteration.
+--structure-krylov, --structure-coarsening: Krylov method and AMG coarsening of the amgcl wall solve; at
+                factor 2 the StVK wall's Newton solve failed at step 12 with every combination tried (README).
 """
 import argparse
 import json
@@ -35,6 +40,10 @@ STATIONS = [0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.045]
 PROBE_OFFSET = 0.0005
 FLUID_MDPA, SOLID_MDPA = "tube_fluid", "tube_structure"
 TOL = 1e-12
+WALL_ELEMENT = {"linear": "SmallDisplacementElement3D8N", "stvk": "TotalLagrangianElement3D8N"}
+# Newton settings of the StVK wall, as for the beamInCrossFlow plate (../kratos_beam_richter/)
+WALL_NEWTON = {"convergence_criterion": "residual_criterion", "residual_relative_tolerance": 1e-9,
+               "residual_absolute_tolerance": 1e-11, "max_iteration": 20}
 
 
 def fmt(v):
@@ -228,7 +237,7 @@ def hex_volume_sign(p):
             + dx[2] * (dy[0] * dz[1] - dy[1] * dz[0]))
 
 
-def write_solid(path, f, node_offset, elem_offset):
+def write_solid(path, f, node_offset, elem_offset, element=WALL_ELEMENT["linear"]):
     nt, nw, nz = 20 * f, 4 * f, 80 * f
 
     def nid(l, m, k):  # layer, radial, around
@@ -266,7 +275,7 @@ def write_solid(path, f, node_offset, elem_offset):
         fo.write("Begin ModelPartData\nEnd ModelPartData\n\nBegin Properties 0\nEnd Properties\n\nBegin Nodes\n")
         for n in sorted(coords):
             fo.write(f"    {n} {fmt(coords[n][0])} {fmt(coords[n][1])} {fmt(coords[n][2])}\n")
-        fo.write("End Nodes\n\nBegin Elements SmallDisplacementElement3D8N\n")
+        fo.write(f"End Nodes\n\nBegin Elements {element}\n")
         eids = []
         for e, h in enumerate(hexes, elem_offset + 1):
             eids.append(e)
@@ -342,8 +351,11 @@ def parameters(args, vtk_steps):
             "solver_type": "partitioned", "coupling_scheme": "dirichlet_neumann", "echo_level": 1,
             "structure_solver_settings": {
                 "solver_type": "Dynamic", "model_part_name": "Structure", "domain_size": 3,
-                "echo_level": 0, "analysis_type": "linear", "time_integration_method": "implicit",
+                "echo_level": args.wall_echo,
+                "analysis_type": "linear" if args.wall == "linear" else "non_linear",
+                "time_integration_method": "implicit",
                 "scheme_type": solid_scheme,
+                **(WALL_NEWTON if args.wall == "stvk" else {}),
                 "model_import_settings": {"input_type": "mdpa", "input_filename": SOLID_MDPA},
                 "material_import_settings": {"materials_filename": "StructuralMaterials.json"},
                 "time_stepping": {"time_step": args.dt},
@@ -352,8 +364,8 @@ def parameters(args, vtk_steps):
                     # Kratos's default for the wall is the single-threaded direct sparse_lu, which at
                     # factor 2 (about 178k DOFs) takes minutes per coupling iteration; the dynamic wall
                     # matrix is symmetric positive definite and mass-dominated, so CG with AMG is cheap
-                    "solver_type": "amgcl", "krylov_type": "cg", "smoother_type": "ilu0",
-                    "coarsening_type": "aggregation", "use_block_matrices_if_possible": True,
+                    "solver_type": "amgcl", "krylov_type": args.structure_krylov, "smoother_type": "ilu0",
+                    "coarsening_type": args.structure_coarsening, "use_block_matrices_if_possible": True,
                     "tolerance": args.structure_tol, "max_iteration": 1000, "verbosity": 0}}
                    if args.structure_solver == "amgcl" else {})},
             "fluid_solver_settings": {
@@ -436,23 +448,35 @@ def main():
     ap.add_argument("--backflow-after", type=float, default=0.0,
                     help="switch the backflow stabilisation on only for t > this (s). Switching it on at the "
                          "end of the pulse (3.1e-3) made MVQN diverge, so the default is on from the start")
-    ap.add_argument("--accelerator", choices=("MVQN", "MVQN_recursive", "MVQN_randomized_SVD"), default="MVQN",
+    ap.add_argument("--accelerator", choices=("MVQN", "MVQN_recursive", "MVQN_randomized_SVD", "Relaxation"),
+                    default="MVQN",
                     help="MVQN keeps the full dense interface Jacobian (about 20k x 20k at factor 2, 18 GB and "
                          "serial updates: the factor-2 run did not finish its first step in 33 min); "
                          "MVQN_recursive rebuilds it from a buffer of the last 10 steps without storing it; "
                          "MVQN_randomized_SVD (low rank) segfaults reproducibly in step 3 in Kratos 10.3.0 "
-                         "(null pointer at KratosFSIApplication.so +0x1bd73e), do not use")
+                         "(null pointer at KratosFSIApplication.so +0x1bd73e), do not use; "
+                         "Relaxation = Kratos's Aitken relaxation")
     ap.add_argument("--structure-solver", choices=("direct", "amgcl"), default="direct",
                     help="direct = Kratos's default (sparse_lu, as in step 1); amgcl = CG with AMG")
     ap.add_argument("--structure-tol", type=float, default=1e-12,
                     help="relative residual tolerance of the amgcl wall solve")
+    ap.add_argument("--structure-krylov", choices=("cg", "bicgstab", "gmres"), default="cg",
+                    help="Krylov method of the amgcl wall solve")
+    ap.add_argument("--structure-coarsening", choices=("aggregation", "smoothed_aggregation"),
+                    default="aggregation", help="AMG coarsening of the amgcl wall solve")
+    ap.add_argument("--wall", choices=("linear", "stvk"), default="linear",
+                    help="linear = small-strain linear elastic (steps 1 and 2); stvk = St Venant-Kirchhoff, "
+                         "total Lagrangian")
+    ap.add_argument("--wall-echo", type=int, default=0,
+                    help="echo level of the wall solver; 1 prints its Newton residuals")
     args = ap.parse_args()
     if os.path.exists(args.out):
         raise SystemExit(f"{args.out} exists, refusing to overwrite")
     os.makedirs(args.out)
     finfo = write_fluid(os.path.join(args.out, FLUID_MDPA + ".mdpa"), args.factor)
     sinfo = write_solid(os.path.join(args.out, SOLID_MDPA + ".mdpa"), args.factor,
-                        node_offset=finfo["fluid_nodes"], elem_offset=finfo["fluid_tets"])
+                        node_offset=finfo["fluid_nodes"], elem_offset=finfo["fluid_tets"],
+                        element=WALL_ELEMENT[args.wall])
     vtk_steps = max(1, round(args.vtk_every / args.dt))
     with open(os.path.join(args.out, "ProjectParameters.json"), "w") as fo:
         json.dump(parameters(args, vtk_steps), fo, indent=4)
@@ -467,7 +491,17 @@ def main():
                                                 "Variables": {"DENSITY": RHO_S, "YOUNG_MODULUS": E_S,
                                                               "POISSON_RATIO": NU_S},
                                                 "Tables": {}}}]}, fo, indent=4)
-    case = dict(vars(args), **finfo, **sinfo, generator="tube_case.py",
+    opts = vars(args).copy()
+    for k, default in (("structure_krylov", "cg"), ("structure_coarsening", "aggregation")):
+        if opts[k] == default:   # keep case.json of the earlier runs as it was
+            del opts[k]
+    if args.wall == "linear" and args.wall_echo == 0:   # keep case.json of the linear-wall runs as it was
+        del opts["wall"], opts["wall_echo"]
+    else:
+        opts["wall_element"] = WALL_ELEMENT[args.wall]
+        if args.wall == "stvk":
+            opts["wall_newton"] = WALL_NEWTON
+    case = dict(opts, **finfo, **sinfo, generator="tube_case.py",
                 inlet={"pressure_Pa": P_IN, "hold_until_s": T_PULSE, "ramp_s": T_RAMP},
                 backflow_after_s=args.backflow_after,
                 stations_z_m=STATIONS, probe_offset_m=PROBE_OFFSET, inner_radius_m=R)

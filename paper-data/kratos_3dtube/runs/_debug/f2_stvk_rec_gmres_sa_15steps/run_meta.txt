@@ -1,0 +1,8 @@
+input_set=/home/cloner0110/raid/kratos/cases/tube3d/inputs/gen/_dbg_f2_stvk_rec_gmres_sa_15steps
+threads=5
+start=2026-11-28T00:17:03Z
+load_before=0.15 0.43 2.27
+end=2026-11-28T02:50:39Z
+load_after=10.12 9.90 9.85
+exit=0
+max_iterations_warnings=4

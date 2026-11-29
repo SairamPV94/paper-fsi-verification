@@ -1,0 +1,8 @@
+input_set=/home/cloner0110/raid/kratos/cases/tube3d/inputs/gen/_dbg_f2_lin_rec_vtk13
+threads=5
+start=2026-11-28T11:25:06Z
+load_before=0.27 0.11 0.03
+end=2026-11-28T12:12:22Z
+load_after=9.47 9.64 9.20
+exit=0
+max_iterations_warnings=0

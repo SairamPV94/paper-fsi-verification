@@ -1,4 +1,4 @@
-# 3dTube with Kratos Multiphysics (steps 1 and 2)
+# 3dTube with Kratos Multiphysics (steps 1 and 2, and a St Venant–Kirchhoff wall)
 
 An independent-code solution of the 3dTube pressure pulse for `sec:3dtube`. Kratos shares no code with
 solids4foam. This folder holds the input generator, the run scripts, every run's history at the nine wall
@@ -16,6 +16,10 @@ issue #36.
   and the peak time, 0.9% below it in c_p, and 1.7% above it in u_r,max(A).
 - **Arrival time.** t_arr(A) is 1.4% later in Kratos at matched levels. The definition is the same; the
   difference is a wall front that travels 1.4–1.5% slower between z = 5 and 25 mm at both levels.
+- **St Venant–Kirchhoff wall.** At level 1 with BDF2, a total Lagrangian StVK wall instead of the
+  small-strain linear-elastic one lowers u_r,max(A) by 0.7%, deepens u_z,min(A) by 2.5% and makes t_arr(A)
+  1.5% earlier, the same directions as in solids4foam (Philip on #92, 27–28 November 2026). Level 2 with
+  the StVK wall did not run stably with the level-2 set-up of the linear-wall run (see below).
 
 The solids4foam values at point A are those of the corrected meshes, which define the wall arcs to full
 precision (Philip on #92, 21 November 2026, and `../3dtube_level3_corrected_ecore/`). Some solids4foam
@@ -58,6 +62,10 @@ the tube is modelled. Point A is on the inner wall at mid-length, (0, 0.005, 0.0
   Kratos has no 3D quadrilateral wall condition for hexahedral fluid elements, and `TimeIntegratedQSVMS`
   cannot compute the right-hand side alone, which the FSI reactions need.
 - **Wall.** `SmallDisplacementElement3D8N` with `LinearElastic3DLaw` (small strain, as in the tutorial).
+  With `--wall stvk`, `TotalLagrangianElement3D8N` with the same law, which in a total Lagrangian element
+  relates the second Piola–Kirchhoff stress linearly to the Green–Lagrange strain, i.e. St Venant–Kirchhoff.
+  The wall is then solved by Newton's method (residual criterion, relative 1e-9, absolute 1e-11, at most
+  20 iterations) in every coupling iteration.
 - **Mesh motion.** Structural similarity, fixed at both ends.
 - **Boundary conditions.** Inlet pressure applied as a fixed PRESSURE and as EXTERNAL_PRESSURE through
   `ApplyOutletProcess`; outlet p = 0; inlet and outlet velocity natural; normal velocity, mesh and wall
@@ -79,7 +87,8 @@ the tube is modelled. Point A is on the inner wall at mid-length, (0, 0.005, 0.0
 
 - **Wall.** Static internal pressure 1333.2 Pa, clamped and symmetric (`scripts/wall_static_check.py`).
   The mid-length inner u_r is 0.12131 mm (level 1) and 0.12138 mm (factor 2), against 0.1208 mm from Lamé
-  with zero axial strain (+0.4%, the finite length and the clamps). No locking.
+  with zero axial strain (+0.4%, the finite length and the clamps). No locking. With the StVK wall
+  (`--wall stvk`) it is 0.12049 mm (level 1) and 0.12056 mm (factor 2), 0.68% below the linear wall at both.
 - **Openings and implicit Euler.** A rigid tube under a constant 1333.2 Pa (`scripts/fluid_rigid_check.py`).
   The axis velocity at mid-length follows Δp/(ρL) t to 0.04% after one step and below 0.01% at 1 ms with
   the BDF1 override. Inlet PRESSURE and EXTERNAL_PRESSURE are 1333.2 Pa on every node.
@@ -189,6 +198,82 @@ the 50th solve is the one `MainKratos_tube.py` records in `history.csv`.
   `runs/_debug/f2_rec_amg_3steps` (`MVQN_recursive`) agrees with the converged full-MVQN run to 4e-9 m.
 - The production run is kept, with its first step reported as over the tolerance.
 
+## St Venant–Kirchhoff wall, BDF2, level 1
+
+All three published references use a St Venant–Kirchhoff wall, so Philip asked on #92 (27 November 2026)
+for levels 1 and 2 with a total Lagrangian StVK wall (the same E, ν_s and ρ_s) and everything else as in
+step 2.
+
+`runs/f1_dt2.5e-5_bdf2_amg_stvk` has the inputs of `f1_dt2.5e-5_bdf2_amg` with `--wall stvk --wall-echo 1`
+(the echo level only adds the wall's Newton iterations to the log). It ran 800 steps in 5.6 h on 2 threads
+with 1.2 GB, with 4.59 coupling solves per step (max 15), and every step met the tolerance. The wall
+Newton solve took 1 to 4 iterations per coupling solve, with no warnings.
+
+| QoI | linear wall | StVK wall | change |
+|---|---|---|---|
+| u_r,max(A) (mm) | 0.16035 | 0.15923 | −0.7% |
+| t(u_r,max) (ms) | 7.175 | 7.087 | −1.2% |
+| u_z,min(A) (mm) | −0.08198 | −0.08403 | −2.5% (deeper) |
+| u_r,min(A), t > 14 ms (mm) | −0.10234 | −0.10545 | −3.0% (deeper) |
+| t_arr(A) (ms) | 5.954 | 5.865 | −1.5% |
+| c_wall (m/s) | 5.126 | 5.014 | −2.2% |
+| c_p (m/s) | 4.578 | 4.657 | +1.7% |
+| c_p, 0.4 ms moving average (m/s) | 4.577 | 4.650 | +1.6% |
+
+The changes are (StVK − linear)/|linear| of the signed values, as on #92. solids4foam's level 1 gives
+−1.1% in u_r,max(A), −3.2% in u_z,min(A) and −0.8% in t_arr(A), and its finer levels about −0.4 to −0.5% and
+−3.4 to −3.5% (Philip on #92, 28 November 2026), so part of the level-1 change in u_r,max is mesh error.
+
+- The full table is in `results/step2_bdf2_stvk/summary_level1_stvk.md`; its solids4foam columns are
+  linear-wall values. The histories are in `figures/stvk_point_A.png`.
+- The axis-pressure histories are the `p_z050` … `p_z450` columns of each run's `history.csv`, sampled at
+  (0.0005, 0.0005, z). `results/step2_bdf2_stvk/cp_averaged.csv` has c_p of the three BDF2 runs from
+  `../3dtube_axisymmetric/scripts/cp_averaged.py`, raw and after the centred 0.4 ms moving average that
+  the paper now uses (linear level 2, 4.583 and 4.581 m/s).
+
+### Level 2
+
+Level 2 with the StVK wall did not run stably with the level-2 set-up of `f2_dt1.25e-5_bdf2_amg`. Every
+attempt below has the production inputs with `--wall stvk --wall-echo 1` and the one change named.
+
+- **Full MVQN, as in the linear run** (`runs/_crashed/f2_dt1.25e-5_bdf2_amg_stvk`, 8 threads, and
+  `runs/_debug/f2_stvk_full_4thr_10steps`, 4 threads). Step 1 stalled as in the linear run and was accepted
+  at 50 iterations (1.5e-8 and 2.4e-8 m). In step 2, after the large MVQN update of coupling iteration 3 that
+  the linear wall rides out, the wall Newton solve diverged (AMGCL not converged, 20 Newton iterations) and
+  the coupling residual reached 5e139 m. Both runs were stopped (`STOPPED.txt`); the 8-thread run had
+  carried on with a corrupt state (one solve per step, zero residual).
+- **`MVQN_recursive`** (`runs/_crashed/f2_dt1.25e-5_bdf2_amg_stvk_rec`, 8 threads), which agrees with the
+  full MVQN to 4e-9 m for the linear wall (see First step of level 2). Steps 1 to 11 converged in 10 to 17
+  solves. In step 12 (t = 0.15 ms), coupling iteration 3, the wall Newton residual fell only linearly
+  (6.6e-7, 9.6e-8, 3.0e-8 N), then the wall CG failed (5.04 against 1e-12) and the residual jumped to 20 N.
+  Steps 12 and 13 were accepted at the limit, step 14 diverged, and the run was stopped by hand
+  (`STOPPED.txt`). Its `history.csv` is not valid after step 14.
+- **Wall linear solver** (15 steps, `MVQN_recursive`). BiCGStab (`runs/_debug/f2_stvk_rec_bicgstab_15steps`)
+  and GMRES with smoothed-aggregation AMG (`runs/_debug/f2_stvk_rec_gmres_sa_15steps`) instead of CG with
+  aggregation give the same coupling solves in steps 1 to 11 and fail the same way in step 12. Kratos 10.3.0
+  from PyPI has no MKL Pardiso or SuiteSparse solver, and its `sparse_lu` takes 11.5 min, single-threaded,
+  for one static StVK solve at factor 2, so a direct wall solve was not tried in the coupled run.
+- **Aitken relaxation** (`--accelerator Relaxation`, `runs/_debug/f2_stvk_aitken_15steps`). Steps 2 to 10
+  converged in 30 to 45 solves and steps 1 and 11 were accepted at the limit. Step 12 stalled at
+  8.6e-7 m, and the run aborted in step 13.
+- **Fields at every step** (`runs/_debug/f2_stvk_rec_vtk13` and `runs/_debug/f2_lin_rec_vtk13`,
+  `MVQN_recursive`, 13 steps, VTK output at every step, which is not included). Up to step 11 the StVK and
+  linear walls agree to 1.7e-8 m. In step 12 the StVK wall gets a local outward bump of 3.3e-7 m on the
+  interface at z ≈ 26 mm and θ = 83–90° (θ = 90° is the x = 0 symmetry plane, about 1 mm from point A),
+  far ahead of the pressure front. The fluid pressure there is 760 Pa, against about 5 Pa around it, and
+  in step 13 it reaches about 2e4 Pa with a wall displacement of 8.9e-6 m. The linear run needed 22
+  coupling solves for step 12 (9 to 12 before) and stayed smooth.
+- From step 2 on, both diagnostic runs carry 8 to 20 Pa of interface pressure that varies around the
+  circumference, over 1000 to 3000 interface nodes along the whole tube. The problem is axisymmetric, so
+  this is numerical, probably from the tetrahedra of the split hexahedra or from the QSVMS pressure
+  stabilisation at the small level-2 time step. The linear wall absorbs it and the StVK wall does not. Why
+  the StVK wall's Newton solve fails on an out-of-balance force of 6.6e-7 N, when in step 1 it converged
+  quadratically through a larger interface excursion, is not resolved.
+
+Philip asked not to change the fluid stabilisation for the StVK run alone (#92, 28 November 2026), so
+level 2 with the StVK wall is not reported. It will be added if a fix is found that leaves everything else
+unchanged.
+
 ## Arrival time
 
 `scripts/arrival_time.py` writes `results/arrival_time/arrival_time.md`.
@@ -235,6 +320,15 @@ the 50th solve is the one `MainKratos_tube.py` records in `history.csv`.
 | `_debug/f2_full_amg_3steps` | 2 | level 2, production inputs, 5 threads, 3 steps | check |
 | `_debug/f2_rec_amg_3steps` | 2 | level 2, `MVQN_recursive`, 3 steps | check |
 | `_debug/f2_amg_tight_4steps` | 2 | level 2, tight inner tolerances, stopped in step 1 | check (`log.txt`) |
+| `f1_dt2.5e-5_bdf2_amg_stvk` | StVK | BDF2, level 1, Δt 2.5e-5, StVK wall | reported |
+| `_crashed/f2_dt1.25e-5_bdf2_amg_stvk` | StVK | level 2, StVK wall, full MVQN, 8 threads | failed in step 2 (`STOPPED.txt`) |
+| `_debug/f2_stvk_full_4thr_10steps` | StVK | the same on 4 threads | failed in step 2 (`STOPPED.txt`) |
+| `_crashed/f2_dt1.25e-5_bdf2_amg_stvk_rec` | StVK | level 2, StVK wall, `MVQN_recursive` | failed at step 12 (`STOPPED.txt`) |
+| `_debug/f2_stvk_rec_bicgstab_15steps` | StVK | the same with a BiCGStab wall solve, 15 steps | failed at step 12 |
+| `_debug/f2_stvk_rec_gmres_sa_15steps` | StVK | the same with GMRES and smoothed aggregation, 15 steps | failed at step 12 |
+| `_debug/f2_stvk_aitken_15steps` | StVK | level 2, StVK wall, Aitken relaxation, 15 steps | failed at step 12 |
+| `_debug/f2_stvk_rec_vtk13` | StVK | level 2, StVK wall, `MVQN_recursive`, VTK at every step, 13 steps | diagnostic |
+| `_debug/f2_lin_rec_vtk13` | StVK | the same with the linear wall | diagnostic |
 
 Attempts that ended for other reasons are not included. These are runs with the backflow stabilisation
 switched on during the run, which made MVQN diverge, `MVQN_randomized_SVD` runs that crashed, and
@@ -245,17 +339,17 @@ and are available on request.
 
 | Path | Contents |
 |---|---|
-| `scripts/tube_case.py` | Writes an input set (for example `tube_case.py <out> --factor 1 --dt 2.5e-5 --scheme bdf2 --structure-solver amgcl`) and records its options in `case.json` |
+| `scripts/tube_case.py` | Writes an input set (for example `tube_case.py <out> --factor 1 --dt 2.5e-5 --scheme bdf2 --structure-solver amgcl`, with `--wall stvk` for the StVK wall) and records its options in `case.json` |
 | `scripts/MainKratos_tube.py` | Runs a case with the inlet pulse, the implicit-Euler override and the BDF1 first step, and writes the station histories, the coupling record and `run_info.json` |
 | `scripts/run_case.sh` | `MAIN=MainKratos_tube.py scripts/run_case.sh <input dir> <run dir> <threads>` |
 | `scripts/tube_qoi.py` | The QoI tables in `results/step*/` |
 | `scripts/arrival_time.py` | The arrival-time comparison in `results/arrival_time/` |
-| `scripts/plot_tube_history.py`, `scripts/plot_tube_qoi.py`, `scripts/plot_step2.py` | The figures (need matplotlib) |
+| `scripts/plot_tube_history.py`, `scripts/plot_tube_qoi.py`, `scripts/plot_step2.py`, `scripts/plot_stvk.py` | The figures (need matplotlib) |
 | `scripts/wall_static_check.py`, `scripts/fluid_rigid_check.py` | The wall and rigid-tube checks |
-| `runs/<name>/` | `history.csv`, `case.json`, the `ProjectParameters.json` and materials files that ran, the `MainKratos_tube.py` that ran, `inputs.sha256` (including the meshes), `run_info.json`, `run_meta.txt`, `time.txt`; `log.txt` for the check runs |
-| `results/step1_euler/`, `results/step1_euler_dtau0_superseded/`, `results/step2_bdf2/` | `summary*.md` and the matching `*_histories.csv`; the level-2 step-1 residuals |
+| `runs/<name>/` | `history.csv`, `case.json`, the `ProjectParameters.json` and materials files that ran, the `MainKratos_tube.py` that ran, `inputs.sha256` (including the meshes), `run_info.json`, `run_meta.txt`, `time.txt`; `log.txt` (`log.txt.xz` for the StVK level-2 attempts) for the check runs |
+| `results/step1_euler/`, `results/step1_euler_dtau0_superseded/`, `results/step2_bdf2/`, `results/step2_bdf2_stvk/` | `summary*.md` and the matching `*_histories.csv`; the level-2 step-1 residuals; `cp_averaged.csv` |
 | `results/arrival_time/` | `arrival_time.md`, `pointA_level1.csv` (point-A histories of both codes at level 1), and the solids4foam rerun |
-| `figures/` | `step1_point_A_histories.png`, `step1_qoi_comparison.png`, `step2_point_A.png` |
+| `figures/` | `step1_point_A_histories.png`, `step1_qoi_comparison.png`, `step2_point_A.png`, `stvk_point_A.png` |
 | `SHA256SUMS` | Checksums of every file in this folder |
 
 ## Reproducing
@@ -265,11 +359,17 @@ From this folder, with Kratos 10.3.0 installed (`KRATOS_ENV` may name a script t
 ```bash
 python scripts/tube_case.py gen/f1_dt2.5e-5_bdf2_amg --factor 1 --dt 2.5e-5 --scheme bdf2 --structure-solver amgcl
 MAIN=MainKratos_tube.py scripts/run_case.sh gen/f1_dt2.5e-5_bdf2_amg myruns/f1_dt2.5e-5_bdf2_amg 6
+python scripts/tube_case.py gen/f1_dt2.5e-5_bdf2_amg_stvk --factor 1 --dt 2.5e-5 --scheme bdf2 --structure-solver amgcl --wall stvk --wall-echo 1
 ```
 
-The current `tube_case.py`, given the options in each run's `case.json`, regenerates the meshes and input
-files of all six main runs with the same sha256 as in their `inputs.sha256`. Older runs used earlier
-versions of `MainKratos_tube.py`; each run folder has the one that ran.
+The current `tube_case.py`, given the options and the `out` path in each run's `case.json`, regenerates
+the meshes, `ProjectParameters.json` and materials files of all seven main runs with the same sha256 as in
+their `inputs.sha256` (checked on the workstation on 29 November 2026), and the `case.json` of the three
+BDF2 runs. The four step-1 runs predate `--accelerator` and `--structure-solver`, so their regenerated
+`case.json` gains these options with their defaults. The two `dynamic_tau = 0` runs also predate
+`--dynamic-tau`, whose default was then 0, and need `--dynamic-tau 0`. On macOS the mesh coordinates
+differ from the Linux ones in the last bit (at most 9e-19 m, from the math library). Older runs used
+earlier versions of `MainKratos_tube.py`; each run folder has the one that ran.
 
 The tables need the solids4foam driver (commit `a421f063d`, or the current master, whose QoI functions
 are the same):
@@ -281,9 +381,15 @@ python scripts/arrival_time.py $D ../3dtube_level3_ecore/mesh_robin_backward_pz7
     results/arrival_time/solids4foam_level1_rerun runs/f1_dt2.5e-5_bdf2_amg runs/f2_dt1.25e-5_bdf2_amg \
     --corrected ../3dtube_level3_corrected_ecore/mesh_robin_backward.csv \
     --out results/arrival_time/arrival_time.md --csv results/arrival_time/pointA_level1.csv
+python scripts/tube_qoi.py $D runs/f1_dt2.5e-5_bdf2_amg_stvk runs/f1_dt2.5e-5_bdf2_amg --out results/step2_bdf2_stvk/summary_level1_stvk.md
+python ../3dtube_axisymmetric/scripts/cp_averaged.py --window 0 --window 0.0004 \
+    f1_dt2.5e-5_bdf2_amg_stvk=runs/f1_dt2.5e-5_bdf2_amg_stvk/history.csv \
+    f1_dt2.5e-5_bdf2_amg=runs/f1_dt2.5e-5_bdf2_amg/history.csv \
+    f2_dt1.25e-5_bdf2_amg=runs/f2_dt1.25e-5_bdf2_amg/history.csv > results/step2_bdf2_stvk/cp_averaged.csv
+python scripts/plot_stvk.py figures/stvk_point_A.png runs/f1_dt2.5e-5_bdf2_amg/history.csv runs/f1_dt2.5e-5_bdf2_amg_stvk/history.csv
 ```
 
-Rerunning `tube_qoi.py` from this layout reproduces all four `summary*.md` files and their history CSVs
+Rerunning `tube_qoi.py` from this layout reproduces all five `summary*.md` files and their history CSVs
 exactly.
 
 ## Limitations
@@ -300,5 +406,7 @@ exactly.
   the point-A displacements and t_arr by at most 0.13% and the front speed by 0.02%.
 - The wall keeps Kratos's BDF2 start from a two-step rest history (see Checks).
 - The first step of level 2 is over the coupling tolerance (see above).
-- The VTK fields (written every 1 ms) and the production `log.txt` files are not included; they are
-  available on request.
+- The StVK wall has level 1 only. Level 2 with it did not run stably with the linear-wall set-up, and the
+  cause is not resolved (see St Venant–Kirchhoff wall).
+- The VTK fields (written every 1 ms, and at every step in the two level-2 diagnostic runs) and the
+  production `log.txt` files are not included; they are available on request.
