@@ -1,0 +1,291 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2512                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _87ed40d256-20251219 OPENFOAM=2512 version=v2512
+Arch   : "LSB;label=32;scalar=64"
+Exec   : checkMesh -region fluid -time 8.07,8.08,8.09,8.1,8.11,8.12,8.13,8.14,8.15,8.16 -noFunctionObjects
+Date   : Nov 27 2026
+Time   : 03:12:42
+Host   : login5.compute
+PID    : 2297320
+I/O    : uncollated
+Case   : /scratch/pcardiff/fsi2gmsh/meshcheck/g1_peak
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 8.07
+
+Check mesh...
+
+Time = 8.07
+
+Mesh stats fluid
+    points:           196830
+    internal points:  0
+    faces:            388551
+    internal faces:   191713
+    cells:            96712
+    faces per cell:   5.99991728017
+    boundary patches: 7
+    point zones:      0
+    face zones:       0
+    cell zones:       1
+
+Overall number of cells of each type:
+    hexahedra:     96704
+    prisms:        8
+    wedges:        0
+    pyramids:      0
+    tet wedges:    0
+    tetrahedra:    0
+    polyhedra:     0
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    plate               910      1822     ok (non-closed singly connected)  
+    outlet              65       132      ok (non-closed singly connected)  
+    inlet               65       132      ok (non-closed singly connected)  
+    cylinder            374      750      ok (non-closed singly connected)  
+    bottom              1000     2002     ok (non-closed singly connected)  
+    top                 1000     2002     ok (non-closed singly connected)  
+    frontAndBackPlanes  193424   196830   ok (non-closed singly connected)  
+    ".*"                196838   196830   ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    CellZone            Cells        Points       Volume       BoundingBox
+    fluid               96712        196830       0.0151518991498 (0 0 0) (2.5 0.41 0.015)
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (1.30076049219e-18 3.72697407477e-16 -1.29278036647e-19) OK.
+    Max cell openness = 2.71047838815e-16 OK.
+    Max aspect ratio = 4.7077851325 OK.
+    Minimum face area = 5.83685650116e-08. Maximum face area = 0.000178485833517.  Face area magnitudes OK.
+    Min volume = 8.75528475174e-10. Max volume = 1.65024201972e-06.  Total volume = 0.0151518991498.  Cell volumes OK.
+    Mesh non-orthogonality Max: 43.6682330914 average: 6.78405678996
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.845198496238 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.08
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (1.70933907518e-18 3.82502523584e-16 6.2883248891e-19) OK.
+    Max cell openness = 2.43126382861e-16 OK.
+    Max aspect ratio = 5.01736929576 OK.
+    Minimum face area = 5.94605913759e-08. Maximum face area = 0.000178490369536.  Face area magnitudes OK.
+    Min volume = 8.91908870639e-10. Max volume = 1.65026112899e-06.  Total volume = 0.0151518768142.  Cell volumes OK.
+    Mesh non-orthogonality Max: 47.2249890705 average: 7.33996203028
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.845193734421 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.09
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (1.30075724632e-18 3.79233780138e-16 9.3367237926e-20) OK.
+    Max cell openness = 2.71034122277e-16 OK.
+    Max aspect ratio = 5.28948839 OK.
+    Minimum face area = 6.04133299756e-08. Maximum face area = 0.000178494879372.  Face area magnitudes OK.
+    Min volume = 9.06199949634e-10. Max volume = 1.65028010955e-06.  Total volume = 0.0151518829295.  Cell volumes OK.
+    Mesh non-orthogonality Max: 51.1531004636 average: 7.84910610811
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.84518901129 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.1
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (1.30076000812e-18 3.72697268781e-16 -5.57810580169e-19) OK.
+    Max cell openness = 2.74102358543e-16 OK.
+    Max aspect ratio = 5.46707142295 OK.
+    Minimum face area = 6.12060693144e-08. Maximum face area = 0.000178499102566.  Face area magnitudes OK.
+    Min volume = 9.18091039717e-10. Max volume = 1.65029787751e-06.  Total volume = 0.0151519202355.  Cell volumes OK.
+    Mesh non-orthogonality Max: 54.6546365219 average: 8.27618653766
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.84518459044 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.11
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (1.30076536108e-18 3.79236145985e-16 1.07732100458e-19) OK.
+    Max cell openness = 2.30221430577e-16 OK.
+    Max aspect ratio = 5.54785227349 OK.
+    Minimum face area = 6.16612157315e-08. Maximum face area = 0.000178502950088.  Face area magnitudes OK.
+    Min volume = 9.24918235972e-10. Max volume = 1.65031410515e-06.  Total volume = 0.015151983956.  Cell volumes OK.
+    Mesh non-orthogonality Max: 56.904189415 average: 8.59444565959
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.845180541833 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.12
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (4.83599885301e-19 3.75969384096e-16 1.28481157646e-19) OK.
+    Max cell openness = 2.71040015841e-16 OK.
+    Max aspect ratio = 5.50857096942 OK.
+    Minimum face area = 6.18220811514e-08. Maximum face area = 0.000178506104988.  Face area magnitudes OK.
+    Min volume = 9.27331217271e-10. Max volume = 1.65032739723e-06.  Total volume = 0.0151520614467.  Cell volumes OK.
+    Mesh non-orthogonality Max: 57.9076128993 average: 8.78934969747
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.845177229054 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.13
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (8.92190031389e-19 3.75971113693e-16 -2.1546628665e-20) OK.
+    Max cell openness = 2.71033433065e-16 OK.
+    Max aspect ratio = 5.37982176091 OK.
+    Minimum face area = 6.16491688859e-08. Maximum face area = 0.000178508492786.  Face area magnitudes OK.
+    Min volume = 9.24737533289e-10. Max volume = 1.65033746391e-06.  Total volume = 0.0151521340669.  Cell volumes OK.
+    Mesh non-orthogonality Max: 57.697499928 average: 8.86276238475
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.845174718676 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.14
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (1.30078174329e-18 3.72703496399e-16 -2.89683296204e-19) OK.
+    Max cell openness = 2.70775044138e-16 OK.
+    Max aspect ratio = 5.18426653547 OK.
+    Minimum face area = 6.12773788149e-08. Maximum face area = 0.000178509965855.  Face area magnitudes OK.
+    Min volume = 9.19160682223e-10. Max volume = 1.65034368303e-06.  Total volume = 0.0151521849448.  Cell volumes OK.
+    Mesh non-orthogonality Max: 56.484251712 average: 8.83222322687
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.845173164183 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.15
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (1.7093721965e-18 3.7270378883e-16 5.66598627223e-20) OK.
+    Max cell openness = 2.71044272704e-16 OK.
+    Max aspect ratio = 4.95533288825 OK.
+    Minimum face area = 6.07036260047e-08. Maximum face area = 0.000178510552123.  Face area magnitudes OK.
+    Min volume = 9.1055439007e-10. Max volume = 1.65034616113e-06.  Total volume = 0.0151522081034.  Cell volumes OK.
+    Mesh non-orthogonality Max: 54.5197944759 average: 8.72436492862
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.84517254414 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Time = 8.16
+
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (2.5 0.41 0.015)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 1 0)
+    Mesh has 2 solution (non-empty) directions (1 1 0)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (2.93513798578e-18 3.72703470303e-16 1.73969570664e-19) OK.
+    Max cell openness = 2.71042914579e-16 OK.
+    Max aspect ratio = 4.72318412203 OK.
+    Minimum face area = 6.00808642574e-08. Maximum face area = 0.000178510312816.  Face area magnitudes OK.
+    Min volume = 9.01212963861e-10. Max volume = 1.65034516887e-06.  Total volume = 0.0151522093337.  Cell volumes OK.
+    Mesh non-orthogonality Max: 52.281455489 average: 8.56368662016
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.845172786333 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+End
+

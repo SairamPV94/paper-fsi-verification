@@ -16,7 +16,7 @@ Every case is described under the same headings: what it tests, problem, referen
 The problem paragraph gives what another code needs to set up the case; the numerical model states only the differences from the procedures of Section~\ref{sec:numerical_methods}, which give the schemes common to all cases.
 All calculations are made with solids4foam, using the cell-centred finite volume procedures of Section~\ref{sec:numerical_methods} with partitioned coupling and BDF2 time integration unless stated; the coupling scheme is named where it matters, for example solids4foam with IQN-ILS or with Robin--Neumann coupling, and costs are collected in Table~\ref{tab:cost}.
 Unless stated otherwise, the fluid and solid meshes are block-structured meshes generated with the OpenFOAM utility \texttt{blockMesh}, and the levels of a mesh study are obtained by multiplying the block divisions of the coarsest level by the refinement factor, with the block topology and gradings unchanged.
-The levels of a mesh study are named L1, L2, \dots\ from the coarsest in every case, with two exceptions: uniform square meshes (the manufactured solution and the Mok cavity) are named by their number of cells per side, $n$, to which their time step is tied, and the uniform block-structured Turek--Hron family keeps the names of its refinement factors, 1x to 8x, to distinguish it from the Gmsh family L1--L3 used for FSI3.
+The levels of a mesh study are named L1, L2, \dots\ from the coarsest in every case, with two exceptions: uniform square meshes (the manufactured solution and the Mok cavity) are named by their number of cells per side, $n$, to which their time step is tied, and the uniform block-structured Turek--Hron family keeps the names of its refinement factors, 1x to 8x, to distinguish it from the Gmsh family L1--L3 used for FSI2 and FSI3.
 Levels of other codes are given in their authors' numbering, except where those codes use the meshes of this paper.
 Appendix~\ref{app:reference_values} collects the recommended reference values of every case, so that another code can be compared with them directly.
 
@@ -38,7 +38,7 @@ Appendix~\ref{app:reference_values} collects the recommended reference values of
 		Turek--Hron FSI3 & 2-D & self-excited & large & B & 3 & scaled; 2 (L1) & IQN-ILS/RN; tolerance pair (L1) \\
 		mokLidDrivenCavity & 2-D & periodic (forced) & large & B & 4 & 3 & IQN-ILS/Aitken \\
 		cavityFlexibleBottom & 2-D & steady & large & B & 4 & scaled & QM$^\ddagger$ \\
-		Turek--Hron FSI2 & 2-D & self-excited & large & C & 2 & scaled & tolerance sweep \\
+		Turek--Hron FSI2 & 2-D & self-excited & large & C & 3 & scaled & tolerance sweep (1x, 2x) \\
 		beamInCrossFlow & 3-D & steady & small & C & 4 & -- & tolerance sweep \\
 		3dTube & 3-D & transient pulse & small & D & 4; 4 (axisym.) & scaled & IQN-ILS/RN \\
 		Hessenthaler & 3-D & steady (Phase I) & large & D & 3 (fluid) & -- & IQN-ILS/QM$^\ddagger$ \\
@@ -571,7 +571,7 @@ The level-4 values are therefore uncertain by $\approx3$--$5\%$ in $u_x$ and the
 \end{table}
 
 \paragraph{Numerical model.}
-FSI1 uses a uniform block-structured family (1x, 2x, 4x: 5\,336, 21\,344 and 85\,376 fluid and 630, 2\,520 and 10\,080 solid cells; ratio 2 in the plane), which is also used for FSI2 (Section~\ref{sec:fsi2}).
+FSI1 uses a uniform block-structured family (1x, 2x, 4x: 5\,336, 21\,344 and 85\,376 fluid and 630, 2\,520 and 10\,080 solid cells; ratio 2 in the plane), which is also used for the coupling-tolerance study of FSI2 (Section~\ref{sec:fsi2}).
 FSI1 is computed with the high-order (cubic) solid (Section~\ref{sec:solid_solver}) on 1x, 2x and 4x, integrated in pseudo-time to $t = 30\,\mathrm{s}$ ($\Delta t = 0.025$, $0.025$ and $0.0125\,\mathrm{s}$) with IQN-ILS and the either-measure coupling test.
 FSI3 is computed on an unstructured, quadrilateral-dominant fluid family generated with Gmsh~\citep{geuzaine2009gmsh}, with three levels (96\,712, 194\,183 and 387\,219 fluid cells; Table~\ref{tab:hronturek_gmsh}). It replaces the block-structured family, whose neighbour cell-size ratios of $2$--$2.8$ through the wake persist under refinement and spoil the observed orders (Appendix~\ref{app:lessons}). Structured layers surround the cylinder, the flag and the channel walls, and elsewhere the cell size grows linearly with the distance from the cylinder and flag, up to a cap; the size field is scaled by $1/\sqrt{2}$ and the layer counts by $\sqrt{2}$ from one level to the next, except the first cell of the blocks at the two flag-tip corners, which stays at about $0.3\,\mathrm{mm}$ on every level, so the family is not geometrically similar there. The effective refinement ratio, from the cell counts, is $r = (387\,219/96\,712)^{1/4} = 1.415$. The solid is refined with the fluid ($430\times24$, $608\times34$ and $860\times48$ cells, matching the fluid faces along the flag), and the time step is reduced by the same ratio ($\Delta t = 2\times10^{-4}$, $1.414\times10^{-4}$ and $10^{-4}\,\mathrm{s}$, constant from $t = 0$), so the study is scaled. Convection is linear-upwind with an unlimited least-squares gradient; the fluid mesh follows a pseudo-elastic equation for its total displacement from the initial mesh (Section~\ref{sec:fluid_mesh_motion}); the flag carries the acceleration-only interface pressure condition $\mathbf{n}\cdot\nabla p = -\rho_F\,\mathbf{n}\cdot\mathbf{a}$, without the viscous term of Equation~\eqref{eq:interface_pressure}, which changes the L1 QoIs by at most $0.22\%$ (Section~\ref{sec:coupling_algorithms}); each time step of the fluid takes three outer (PIMPLE) correctors, each with three pressure correctors and one non-orthogonal corrector, with the linear solvers converged to absolute tolerances of $10^{-9}$; and the coupling is IQN-ILS with the all-measure test at a tolerance of $10^{-6}$, at most 50 iterations, reusing the secant information of the last five steps. The flag is held rigid to $t = 2\,\mathrm{s}$, and the QoIs are taken over the last five full periods before $t = 6\,\mathrm{s}$.
 
@@ -847,40 +847,57 @@ The reference is the detailed Featflow level-4 table~\citep{FeatflowFSI,Turek201
 Between Featflow levels 3 and 4 the FSI2 values change by $0.9$--$2.5\%$, and neither a finer level nor an independent converged sequence is published, so the error of the level-4 values is only partly quantified; hence, this reference is categorised as C.
 
 \paragraph{Numerical model.}
-FSI2 is computed on levels 1x and 2x of the uniform block-structured family of Section~\ref{sec:fsi23}, with $\Delta t$ halved with the mesh, IQN-ILS coupling and a gradient-limited linear-upwind convection scheme (Section~\ref{sec:numerical_methods}) \hl{[pending: FSI2 on the Gmsh family]}.
+FSI2 is computed on the Gmsh family and with the set-up of FSI3 (Section~\ref{sec:fsi23}): the same fluid meshes (96\,712, 194\,183 and 387\,219 cells) and solid meshes, linear-upwind convection with an unlimited least-squares gradient, the total-displacement mesh motion, the acceleration-only interface pressure condition, three outer and three pressure correctors per fluid step, linear-solver tolerances of $10^{-9}$, and IQN-ILS coupling with the all-measure test at a tolerance of $10^{-6}$, at most 50 iterations and the secant information of the last five steps. Only the material, the inflow and the time step differ. The inflow is ramped over $t < 2\,\mathrm{s}$ as defined, and the flag is held rigid until the end of the ramp. The time step is twice that of FSI3 ($\Delta t = 4\times10^{-4}$, $2.83\times10^{-4}$ and $2\times10^{-4}\,\mathrm{s}$, about 1\,300, 1\,800 and 2\,600 steps per period), since the mean inflow is half that of FSI3 and the flag-tip speed is similar; it is reduced with the mesh, so the study is scaled. The nonlinear solver of the solid also stops at an absolute residual of $10^{-11}$, 20--30 times the round-off floor of that residual: with the relative tolerance alone, a solve that started from an almost converged state could not terminate. Each level was run without restart from $t = 0$ to $t = 12\,\mathrm{s}$, and the QoIs are taken over the last five full periods before $t = 12\,\mathrm{s}$ ($t \approx 9.05$--$11.64\,\mathrm{s}$), which begin about $1.5\,\mathrm{s}$ after the amplitude saturates.
 
 \paragraph{Results.}
+
 \begin{table}[htbp]
 	\centering
-	\small
-	\setlength{\tabcolsep}{5pt}
-	\caption{Turek--Hron FSI2: differences from the Featflow level-4 table on the 1x and 2x meshes (IQN-ILS) \hl{[pending: FSI2 on the Gmsh family]}.}
+	\footnotesize
+	\setlength{\tabcolsep}{2.5pt}
+	\caption{Turek--Hron FSI2 on the Gmsh family: levels L1--L3 (96\,712, 194\,183 and 387\,219 fluid cells; $\Delta t = 4\times10^{-4}$, $2.83\times10^{-4}$ and $2\times10^{-4}\,\mathrm{s}$; scaled, effective ratio $r = 1.415$), five periods before $t = 12\,\mathrm{s}$, benchmark definitions. $\delta_{12}$, $\delta_{23}$: successive changes relative to the coarser level; $p$: observed order, given only where the changes are monotone and decreasing; GCI: provisional indicator (Section~\ref{sec:convergence_method}), computed with $p$ and centred on L3. Featflow: level-4 table ($\Delta t = 0.0005\,\mathrm{s}$, category C) and its change from level 3 to level 4. Units: mm, Hz, N/m. Source: \texttt{paper-data/hronturek\_fsi2\_gmsh/}.}
 	\label{tab:hronturek_fsi2}
-	\begin{tabular}{lrr}
+	\begin{tabular}{lrrrrrrrrrr}
 		\toprule
-		Quantity & 1x & 2x \\
+		Quantity & L1 & L2 & L3 & $\delta_{12}$ & $\delta_{23}$ & $p$ & GCI & Featflow & L3 vs Featflow & Featflow 3$\to$4 \\
 		\midrule
-		$u_x$ mean & $21.6\%$ & $3.1\%$ \\
-		$u_x$ amplitude & $16.4\%$ & $1.9\%$ \\
-		$u_y$ amplitude & $12.4\%$ & $1.3\%$ \\
-		$u_y$ frequency & $6.9\%$ & $1.8\%$ \\
-		drag mean & $4.6\%$ & $0.5\%$ \\
-		drag amplitude & $13.1\%$ & $2.0\%$ \\
-		lift amplitude & $7.9\%$ & $7.8\%$ \\
+		$u_x$ (max+min)/2 & $-15.19$ & $-15.21$ & $-15.23$ & $-0.18\%$ & $-0.07\%$ & 2.6 & $0.06\%$ & $-14.85$ & $-2.5\%$ & $-2.6\%$ \\
+		$u_x$ amplitude & 12.98 & 13.00 & 13.00 & $+0.15\%$ & $+0.02\%$ & 5.9 & $0.004\%$ & 12.70 & $+2.4\%$ & $+2.0\%$ \\
+		$u_y$ amplitude & 82.62 & 82.65 & 82.71 & $+0.04\%$ & $+0.07\%$ & -- & -- & 81.6 & $+1.4\%$ & $+1.1\%$ \\
+		frequency & 1.9356 & 1.9319 & 1.9306 & $-0.19\%$ & $-0.07\%$ & 3.0 & $0.05\%$ & 1.93 & $+0.03\%$ & $0\%$ \\
+		drag (max+min)/2 & 218.1 & 217.6 & 217.5 & $-0.20\%$ & $-0.05\%$ & 4.0 & $0.02\%$ & 215.06 & $+1.2\%$ & $+0.9\%$ \\
+		drag amplitude & 80.76 & 80.32 & 80.12 & $-0.54\%$ & $-0.26\%$ & 2.1 & $0.30\%$ & 77.65 & $+3.2\%$ & $+2.5\%$ \\
+		lift amplitude & 244.3 & 242.8 & 242.6 & $-0.61\%$ & $-0.10\%$ & 5.2 & $0.02\%$ & 237.8 & $+2.0\%$ & $+1.3\%$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-The differences from the Featflow table are given in Table~\ref{tab:hronturek_fsi2} \hl{[pending: FSI2 on the Gmsh family]}.
-On the two levels available the differences from Featflow fall from $4.6$--$21.6\%$ (1x) to $0.5$--$3.1\%$ (2x), except the lift amplitude ($7.9\%$ and $7.8\%$), of which about $2.4\%$ of the reference amplitude is attributed to coupling-iteration noise; with two levels no observed order or asymptotic statement can be made. With a coupling tolerance of $10^{-5}$ the lift amplitude is inflated by $13\%$ (1x) and $30\%$ (2x) relative to $10^{-6}$ and $10^{-7}$, which agree, so a tolerance adequate for the displacements is not adequate for the lift, and the inadequacy grows with refinement. Fluid-mesh non-orthogonality reaches $58^\circ$ by $t = 10.5\,\mathrm{s}$, where the analysis window is truncated; IQN-ILS fails at $t \approx 11.4\,\mathrm{s}$ on 2x.
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{figures/fsi2_gmsh_histories}
+	\caption{Turek--Hron FSI2 on the Gmsh family, levels L1--L3: (a) tip displacement $u_y$, (b) $u_x$, (c) lift and (d) drag per unit depth on cylinder and flag over the five-period QoI window of L3; enlargements of (e) a $u_y$ maximum and (f) a lift maximum (grey bands in a and c); and (g) the lift amplitude of each period from the saturation of the amplitude to the end of the runs (grey band: the QoI window of L3). In (a)--(f) the levels are aligned in phase: each is shifted in time so that its last upward $u_y$ crossing of the mean before $t = 12\,\mathrm{s}$, the end of its window ($t_0 = 11.615$, $11.632$ and $11.638\,\mathrm{s}$), is at $t - t_0 = 0$. Horizontal lines: (max+min)/2 $\pm$ amplitude of the Featflow level-4 table. Panels (e) and (f) show the extrema of single periods; Table~\ref{tab:hronturek_fsi2} averages five.}
+	\label{fig:fsi2_histories}
+\end{figure}
 
+\emph{Convergence} (Table~\ref{tab:hronturek_fsi2}, Fig.~\ref{fig:fsi2_histories}).
+The changes between levels are small: at most $0.61\%$ (lift amplitude) from L1 to L2 and $0.26\%$ (drag amplitude) from L2 to L3. Every QoI except the $u_y$ amplitude changes monotonically with a smaller change on the second refinement; the $u_y$ amplitude grows by $0.04\%$ and then by $0.07\%$, so it has no observed order, but it varies by only $0.11\%$ over the three levels. The $u_x$ mean and the drag amplitude converge at observed orders of $2.6$ and $2.1$, the frequency at $3.0$, the drag mean at $4.0$ and the $u_x$ and lift amplitudes at $5$--$6$. The orders of the $u_x$ mean and the drag amplitude meet the criterion of Section~\ref{sec:convergence_method} formally, but no Richardson value is given: the temporal and iterative errors of FSI2 have not been measured separately (below), and the $u_y$ amplitude, the principal response, has no observed order. The GCIs of Table~\ref{tab:hronturek_fsi2} are therefore provisional indicators, at most $0.06\%$ except for the drag amplitude ($0.30\%$).
+
+\emph{Periodicity and window.}
+After the amplitude saturates, at $t \approx 7.5\,\mathrm{s}$, the per-period amplitudes are modulated slowly, in the same way on all three levels (Fig.~\ref{fig:fsi2_histories}g): the lift amplitude overshoots to $252$--$255\,\mathrm{N/m}$, falls to a minimum near $t = 9.6\,\mathrm{s}$ and then rises again by $1.3\%$ to the end of the runs. Within the window the per-period values of L3 vary by $1.3\%$ (lift amplitude), $0.7\%$ (drag amplitude), $0.3\%$ ($u_x$ amplitude) and $0.04\%$ ($u_y$ amplitude). Over all windows of three to five full periods within the QoI window, the L3 values vary by up to $0.9\%$ for the lift amplitude and by at most $0.2\%$ for the other QoIs, whereas the L2-to-L3 changes vary by at most $0.08$ percentage points and the orders of the $u_x$ mean and the drag amplitude stay within $2.4$--$2.8$ and $1.9$--$2.5$. The level-to-level changes are therefore insensitive to the window, but the lift amplitude itself is not settled to better than about $0.5\%$ by $t = 12\,\mathrm{s}$, and a comparison at that level must use the same window.
+
+\emph{Time step and coupling.}
+No separate time-step or coupling-tolerance runs were made on this family, so the level-to-level changes contain the temporal error, and the iterative error is not bounded by a tolerance check. IQN-ILS needs $4.3$, $5.2$ and $7.5$ iterations per coupled step on L1--L3 ($4.9$, $6.5$ and $10.4$ over the window), and the number grows with refinement more than in FSI3. Every step of L1 meets the all-measure test. On L2 seven steps and on L3 298 steps ($0.6\%$) reach the limit of 50 iterations, 282 of them with the combined residual still above the tolerance (median $4.3\times10^{-6}$; at most $1.6\times10^{-4}$ in the window and $7.6\times10^{-4}$ before it); $98\%$ of them lie near the extremes of the flag motion. They leave spikes of up to $4.5\,\mathrm{N/m}$ in the L3 lift, against at most $1.4\,\mathrm{N/m}$ elsewhere: a $4\,\mathrm{ms}$ moving average lowers the lift amplitude by $0.18\%$ on L3 and by $0.07$--$0.08\%$ on L1 and L2, so the spikes add about $0.1\%$ to the L3 lift amplitude, as much as its L2-to-L3 change. Computed from the averaged signal, the lift amplitude changes by $-0.61\%$ and $-0.21\%$, at an order of $3.1$. The solid and mesh-motion solvers converged in every solve. At full deflection the fluid mesh of L1 reaches a maximum non-orthogonality of $58^\circ$ and returns to $32$--$39^\circ$ between the peaks, so the mesh does not drift over the eight periods after saturation.
+On the uniform block-structured family of Section~\ref{sec:fsi1} (1x and 2x), a coupling tolerance of $10^{-5}$ inflated the FSI2 lift amplitude by $13\%$ (1x) and $30\%$ (2x) relative to $10^{-6}$ and $10^{-7}$, which agreed; that study supports the tolerance of $10^{-6}$ used here, but on a coarser family and with the either-measure test.
+
+\emph{FSI2 against the reference}, compared after the sequence was characterised.
+L3 differs from the Featflow level-4 table by $0.03\%$ in the frequency (tabulated to $1.93\,\mathrm{Hz}$, so to within its rounding), $1.2\%$ in the drag mean, $1.4\%$ in the $u_y$ amplitude, $2.0\%$ in the lift amplitude, $2.4$--$2.5\%$ in the $u_x$ mean and amplitude, and $3.2\%$ in the drag amplitude; L1 differs by $0.3$--$4.0\%$. Except for the frequency, which is the same on both Featflow levels, each difference has the sign of the Featflow change from level 3 to level 4 and is $1.0$--$1.6$ times as large (Table~\ref{tab:hronturek_fsi2}): the Featflow levels move towards our values, which change by at most $0.26\%$ from L2 to L3. The differences are thus of the size of the reference's own last level change, and they cannot be attributed to either code.
 
 \paragraph{Independent numerical comparisons.}
 No independent solution of FSI2 has been computed for this study.
 
 \paragraph{Lessons.}
-FSI2 is not yet demonstrably asymptotic \hl{[pending: FSI2 on the Gmsh family]}.
-Its lift amplitude needs a tighter coupling tolerance than its displacements, and the tolerance it needs falls with refinement, so a tolerance chosen on a coarse mesh can be inadequate on a fine one.
+On three levels of the Gmsh family FSI2 changes by at most $0.26\%$ from L2 to L3, with two QoIs at observed orders near the formal value, and it differs from the Featflow level-4 table by about that table's own change from level 3 to level 4, in the same direction. With a category-C reference the evidence is the self-convergence, not the agreement with the table, and the reference remains category C.
+The lift amplitude is the QoI most sensitive to the coupling: a tolerance adequate for the displacements inflated it by up to $30\%$ on the uniform family, the inflation grew with refinement, and on L3 of the Gmsh family the steps accepted at the iteration limit add about $0.1\%$ to it. Its per-period value is still modulated by about $1\%$ eight periods after saturation, so the analysis window must be stated, and levels must be compared over the same window.
 
 %%-------------------------------------------------------------------
 \subsubsection{Beam in cross-flow}\label{sec:beam}

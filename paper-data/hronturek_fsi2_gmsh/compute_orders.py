@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Successive changes, observed orders, provisional GCIs and differences from the Featflow
+tables for Turek-Hron FSI2 on the Gmsh family (levels 1-3), from g123.csv.
+
+    python3 compute_orders.py g123.csv > orders.csv
+
+Rules (paper, Section 4.2): an observed order is computed only where the three values
+are monotone with a decreasing change. Two QoIs (drag amplitude, u_x mean) have orders
+near the formal value 2, but the temporal and iterative errors of FSI2 were not measured
+separately and the u_y amplitude is not monotone, so no Richardson value is given and the
+GCI (F_s = 1.25, observed order, centred on level 3) is a provisional indicator, as for FSI3.
+r = (N3/N1)^(1/4) from the fluid cell counts; dt is reduced by sqrt(2) per level (scaled).
+The *_smoothed rows use the 4 ms moving average of ht_coupled_analysis.py (force noise check).
+"""
+import csv
+import math
+import sys
+
+CELLS = (96712, 194183, 387219)
+R = (CELLS[2] / CELLS[0]) ** 0.25
+# Featflow FSI2 tables (FeatflowFSI; Turek et al. 2010), dt = 0.0005 s: level 4 (reference) and level 3
+FF4 = {"ux_midrange": -14.85, "ux_amplitude": 12.70, "uy_midrange": 1.30, "uy_amplitude": 81.6,
+       "frequency": 1.93, "drag_midrange": 215.06, "drag_amplitude": 77.65, "lift_amplitude": 237.8}
+FF3 = {"ux_midrange": -14.48, "ux_amplitude": 12.45, "uy_midrange": 1.24, "uy_amplitude": 80.7,
+       "frequency": 1.93, "drag_midrange": 213.05, "drag_amplitude": 75.74, "lift_amplitude": 234.8}
+# summary values of Turek and Hron (2006), level 4 at dt = 0.001 s (for information)
+TH06 = {"ux_midrange": -14.58, "ux_amplitude": 12.44, "uy_midrange": 1.23, "uy_amplitude": 80.6,
+        "frequency": 2.0, "drag_midrange": 208.83, "drag_amplitude": 73.75, "lift_amplitude": 234.2}
+QOI = (("ux_midrange", 1e3, "mm"), ("ux_amplitude", 1e3, "mm"), ("uy_midrange", 1e3, "mm"),
+       ("uy_amplitude", 1e3, "mm"), ("frequency", 1.0, "Hz"), ("drag_midrange", 1.0, "N/m"),
+       ("drag_amplitude", 1.0, "N/m"), ("lift_amplitude", 1.0, "N/m"),
+       ("drag_amplitude_smoothed", 1.0, "N/m"), ("lift_amplitude_smoothed", 1.0, "N/m"))
+
+
+def pct(a, b):
+    return f"{100 * (a - b) / abs(b):+.2f}"
+
+
+def main() -> int:
+    rows = list(csv.DictReader(open(sys.argv[1])))
+    w = csv.writer(sys.stdout)
+    w.writerow(["qoi", "unit", "L1", "L2", "L3", "change_L1_L2_pct", "change_L2_L3_pct",
+                "r_eff", "observed_order", "gci_provisional_pct", "label",
+                "Featflow_L4", "L3_vs_Featflow_L4_pct", "Featflow_L3_to_L4_pct",
+                "L1_vs_Featflow_L4_pct", "TurekHron2006_summary"])
+    for key, scale, unit in QOI:
+        f1, f2, f3 = (float(r[key]) * scale for r in rows)   # coarse to fine
+        d12, d23 = f2 - f1, f3 - f2
+        c12, c23 = 100 * d12 / abs(f1), 100 * d23 / abs(f2)
+        if d12 * d23 > 0 and abs(d23) < abs(d12):
+            p = math.log(d12 / d23) / math.log(R)
+            gci = 100 * 1.25 * abs(d23 / f3) / (R ** p - 1)
+            label = "monotone, decreasing change: provisional GCI"
+            ps, gs = f"{p:.2f}", f"{gci:.3f}"
+        else:
+            ps, gs, label = "", "", "not monotone or change not decreasing: no order"
+        base = key.replace("_smoothed", "")
+        ff4 = FF4.get(base)
+        w.writerow([key, unit, f"{f1:.6g}", f"{f2:.6g}", f"{f3:.6g}", f"{c12:+.3f}", f"{c23:+.3f}",
+                    f"{R:.4f}", ps, gs, label,
+                    ff4 if ff4 is not None else "", pct(f3, ff4) if ff4 else "",
+                    pct(ff4, FF3[base]) if ff4 else "", pct(f1, ff4) if ff4 else "",
+                    TH06.get(base, "")])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
