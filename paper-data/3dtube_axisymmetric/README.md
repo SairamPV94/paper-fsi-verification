@@ -129,7 +129,7 @@ raw c_p drifts with the mesh (wedge −0.39, −0.54, −0.81 % per level) and w
 | 3-D L1, L2, L3 (Table `tab:3dtube`) | 4.6639, 4.6511, 4.6253 | 4.6635, 4.6450, 4.6385 | **4.6616, 4.6418, 4.6362** |
 | 3-D L2, Δt 1.25e-5 (Sonic control) → 6.25e-6 | 4.6524 → 4.6490 | | **4.6435 → 4.6429** (−0.013 %) |
 | 3-D L3, Δt 6.25e-6 → 3.125e-6 | 4.6253 → 4.5854 (−0.86 %) | | **4.6362 → 4.6334** (−0.061 %) |
-| 3-D StVK L1, L2, L3 | 4.6954, 4.6838, 4.6683 | | **4.6944, 4.6765, 4.6689** |
+| 3-D StVK L1, L2, L3, L4 (L4: `../3dtube_stvk/`) | 4.6954, 4.6838, 4.6683, 4.6328 | | **4.6944, 4.6765, 4.6689, 4.6584** |
 | 3-D Hookean L1 (Sonic control of the StVK runs) | 4.6639 | | 4.6615 |
 | Wedge L1–L4 | 4.6700, 4.6517, 4.6267, 4.5894 | 4.6696, 4.6458, 4.6351, 4.6352 | **4.6677, 4.6427, 4.6328, 4.6357** |
 | Wedge L1m, L2m, L3, L4m (Δt 6.25e-6) | 4.6982, 4.6512, 4.6267, 4.5918 | | **4.6683, 4.6452, 4.6328, 4.6280** |
@@ -185,6 +185,8 @@ Richardson limit −0.08547 mm.
 first reported; identical point-A QoIs), and `results/3d_stvk/` (3-D StVK L1–L3
 and the Sonic Hookean L1 control: driver CSVs, jobs 1192830, 1195242, 1195243,
 1192829; raw runs in `sonic:/scratch/pcardiff/tube_stvk/`).
+The 3-D StVK L4 (job 1208326) and the paper's StVK L1–L4 package are in
+`../3dtube_stvk/`.
 
 Law effect (StVK − Hookean)/|Hookean| on the same level:
 

@@ -1,5 +1,11 @@
 # 3-D pressure-pulse tube: Hookean versus St Venant–Kirchhoff wall on L1
 
+The paper's tube results now use the St Venant–Kirchhoff wall on L1–L4; they are in
+`../3dtube_stvk/` (Table `tab:3dtube`, Appendix E). This folder keeps the first L1
+comparison of the two laws; the model-form statement of the paper (Hookean − St
+Venant–Kirchhoff on the finest levels) is taken from `../3dtube_axisymmetric/` (wedge L4)
+and from the three-dimensional L3 of both laws, as listed in `../3dtube_stvk/README.md`.
+
 Effect of the wall law on the point-A QoIs of the 3-D pressure-pulse tube
 (paper Section `sec:3dtube`, Problem paragraph and Lessons; Appendix E).
 

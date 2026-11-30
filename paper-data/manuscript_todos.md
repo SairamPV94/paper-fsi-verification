@@ -47,8 +47,10 @@ Applied in `sectionSynthesis.tex` (`tab:suite_tiers`, `sec:core_suite`,
 
 Still open:
 
-- 3dTube: the fourth three-dimensional level (running; due 30 Nov 2026) sets
-  its status in `tab:suite_tiers` (`\todo` at the end of `sec:extended_suite`).
+- ~~3dTube: the fourth three-dimensional level sets its status in
+  `tab:suite_tiers`~~ Done 30 Nov 2026: StVK L4 (job 1208326, one segment) is in
+  Table `tab:3dtube`; the tube now uses the St Venant–Kirchhoff wall throughout
+  (`paper-data/3dtube_stvk/`).
 - Tutorial follow-up (not a paper item): the mokLidDrivenCavity driver's
   group-B envelope still includes the Kratos tutorial example until the
   fixed-opening reference is merged into the tutorial.
