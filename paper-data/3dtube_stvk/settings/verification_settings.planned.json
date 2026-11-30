@@ -1,0 +1,25 @@
+{
+  "coupling": "robin",
+  "refinement": 8,
+  "delta_t_s": "3.125e-06",
+  "end_time_s": "0.02",
+  "time_scheme": "backward",
+  "solid_preconditioner": "hypre",
+  "stations_z_m": [
+    0.005,
+    0.01,
+    0.015,
+    0.02,
+    0.025,
+    0.03,
+    0.035,
+    0.04,
+    0.045
+  ],
+  "pressure_probe_offset_m": 0.0005,
+  "interface_predictor": false,
+  "inner_radius_m": 0.005,
+  "cores": 46,
+  "openfoam": "OpenFOAM-v2512",
+  "tutorial_inputs": "29ab4607a3704d9b77fb5901f51cc8aade68ed0d00dd878b127a074ef9d80f62"
+}

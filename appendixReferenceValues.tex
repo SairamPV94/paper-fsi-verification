@@ -158,22 +158,22 @@ The FSI2 values are \hl{[pending]}: the case is being recomputed on the Gmsh fam
 
 \paragraph{Three-dimensional pressure-pulse tube.}
 The QoIs are taken at point A (Fig.~\ref{fig:3dtube_geom}): the first maximum of the radial wall displacement $u_{r,\max}$, the first minimum of the axial wall displacement $u_{z,\min}$, the arrival time $t_\mathrm{arr}$, the first time at which $u_r(A)$ reaches half its first peak, the pressure-front speed $c_p$, the least-squares slope of the arrival of half the inlet pressure on the axis at $z = 1$--$4\,\mathrm{cm}$, evaluated on the probe signal averaged over a centred window of $0.4\,\mathrm{ms}$, and the wall-front speed $c_\mathrm{wall}$, the same slope for the arrival of half the first peak of $u_r$ on the inner wall (Table~\ref{tab:refvals_3dtube}).
-The reference is category D. The three-dimensional levels alone do not show convergence in $u_{r,\max}$ and $c_\mathrm{wall}$, so no extrapolated value is given, and the last change is a scale of the remaining sensitivity, not a bound. A four-level axisymmetric model of the same problem, which reproduces the three-dimensional levels to $0.2\%$ ($u_{z,\min}$ to $0.4\%$), places the L3 value of $u_{r,\max}$ within $0.03\%$ of its own L4 value and that of $u_{z,\min}$ within $0.3\%$ of its Richardson estimate, $-0.08547\,\mathrm{mm}$ (\texttt{paper-data/3dtube\_axisymmetric/}). The pressure-front speed $c_p$ is the primary wave-speed QoI; it changes by at most $0.06\%$ when $\Delta t$ is halved and is converged to about $0.1$--$0.2\%$ (Section~\ref{sec:3dtube}); without the averaging it is $4.625\,\mathrm{m/s}$ on L3 and falls by $0.86\%$ when $\Delta t$ is halved. The wall-front speed $c_\mathrm{wall}$ is a secondary check: it is insensitive to the time step ($0.004\%$), but not monotone in the mesh ($+1.4\%$, $-1.4\%$), a behaviour limited by its station-based fit. The values are for a Hookean wall; on L3 a St Venant--Kirchhoff wall changes $u_{r,\max}$ by $-0.50\%$, $u_{z,\min}$ by $-3.40\%$ (deeper), $t_\mathrm{arr}$ by $-0.63\%$, $c_p$ by $+0.70\%$ and $c_\mathrm{wall}$ by $+0.30\%$, so a code with that law should be compared allowing for these differences. \hl{[pending: L4]}
+The wall is the St Venant--Kirchhoff continuum of the published calculations. The reference is category D. From L3 to L4 the wall QoIs change by at most $0.11\%$, but $u_{r,\max}$ is not monotone and the L2--L4 observed order of $u_{z,\min}$ ($3.1$) lies far above the formal value, so no extrapolated value is given, and the last change is a scale of the remaining sensitivity, not a bound. An axisymmetric model on the same four levels agrees with the three-dimensional L4 to $0.02\%$; on it $u_{z,\min}$ converges at an observed order of $2.4$ to a Richardson estimate of $-0.08847\,\mathrm{mm}$, from which the three-dimensional L4 differs by $0.05\%$ (\texttt{paper-data/3dtube\_axisymmetric/}). The pressure-front speed $c_p$ is the primary wave-speed QoI; it decreases monotonically with refinement, changes by at most $0.06\%$ when $\Delta t$ is halved on L3 (Hookean wall), and is converged to about $0.2\%$ (Section~\ref{sec:3dtube}); without the averaging it is $4.633\,\mathrm{m/s}$ on L4 and still falls with refinement ($-0.76\%$ from L3). The wall-front speed $c_\mathrm{wall}$ is a secondary check, insensitive to the time step ($0.004\%$). A Hookean wall instead changes $u_{r,\max}$ by $+0.42\%$, $u_{z,\min}$ by $+3.35\%$ (shallower), $t_\mathrm{arr}$ by $+0.77\%$, $c_p$ by $-0.51\%$ and $c_\mathrm{wall}$ by $-0.32\%$ (axisymmetric L4), so a code with that law should be compared allowing for these differences.
 
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Three-dimensional pressure-pulse tube: point-A QoIs on L3 ($1.024\times10^{6}$ fluid cells, $\Delta t = 6.25\times10^{-6}\,\mathrm{s}$, BDF2) and the change from L2 to L3, Hookean wall. $c_p$, the primary wave speed, is evaluated on the axis-pressure signal averaged over $0.4\,\mathrm{ms}$; $c_\mathrm{wall}$ is a secondary check, not monotone in the mesh. From Table~\ref{tab:3dtube}.}
+	\caption{Three-dimensional pressure-pulse tube, St Venant--Kirchhoff wall: point-A QoIs on L4 ($8.192\times10^{6}$ fluid cells, $\Delta t = 3.125\times10^{-6}\,\mathrm{s}$, BDF2) and the change from L3 to L4. $c_p$, the primary wave speed, is evaluated on the axis-pressure signal averaged over $0.4\,\mathrm{ms}$; $c_\mathrm{wall}$ is a secondary check. From Table~\ref{tab:3dtube}.}
 	\label{tab:refvals_3dtube}
 	\begin{tabular}{lrr}
 		\toprule
-		Quantity & L3 & Change L2$\to$L3 \\
+		Quantity & L4 & Change L3$\to$L4 \\
 		\midrule
-		$u_{r,\max}$ (mm) & 0.15831 & $-0.59\%$ \\
-		$u_{z,\min}$ (mm) & $-0.08570$ & $1.01\%$ \\
-		$t_\mathrm{arr}$ (ms) & 5.823 & $-0.31\%$ \\
-		$c_p$ (m/s) & 4.636 & $-0.12\%$ \\
-		$c_\mathrm{wall}$ (m/s) & 5.067 & $-1.40\%$ \\
+		$u_{r,\max}$ (mm) & 0.15762 & $+0.07\%$ \\
+		$u_{z,\min}$ (mm) & $-0.08851$ & $0.11\%$ \\
+		$t_\mathrm{arr}$ (ms) & 5.788 & $+0.02\%$ \\
+		$c_p$ (m/s) & 4.658 & $-0.22\%$ \\
+		$c_\mathrm{wall}$ (m/s) & 5.080 & $-0.05\%$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
