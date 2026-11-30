@@ -87,7 +87,7 @@ which slowed L3 but does not affect results.
 - **Coupling (all-measure test, 1e-6, limit 50):** iterations per step 4.25, 5.22, 7.53 (window
   4.9, 6.5, 10.4; maximum 38, 50, 50). L1: every step converged. L2: 7 steps at the limit, all
   accepted with residual above the tolerance (max 7.2e-5). L3: 298 steps (0.6 %) at the limit, 282
-  accepted above the tolerance (median 4.3e-6, max 7.6e-4 at t ≈ 6–8 s; in the window 168 at the
+  accepted above the tolerance (median 4.7e-6; all 298: 4.25e-6; max 7.6e-4 at t ≈ 6–8 s; in the window 168 at the
   limit, max 1.6e-4), 98 % of them at |u_y| > 0.8 of the amplitude. Residual at acceptance of the
   other steps: median 6.3–6.4e-7.
 - **Effect of the unconverged steps:** high-pass (4 ms) lift residual near them up to 4.5 N/m on L3
@@ -99,8 +99,8 @@ which slowed L3 but does not affect results.
   number, so it is a local value; where it occurs was not recorded.
 - **Mesh:** initial `checkMesh` OK (max non-orthogonality 28.5°, 38.8°, 44.6°). At full deflection
   (L1 copy restarted from t = 8, job 1192519, `settings/L1/peak_checkMesh_t8.07-8.16.log`): max
-  non-orthogonality 43.7–57.9°, skewness ≤ 0.85, Mesh OK, falling back to 32–39° between the
-  peaks. (Job 1192519 ended with Slurm state FAILED, exit 1, although its solver run reports
+  non-orthogonality 43.7–57.9°, skewness ≤ 0.85, Mesh OK, against 31–39° at the checkpoints up to t = 7.25 s (between the
+  peaks). (Job 1192519 ended with Slurm state FAILED, exit 1, although its solver run reports
   `run exit=0`; the cause was not investigated. It is an auxiliary copy, not a result.) L2 and L3 were not checked at
   full deflection.
 
@@ -126,7 +126,7 @@ which slowed L3 but does not affect results.
   GCI small by construction.
 - Featflow (FeatflowFSI tables, Δt = 0.0005 s): level 4 is the reference (category C); level 3:
   u_x −14.48 ± 12.45 mm, u_y 1.24 ± 80.7 mm, drag 213.05 ± 75.74, lift 0.84 ± 234.8 N/m, 1.93 Hz.
-  Except for the frequency, every L3 difference from level 4 has the sign of the Featflow
+  Except for the frequency and the near-zero u_y mean, every L3 difference from level 4 has the sign of the Featflow
   level 3→4 change and is 1.0–1.6 times as large: the Featflow levels approach our values.
   Summary values of Turek and Hron (2006) (for information): u_x −14.58 ± 12.44, u_y 1.23 ± 80.6,
   drag 208.83 ± 73.75, lift 0.88 ± 234.2, 2.0 Hz.
