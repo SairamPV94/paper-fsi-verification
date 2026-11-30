@@ -942,7 +942,7 @@ For the three problems below no independent reference with quantified error exis
 	\centering
 	% Source: paper-data/3dtube_figure/ (extract.py, render.py, fig.py; see its README.md).
 	\includegraphics{figures/3dtube-3d}
-	\caption{Three-dimensional pressure-pulse tube: perspective view of the computed quarter model, L1, Hookean wall, Robin--Neumann coupling, at $t = 5\,\mathrm{ms}$. The fluid pressure $p$ is shown on the symmetry plane and the inlet face, and the wall is coloured by its radial displacement $u_r$; wall and fluid mesh are displaced by ten times their displacement. The quarter is drawn mirrored about its symmetry plane $y = 0$ (an equivalent quarter by symmetry), so that the flow runs from left to right.}
+	\caption{Three-dimensional pressure-pulse tube: perspective view of the computed quarter model, L1, Robin--Neumann coupling, at $t = 5\,\mathrm{ms}$. The fluid pressure $p$ is shown on the symmetry plane and the inlet face, and the wall is coloured by its radial displacement $u_r$; wall and fluid mesh are displaced by ten times their displacement. The quarter is drawn mirrored about its symmetry plane $y = 0$ (an equivalent quarter by symmetry), so that the flow runs from left to right.}
 	\label{fig:3dtube_3d}
 \end{figure}
 
@@ -966,7 +966,7 @@ The references are digitised, two are unconverged in time and one is from the sa
 
 \paragraph{Numerical model.}
 The problem is axisymmetric, and an axisymmetric model would suffice for it; the three-dimensional model is used deliberately, to exercise the three-dimensional curved non-conformal interface. A quarter of the tube is computed with symmetry planes, with Robin--Neumann coupling and BDF2 in fluid and solid; the Robin condition is the acceleration-only form, and adding the viscous term changes the displacement history by $0.017\%$ of its peak (Section~\ref{sec:coupling_algorithms}).
-Figure~\ref{fig:3dtube_3d} shows the quarter model in perspective, with the L1 solution for a Hookean wall at $t = 5\,\mathrm{ms}$.
+Figure~\ref{fig:3dtube_3d} shows the quarter model in perspective, with the L1 solution at $t = 5\,\mathrm{ms}$.
 Four geometrically similar block-structured levels, L1--L4 (16\,000, 128\,000, 1\,024\,000 and 8\,192\,000 fluid cells and 6\,400, 51\,200, 409\,600 and 3\,276\,800 solid cells; ratio 2), are computed with $\Delta t$ halved with the mesh ($2.5\times10^{-5}$, $1.25\times10^{-5}$, $6.25\times10^{-6}$ and $3.125\times10^{-6}\,\mathrm{s}$); L4 ran on one cluster node in a single job, without a restart.
 The fluid mesh is an O-grid with a square core, and the solid mesh has 4 cells through the wall thickness on L1.
 The time-step, coupling-algorithm and time-scheme checks below, and the check of the viscous term of the Robin condition, were made with a Hookean wall, all else unchanged; they concern the discretisation, and on the finest levels the wall law changes the QoIs by less than $0.8\%$, apart from $3.4\%$ in $u_{z,\min}$ (\emph{Model form} below).

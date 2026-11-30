@@ -2,8 +2,8 @@
 <VTKFile type="PolyData" version="0.1" byte_order="LittleEndian" header_type="UInt32" compressor="vtkZLibDataCompressor">
   <PolyData>
     <FieldData>
-      <DataArray type="Int8" Name="CasePath" NumberOfTuples="49" format="binary" RangeMin="0" RangeMax="119">
-        AQAAAACAAAAxAAAAOQAAAA==eF7TDy1OLSrWL8jIzMksSNZPzkksTUnVLSrNK9Y3TknLTNctzy/K1i8pTUqNz8zLLNFnAADIYBH5
+      <DataArray type="Int8" Name="CasePath" NumberOfTuples="54" format="binary" RangeMin="0" RangeMax="119">
+        AQAAAACAAAA2AAAAPgAAAA==eF7TDy1OLSrWL8jIzMksSNZPzkksTUnVLSrNK9Y3TknLTNctzy/K1i0uKcvWLylNSo3PzMss0WcAACqDE+4=
       </DataArray>
       <DataArray type="Float64" Name="TimeValue" NumberOfTuples="1" format="binary" RangeMin="0" RangeMax="0">
         AQAAAACAAAAIAAAACwAAAA==eF5jYIAAAAAIAAE=

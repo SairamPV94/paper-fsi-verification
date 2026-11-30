@@ -1,9 +1,10 @@
 """Gallery panel: three-dimensional pressure-pulse tube.
 
-Data: a rerun of this paper's level-1 case (corrected meshes, Robin-Neumann
-coupling, backward time scheme, 8 ranks; case robin_backward_mesh1 of the
-3dTube mesh study) to t = 5 ms, with fields written every 1 ms and
-reconstructed (reconstructPar -region fluid/solid).
+Data: a rerun of this paper's level-1 case with the St Venant-Kirchhoff wall
+(case robin_backward_mesh1 of the 3dTube mesh study, Robin-Neumann coupling,
+backward time scheme, 4 ranks; the L1 of paper-data/3dtube_stvk) to t = 5 ms,
+with fields written every 1 ms and reconstructed (reconstructPar -region
+fluid/solid).
 
 The quarter model is cut by its symmetry plane y = 0 (patch symmetry-y) and
 mirrored about the axis, so the panel shows a full meridional section: the
@@ -23,6 +24,9 @@ import foamio
 TITLE = "3-D pressure-pulse tube"
 RHO = 1000.0
 EXAGGERATION = 10.0
+# pressure scale (kPa), fixed at the 0-1500 Pa of the perspective figure
+# (paper-data/3dtube_figure); the StVK L1 maximum at 5 ms, 1.507 kPa, is clipped
+PMAX = 1.5
 MM = 1e3
 XLIM, YLIM = (-0.4, 50.4), (-10.2, 8.0)
 ASPECT = (YLIM[1] - YLIM[0]) / (XLIM[1] - XLIM[0])
@@ -37,8 +41,7 @@ def load(case, time=0.005):
 
 
 def draw(fig, ax, cax, d, letter="e"):
-    vmax = common.nice_ceil(d["p"].max() / 1e3)
-    norm = common.Normalize(0.0, vmax)
+    norm = common.Normalize(0.0, PMAX)
     tf, ts, D = d["fluid"], d["solid"], d["D"]
     ex = EXAGGERATION
     for sgn in (1, -1):
