@@ -1,9 +1,17 @@
 # 3-D pressure-pulse tube, perspective figure (`figures/3dtube-3d.pdf`, `fig:3dtube_3d`)
 
-Source run: the solution-gallery rerun of the paper's level-1 case (corrected
-meshes, `robin_backward_mesh1` of the 3dTube mesh study: Robin-Neumann,
-backward, Delta t = 2.5e-5 s, OpenFOAM-v2512, 8 ranks) to t = 5 ms,
-reconstructed (see `../solution_gallery/README.md`, panel f).
+Source run: the paper's level-1 case with the St Venant–Kirchhoff wall (the L1 of
+`../3dtube_stvk/`: `robin_backward_mesh1` of the 3dTube mesh study, corrected
+meshes, Robin-Neumann, backward, Delta t = 2.5e-5 s, `StVenantKirchhoffElastic`
+with `nonLinearGeometryTotalLagrangianTotalDisplacement`), rerun on UCD Sonic to
+t = 5 ms with fields written every 1 ms (Slurm job 1233451, 4 ranks, build
+s4f-671bso `64896b0a5`, OpenFOAM v2512; the prepared case of job 1192830 with only
+`endTime` and `writeInterval` changed; its point-A history is identical to that of
+job 1192830 to 5 ms) and reconstructed on the Mac (`reconstructPar -region
+fluid/solid`). Raw data: `sonic:/scratch/pcardiff/tube_stvk/L1stvk_fig/`.
+Until 30 Nov 2026 the figure showed the Hookean (`linearElastic`) L1; the radial
+peak at 5 ms is 0.147 mm with the StVK wall (Hookean: 0.149 mm), and the views,
+colour maps and ranges are unchanged.
 
 Pipeline (ParaView 6.1.1 `pvbatch` for 1-2, matplotlib for 3):
 

@@ -23,15 +23,14 @@ Requirements: Python 3 with numpy, matplotlib (3.10) and vtk (9.x).
 ```bash
 python3 make_gallery.py ../../figures/solution_gallery.pdf --png preview.png \
   --womersley <s4f>/tutorials/fluidSolidInteraction/womersleyTube/constant/womersleyProperties \
-  --collapsible <coll_F2> --fsi3 <fsi3_g2> --tube <tube_L1> --mok <mok64> \
+  --collapsible <coll_F2> --fsi3 <fsi3_g2> --tube <tube_L1_stvk> --mok <mok64> \
   --cavity <cav_L2> --blob <blob_x2> --hessenthaler <hv_rF1>
 ```
 
 ## Data sources (26 Nov 2026)
 
-All reruns used the isolated macOS build of solids4foam `206437983`
-(OpenFOAM-v2512, Apple Clang `-O3`), the build of the paper's cavity and 3-D tube
-results. Only the fields needed were written; the case directories are not archived
+All reruns except panel (f) used the isolated macOS build of solids4foam `206437983`
+(OpenFOAM-v2512, Apple Clang `-O3`), the build of the paper's cavity results. Only the fields needed were written; the case directories are not archived
 in this repository.
 
 | Panel | Source | Snapshot | Check against the paper |
@@ -41,7 +40,7 @@ in this repository.
 | (c) Womersley | exact: travelling-wave solution, coefficients from the tutorial's `constant/womersleyProperties` (written by `womersley_exact.py`) | omega t = 140 deg | wave speed 0.872796 m/s (paper: same) |
 | (d) collapsible | rerun: tutorial at `a421f063d` configured by its verification driver as mesh-study level F2 (solid 160x8 high-order, Robin-Neumann, dt 0.00625 s), serial, to the first trough | t = 0.46875 s | wall-midpoint u_y -0.21591431 m (`collapsible_mesh_study/F2.dat`: -0.21591434 m) |
 | (e) FSI3 | this paper's Gmsh level-2 run on UCD Sonic, `/scratch/pcardiff/fsi3gmsh/cases/g2_np32` (read-only); meshes + U, p, D, pointD of t = 5.500711216 copied to the Mac and reconstructed there | t = 5.50 s (tip u_y 0.0340 m; cycle maximum 0.0368 m at 5.512 s) | tip displacement from the case's own postProcessing |
-| (f) 3-D tube | rerun: paper level 1, corrected meshes (`robin_backward_mesh1` of the 3dTube mesh study, Robin-Neumann, backward, 8 ranks) to t = 5 ms, written every 1 ms | t = 5 ms | same case set-up as the paper's level-1 run |
+| (f) 3-D tube | rerun (30 Nov 2026) on UCD Sonic: paper level 1 with the St Venant–Kirchhoff wall (the L1 of `../3dtube_stvk/`, `robin_backward_mesh1`, Robin-Neumann, backward, 4 ranks, build s4f-671bso `64896b0a5`, job 1233451) to t = 5 ms, written every 1 ms, `sonic:/scratch/pcardiff/tube_stvk/L1stvk_fig/` copied and reconstructed on the Mac | t = 5 ms | point-A history identical to the paper's StVK L1 run (job 1192830) to 5 ms; p up to 1.507 kPa, scale fixed at 0–1.5 kPa as in `../3dtube_figure/` |
 | (g) cavity | rerun: skew-corrected level-2 case (`cavgap/skew_L2/.../aitken/mesh2`), serial, written at t = 200 s | t = 200 s | tip u_y -0.231268 m, identical to the stripped original run |
 | (h) Hessenthaler | this paper's partitioned rF1 run on Sonic, `/scratch/pcardiff/hv/P_rF1_LUST_b02_mwp` (read-only; IQN-ILS, build 206437983 + PR 676 outlet BC); t = 45 copied and reconstructed on the Mac | t = 45 s, plane x = 0.3 mm | flap tip u_y 16.65 mm |
 | (i) blob | rerun: tutorial at `1b5ab0963` (PR #694, finite-strain neo-Hookean solid), mesh factor 2 of its verification study (1 920 fluid cells, dt 0.01 s, IQN-ILS), serial | t = 3 s | top-point u_x 0.139127 m (paper level 3: 0.139075 m, 0.04%) |
@@ -55,7 +54,7 @@ The caption of `fig:solution_gallery` gives one line per panel; the details are:
 - (c) Womersley tube, exact solution: axial velocity, with $u_x(r)$ profiles drawn to an arbitrary velocity scale.
 - (d) Collapsible channel, fluid level F2, Robin-Neumann: speed at the first minimum of the wall-midpoint displacement ($3 \le x \le 19$ m shown).
 - (e) Turek-Hron FSI3, Gmsh level 2, IQN-ILS: vorticity, clipped at $\pm120$ 1/s, near the maximum upward tip deflection.
-- (f) 3-D tube, level 1, Robin-Neumann: pressure on the symmetry plane, quarter model mirrored about the axis.
+- (f) 3-D tube, level 1, St Venant–Kirchhoff wall, Robin-Neumann: pressure on the symmetry plane, quarter model mirrored about the axis. Until 30 Nov 2026 this panel showed the Hookean wall (8-rank macOS rerun).
 - (g) Flexible-bottom cavity, level 2, Aitken: steady speed ($x \le 8$ m shown).
 - (h) Hessenthaler flap, rF1, IQN-ILS: magnitude of the in-plane velocity on the $y$-$z$ plane 0.3 mm from the mid-plane, with curves following the projected velocity.
 - (i) Blob in treacle, third mesh level, IQN-ILS: steady speed.

@@ -2,8 +2,8 @@
 <VTKFile type="PolyData" version="0.1" byte_order="LittleEndian" header_type="UInt32" compressor="vtkZLibDataCompressor">
   <PolyData>
     <FieldData>
-      <DataArray type="Int8" Name="CasePath" NumberOfTuples="49" format="binary" RangeMin="0" RangeMax="119">
-        AQAAAACAAAAxAAAAOQAAAA==eF7TDy1OLSrWL8jIzMksSNZPzkksTUnVLSrNK9Y3TknLTNctzy/K1i8pTUqNz8zLLNFnAADIYBH5
+      <DataArray type="Int8" Name="CasePath" NumberOfTuples="54" format="binary" RangeMin="0" RangeMax="119">
+        AQAAAACAAAA2AAAAPgAAAA==eF7TDy1OLSrWL8jIzMksSNZPzkksTUnVLSrNK9Y3TknLTNctzy/K1i0uKcvWLylNSo3PzMss0WcAACqDE+4=
       </DataArray>
       <DataArray type="Float64" Name="TimeValue" NumberOfTuples="1" format="binary" RangeMin="0" RangeMax="0">
         AQAAAACAAAAIAAAACwAAAA==eF5jYIAAAAAIAAE=
@@ -14,14 +14,14 @@
         <DataArray type="Float32" Name="p" format="binary" RangeMin="0" RangeMax="0">
           AQAAAACAAACIAwAAEQAAAA==eF5jYBgFo2AUDDQAAAOIAAE=
         </DataArray>
-        <DataArray type="Float32" Name="disp" NumberOfComponents="3" format="binary" RangeMin="0" RangeMax="2.0799164404492073e-19">
-          AQAAAACAAACYCgAAkAAAAA==eF5jYBgFo2AUjIJRMApGwVAEWkYNc7GJf/P7zA5jv30dPw/GnlL7RA7G/n5rK5ytflNuPozN4fYGzuZfzysPY9++1QI3Z5GOfScDncC83lIFGNtF8TbcPaSCD5Vccgxkgo8/581jIBPIf2Kbz0AmKEiJJ9veFz6cZIdV24tpZLv5b1Ia2eFstoVBHgCEciZ5
+        <DataArray type="Float32" Name="disp" NumberOfComponents="3" format="binary" RangeMin="0" RangeMax="1.3892992111256217e-19">
+          AQAAAACAAACYCgAAUwAAAA==eF5jYBgFo2AUjIJRMApGwVAE6+KWymMT79ve2oVNHBn8Y1FRIKRmOIGAkJkEwwQX+PlmCdZwHszgBcuS+YTU4AIzM1Q4CKmhBbhlnd0BAKk+Dz4=
           <InformationKey name="L2_NORM_RANGE" location="vtkDataArray" length="2">
             <Value index="0">
               0
             </Value>
             <Value index="1">
-              2.0799164404e-19
+              1.3892992111e-19
             </Value>
           </InformationKey>
         </DataArray>
