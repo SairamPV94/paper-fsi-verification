@@ -1,0 +1,5 @@
+startFrom       latestTime;
+endTime         8.3;
+writeInterval   25;
+purgeWrite      0;
+run exit=0

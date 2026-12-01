@@ -1,0 +1,1 @@
+shared FSI3 set-up (17 Nov 2026): linearUpwind grad(U); outerCorrTolerance 1e-6; nOuterCorr 50; couplingReuse 5

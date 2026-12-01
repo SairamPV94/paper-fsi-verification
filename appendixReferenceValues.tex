@@ -111,7 +111,7 @@ FSI1 is steady (Table~\ref{tab:refvals_fsi1}). The tabulated values are those of
 All four QoIs converge monotonically; $u_x$ converges at first order from below and crosses the Featflow value between 4x and 8x, whereas the Featflow $u_x$ converges from above, so $u_x$ is the least converged QoI of both sequences.
 Doubling the pseudo-time step at 4x changes every QoI by at most $0.012\%$, every run is steady to a relative spread of at most $2.2\times10^{-4}$ over its last $6\,\mathrm{s}$, and in a two-level study with the either-measure test IQN-ILS and Robin--Neumann agree to $0.01\%$.
 For FSI3 (Table~\ref{tab:refvals_fsi3}) the mean is (max+min)/2 and the amplitude (max$-$min)/2, averaged over the last five full periods before $t = 6\,\mathrm{s}$ with the flag held rigid to $t = 2\,\mathrm{s}$; the frequency is that of $u_y$.
-The FSI2 values are \hl{[pending]}: the case is being recomputed on the Gmsh family.
+For FSI2 (Table~\ref{tab:refvals_fsi2}) the definitions are the same, over the last five full periods before $t = 12\,\mathrm{s}$, with the inflow ramped over $t < 2\,\mathrm{s}$ and the flag held rigid to $t = 2\,\mathrm{s}$. The per-period lift amplitude is still modulated by about $1\%$ over that window (Section~\ref{sec:fsi2}), so a comparison of the lift amplitude at that level should use the same window.
 
 \begin{table}[htbp]
 	\centering
@@ -153,6 +153,26 @@ The FSI2 values are \hl{[pending]}: the case is being recomputed on the Gmsh fam
 		lift amplitude (N/m) & 159.1 & $2.6\%$ & 156.6 \\
 		\bottomrule
 		\multicolumn{4}{l}{\footnotesize $^F$~Featflow level 4; not given by~\citet{Failer2020}.}
+	\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+	\centering
+	\footnotesize
+	\caption{Turek--Hron FSI2: QoIs on L3 of the Gmsh family, provisional GCIs centred on L3 (none where the sequence has no observed order), the reference (Featflow level-4 table, $\Delta t = 0.0005\,\mathrm{s}$, category C) and its change from level 3 to level 4. No Richardson value is given. From Table~\ref{tab:hronturek_fsi2}.}
+	\label{tab:refvals_fsi2}
+	\begin{tabular}{lrrrr}
+		\toprule
+		Quantity & L3 & GCI (provisional) & Reference & Ref., level 3$\to$4 \\
+		\midrule
+		$u_x$ mean (mm) & $-15.23$ & $0.06\%$ & $-14.85$ & $-2.6\%$ \\
+		$u_x$ amplitude (mm) & 13.00 & $0.004\%$ & 12.70 & $+2.0\%$ \\
+		$u_y$ amplitude (mm) & 82.71 & -- & 81.6 & $+1.1\%$ \\
+		frequency (Hz) & 1.9306 & $0.05\%$ & 1.93 & $0\%$ \\
+		drag mean (N/m) & 217.5 & $0.02\%$ & 215.06 & $+0.9\%$ \\
+		drag amplitude (N/m) & 80.12 & $0.30\%$ & 77.65 & $+2.5\%$ \\
+		lift amplitude (N/m) & 242.6 & $0.02\%$ & 237.8 & $+1.3\%$ \\
+		\bottomrule
 	\end{tabular}
 \end{table}
 
