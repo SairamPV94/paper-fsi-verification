@@ -250,3 +250,11 @@ Set-up details that cost time because the tutorial or its reference did not say 
 - **State:** follow-up solids4foam change after submission: make the 0.4 ms averaged c_p the driver's c_p (keep the raw value as a diagnostic column), and update the tutorial's reference JSON and README.
 - **Law-effect lesson:** a comparison of two material laws on one coarse mesh can overstate the law effect. On the 3dTube L1 the Hookean–St Venant–Kirchhoff difference in u_r,max was −1.1 %; on resolved meshes it is −0.4 % (wedge L4) and −0.5 % (3-D L3), because on L1 the mesh error and the law effect mix. Measure model-form effects on at least two resolved levels before quoting them.
 - **Robust fix to consider:** the driver change above, plus a regression check that c_p changes by less than ≈ 0.1 % when Δt is halved on L2.
+
+### 21. Coloured finite-difference solid Jacobian: offer it where it pays, not by default
+
+- **Found:** 2026-11-30, mokLidDrivenCavity, solids4foam PR #793 combined with #790 (coloured finite-difference Jacobian for the PETSc SNES solids).
+- **What was measured (32², serial, Sonic, v2512):** high-order solid (compact Jacobian) ≈ 414 s, 42 Krylov iterations per Newton step; standard solid + compact Jacobian ≈ 245 s, 10.9; standard solid + finite-difference Jacobian ≈ 273 s, 2.3. The finite-difference Jacobian gives the same answer and cuts the Krylov iterations about fivefold, but on a 256-cell membrane building it costs more than it saves. #790 does not support the high-order residual (it fails the directional Jacobian check; tracked in #789).
+- **Decision (Philip, 1 Dec 2026):** Mok keeps the high-order solid with the compact Jacobian as its default; no finite-difference option there.
+- **State:** follow-up after #790 merges: offer `jacobian colouredFiniteDifference` as an option (or default) in tutorials where slender solids in bending make the compact Jacobian's Krylov counts grow, starting with collapsibleChannel; measure the wall-time gain before making it a default.
+- **Robust fix to consider:** document in the solid-model README when to choose the finite-difference Jacobian (slender solids, many cells through the length), and add high-order support (#789) so the choice does not depend on the residual form.
