@@ -1,0 +1,4 @@
+0/solidPointDisplacement_pointDisp.dat: rows 30000 / 30000, identical: True
+fluid/forces/0/force.dat: rows 30000 / 30000, identical: True
+fluid/forcesPlate/0/force.dat: rows 30000 / 30000, identical: True
+fsiResiduals.dat: rows 111300 / 111300, identical: True

@@ -22,6 +22,7 @@ FSI3 Gmsh family (`../hronturek_fsi3_gmsh/`) with only the FSI2 material, inflow
 | `figure/` | `extract_histories.py`, `fsi2_histories_figure.py` (paper Figure `fig:fsi2_histories`, `figures/fsi2_gmsh_histories.pdf`) and `data/fsi2_gmsh_L{1,2,3}_histories.csv` (t = 7.5–12 s at full time resolution: t, u_x, u_y, drag, lift per unit depth). |
 | `histories/fsi2_gmsh_L{1,2,3}_overview_0-12s.csv` | The whole run, t = 0–12 s, subsampled every 2 ms (growth and saturation only; subsampling does not keep the extrema). |
 | `settings/L{1,2,3}/` | Case dictionaries (`system/`, `constant/`, `0/`), generator records (`gmsh_setup.txt`, `ht_coupled_setup.txt`, `shared_setup.txt`), `run_provenance.txt`, the Slurm output and the initial `checkMesh`/`blockMesh` logs. `settings/L1/` also holds the full-deflection mesh check (job 1192519). |
+| `sensitivity_L1/` | L1 checks (Section 5.3.1): coupling tolerance 1e-7, Δt halved, end time 16 s; QoI changes, coupling statistics, per-period values, audit, job records (own README). |
 | `scripts/` | `ht_coupled_analysis.py` (copy, unchanged, of `~/claude-runs/fsi3ho/scripts/`, md5 `2b5f404f…`), the analysis scripts above, `audit_logs.sh` (log audit run on Sonic), and the case generator and job scripts (`mk_fsi2_case.py`, `apply_shared*.py`, `sonic_run.slurm`, `sonic_peakcheck.slurm`, `meshcheck.sh`; they read the FSI3 inputs in `~/claude-runs/fsi3gmsh`). |
 
 No field data are kept. The full logs (0.6, 1.1 and 2.1 GB) and the last checkpoints (t = 11.5–12 s)
@@ -121,8 +122,8 @@ which slowed L3 but does not affect results.
 - r = (387 219/96 712)^(1/4) = 1.415; Δt reduced by √2 per level (scaled).
 - Orders only where the changes are monotone and decreasing. The u_x mean (2.6) and the drag
   amplitude (2.1) have orders near the formal 2; the paper nevertheless gives no Richardson value
-  (temporal and iterative errors not separated for FSI2; L3 has steps at the iteration limit; u_y
-  amplitude without order), so the GCIs are provisional indicators. Orders far above 2 make the
+  (temporal and iterative errors measured on L1 only, `sensitivity_L1/`; L3 has steps at the
+  iteration limit; u_y amplitude without order), so the GCIs are provisional indicators. Orders far above 2 make the
   GCI small by construction.
 - Featflow (FeatflowFSI tables, Δt = 0.0005 s): level 4 is the reference (category C); level 3:
   u_x −14.48 ± 12.45 mm, u_y 1.24 ± 80.7 mm, drag 213.05 ± 75.74, lift 0.84 ± 234.8 N/m, 1.93 Hz.
@@ -153,6 +154,9 @@ Over the 6 windows of 3–5 full periods inside the QoI window:
 
 So the level-to-level changes are insensitive to the window, while the lift amplitude itself has
 not settled to better than about 0.5 % by t = 12 s (L1 still rising by 0.1–0.5 % per period).
+The L1 run to t = 16 s (`sensitivity_L1/`) shows the modulation decaying: from t ≈ 12.6 s the
+per-period lift amplitude stays within 245.1–245.3 N/m, and over the five periods before 16 s the L1
+lift amplitude is 0.37 % above its value over the window before 12 s.
 
 ## Cost
 
