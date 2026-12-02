@@ -6,8 +6,8 @@ tables for Turek-Hron FSI2 on the Gmsh family (levels 1-3), from g123.csv.
 
 Rules (paper, Section 4.2): an observed order is computed only where the three values
 are monotone with a decreasing change. Two QoIs (drag amplitude, u_x mean) have orders
-near the formal value 2, but the temporal and iterative errors of FSI2 were not measured
-separately and the u_y amplitude is not monotone, so no Richardson value is given and the
+near the formal value 2, but the temporal and iterative errors of FSI2 were measured on L1
+only (sensitivity_L1/) and the successive changes of the u_y amplitude grow, so no Richardson value is given and the
 GCI (F_s = 1.25, observed order, centred on level 3) is a provisional indicator, as for FSI3.
 r = (N3/N1)^(1/4) from the fluid cell counts; dt is reduced by sqrt(2) per level (scaled).
 The *_smoothed rows use the 4 ms moving average of ht_coupled_analysis.py (force noise check).

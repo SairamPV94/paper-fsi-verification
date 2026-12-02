@@ -176,7 +176,7 @@ The cases, drivers and machine-readable references are released.
 
 \maketitle
 
-\todo{The abstract, the highlights, the contribution list, Section~\ref{sec:synthesis} and the Conclusions agree with Section~\ref{sec:benchmark_suite} and the appendices as of 30 November 2026, including FSI2 on the Gmsh family. Recheck them when the pending results arrive: the COMSOL cavity sequence with the parabolic inflow (Table~\ref{tab:published}) and a second solution of the blob in treacle, if one is obtained (Table~\ref{tab:suite_tiers}, the Conclusions).}
+\todo{The abstract, the highlights, the contribution list, Section~\ref{sec:synthesis} and the Conclusions agree with Section~\ref{sec:benchmark_suite} and the appendices as of 2 December 2026, including FSI2 on the Gmsh family and its L1 checks. Recheck them when the pending results arrive: the COMSOL cavity sequence with the parabolic inflow (Table~\ref{tab:published}) and a second solution of the blob in treacle, if one is obtained (Table~\ref{tab:suite_tiers}, the Conclusions).}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -226,7 +226,7 @@ The main conclusions are:
 Several directions remain:
 \begin{enumerate}
 	\item \textbf{Independent converged references where none exists}, above all for the 3-D pressure-pulse tube, whose independent Kratos solution with the St Venant--Kirchhoff wall of the references has one level, and the Hessenthaler flap, which has none; they need their own mesh and time studies, as the Kratos solution of the Mok lid-driven cavity has. For the tube, four three-dimensional levels and an axisymmetric model on the same levels place the remaining mesh sensitivity of the wall QoIs at about $0.1\%$ (Section~\ref{sec:3dtube}), but they are computed with the same code and are not an independent reference.
-	\item \textbf{Further levels and separate error checks where the evidence stops at three levels}: time-step and coupling-tolerance checks and a fourth level for Turek--Hron FSI2, and a fourth fluid level for the Hessenthaler flap.
+	\item \textbf{Further levels and separate error checks where the evidence stops at three levels}: time-step and coupling-tolerance checks on the finer levels and a fourth level for Turek--Hron FSI2, and a fourth fluid level for the Hessenthaler flap.
 	\item \textbf{Completion of the remaining evidence}: the beam in cross-flow (a fifth mesh, L5) and the blob in treacle (an independent converged reference for the redefined case).
 	\item \textbf{Wider coverage}: compressible and non-Newtonian fluids, contact and free surfaces, and immersed-boundary approaches, which the present cases can already verify; the companion paper~\citep{CardiffBatistic2026QM} applies the same suite to a quasi-monolithic coupling.
 	\item \textbf{Higher-order discretisation}, for which the exact references of the suite can measure orders above two. A high-order solid was used here, but the overall procedure, with the fluid and the coupling, remains second order, so what is proposed is higher order in the fluid, the solid and the coupling together.
