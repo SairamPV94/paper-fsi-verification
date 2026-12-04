@@ -172,3 +172,8 @@ When each of these arrives, recheck the abstract, highlights, contribution list,
 - FSI2 values over the 16 s window: Tables tab:orders, tab:published, tab:suite_tiers; the sensitivity statements in sec:cross_convergence and sec:iterative_errors; the Conclusions.
 - COMSOL cavity sequence with the parabolic inflow: Table tab:published (the in-text \hl markers remain at the places that need it).
 - A second solution of the blob in treacle, if obtained: Table tab:suite_tiers, the Conclusions (\hl marker in the blob section).
+
+## Outside the paper (moved from the tube todo, 4 Dec 2026)
+
+- Report the OpenFOAM temporary-reuse / `__restrict__` aliasing hazard (wall viscous force miscompiled at -O3; Appendix D) upstream to OpenCFD, then cite the report in Appendix D. Needs Philip's OK before posting.
+- The L1 BDF2 instability at dt = 6.25e-6 s: cause open (paper-data/3dtube_level3_findings.md, Section 12.6); reproducible on the 25-min serial wedge.
