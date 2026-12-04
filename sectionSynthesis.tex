@@ -58,7 +58,7 @@ In Turek--Hron FSI3 the displacements agree with the independent reference to $0
 In FSI1 with the standard solid the third and fourth levels showed that $u_x$, first order, crosses the reference between 4x and 8x, and in the 3-D pressure-pulse tube $u_{r,\max}$ is not monotone on three levels and its change falls by a factor of eight only on the fourth.
 Orders well above the formal value are interpreted as pre-asymptotic and are not used for extrapolation.
 Two statements must therefore be kept apart: ``our result disagrees with the reference'' and ``our result is not yet resolved''.
-Against the Featflow table the FSI3 differences lie within the uncertainty of that table, whose levels are non-monotone in these quantities, so they cannot be attributed to either code; against the sequence of~\citet{Failer2020}, resolved to $\approx0.3\%$, the displacement differences are a property of our sequence, which is not asymptotic.
+Against the Featflow table~\citep{FeatflowFSI,Turek2010} the FSI3 differences lie within the uncertainty of that table, whose levels are non-monotone in these quantities, so they cannot be attributed to either code; against the sequence of~\citet{Failer2020}, resolved to $\approx0.3\%$, the displacement differences are a property of our sequence, which is not asymptotic.
 
 \emph{The QoIs of one case converge at different rates.}
 Time-mean integrated forces, such as the Turek--Hron drag and the vertical force in the flexible-bottom cavity, are often the fastest-converging quantities, plausibly because they are dominated by a global pressure balance.
@@ -115,7 +115,7 @@ Restarted with the all-measure test, $\max(r_1, r_2)$, the tip settled within $\
 A steadiness check on the QoI, for example a change below $0.04\%$ over the last second, would have accepted the drifting solution.
 A convergence measure normalised by a large total quantity can thus be met without converging the step, and the error it admits is invisible to checks on the solution itself; the residual reduction at acceptance should be reported.
 Accepted unconverged steps do not always matter: in the Mok lid-driven cavity the either-measure test accepted about $98\%$ of the steps with $r_1$ above the tolerance, yet the all-measure test changes the periodic statistics by at most $0.025\%$ (Section~\ref{sec:mok}).
-Where the all-measure test is not met there, the cause is the unconverged, unrelaxed outer loop of the segregated fluid rather than the coupling; with the non-final outer correctors relaxed it is met in every step, and the QoIs change by at most $0.21\%$.
+Where the all-measure test is not met there, the cause is the unconverged, unrelaxed outer loop of the segregated fluid rather than the coupling; with the non-final outer correctors relaxed it is met in every step, the QoIs change by at most $0.21\%$, and raising the limit on the outer correctors from 30 to 100 changes them by at most $0.002\%$.
 Without such repeats, neither outcome could have been known in advance.
 
 \emph{Internal agreement is not external verification.}
@@ -130,7 +130,7 @@ The Robin--Neumann iterations converged without relaxation or quasi-Newton accel
 \subsection{Published references and model-form differences}\label{sec:published_reliability}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Of the ten problems without an exact reference, five have a category-B reference, independent of solids4foam and with its own convergence evidence at the resolution used: Turek--Hron FSI1 (Featflow; SU2--CalculiX), FSI3~\citep{Failer2020}, the collapsible channel (oomph-lib), the Mok lid-driven cavity (Kratos) and the flexible-bottom cavity (SU2--CalculiX and FEniCSx).
+Of the ten problems without an exact reference, five have a category-B reference, independent of solids4foam and with its own convergence evidence at the resolution used: Turek--Hron FSI1 (Featflow~\citep{FeatflowFSI}; SU2--CalculiX), FSI3~\citep{Failer2020}, the collapsible channel (oomph-lib), the Mok lid-driven cavity (Kratos) and the flexible-bottom cavity (SU2--CalculiX and FEniCSx).
 Only two of these, the Featflow FSI1 table and the sequence of~\citet{Failer2020}, are published values; the other three references were computed for this study.
 The independent references of FSI2 and of the 3-D pressure-pulse tube are not converged at the resolution used, that of the beam in cross-flow is published to three digits for an inflow that had to be corrected, and the Hessenthaler flap and the blob in treacle have second solutions only from the same code lineage or not converged (Table~\ref{tab:published}).
 This is a statement about the specific values used, not about the quality of the FSI benchmark literature in general.
@@ -225,7 +225,7 @@ We therefore propose a tiered suite (Table~\ref{tab:suite_tiers}), with membersh
 		manufactured FSI$^\dagger$ & A & finite-strain solid, normal interface motion and mesh motion against an exact solution; boundary non-orthogonality (flat and tilting variants); outlet face flux, outer correctors and face-flux time-derivative correction of the segregated fluid; Robin interface pressure condition; start-up and traction-area errors of the solid; density ratio one & core; four levels, combined refinement; fluid-only and solid-only diagnostics \\
 		Turek--Hron FSI1 & B & steady large-deformation coupling & core \\
 		mokLidDrivenCavity & B & tension-dominated membrane; problem-definition sensitivity; robustness of the coupling and of the fluid outer loop & four levels, combined refinement; orders below nominal; within $\approx1\%$ of Kratos; all-measure coupling test met in every step with relaxed fluid outer correctors \\
-		cavityFlexibleBottom & B & steady internal flow, large deformation, skewed deformed cells; displacement distinguishes plate laws & four levels, orders 1.9--2.0; within $0.02\%$ of two independent solutions \\
+		cavityFlexibleBottom & B & steady internal flow, large deformation, skewed deformed cells; displacement distinguishes plate laws & four levels, orders 1.86--2.03; within $0.02\%$ of two independent solutions \\
 		\midrule
 		\multicolumn{4}{l}{\emph{Extended / high-cost suite}} \\
 		Turek--Hron FSI2, FSI3 & C (FSI2), B (FSI3) & self-excited oscillation; lift amplitude; tolerance sensitivity; sensitivity of the in-phase fluid load to mesh motion and wall conditions & three levels each (scaled); FSI3 displacements not asymptotic; FSI2 drag amplitude and $u_x$ mean at orders near two, $u_y$ amplitude within $0.11\%$ over the levels \\
@@ -234,7 +234,7 @@ We therefore propose a tiered suite (Table~\ref{tab:suite_tiers}), with membersh
 		Hessenthaler & D & realistic 3-D geometry, large deformation; steady-state iterative error; validation data kept separate & three fluid levels, not shown to be asymptotic (mesh sensitivity only) \\
 		blobInTreacle & D & temporal and spatial order in viscous large-deformation flow; interface force balance & four levels and four time steps at near-nominal orders; independent second implementation converging at first order \\
 		\bottomrule
-		\multicolumn{4}{p{14.2cm}}{$^\dagger$ Section~\ref{sec:mms_fsi}; case files in \texttt{paper-data/mms\_fsi/}; \hl{tutorial \texttt{tutorials/fluidSolidInteraction/manufacturedSolutionFSI} in solids4foam PR~\#775, pending merge}.}
+		\multicolumn{4}{p{14.2cm}}{$^\dagger$ Section~\ref{sec:mms_fsi}; case files in \texttt{paper-data/mms\_fsi/}; solids4foam tutorial \texttt{manufacturedSolutionFSI} in \texttt{tutorials/fluidSolidInteraction/} (\texttt{development}, merge commit \texttt{e3c04c15b}).}
 	\end{tabular}
 \end{table}
 

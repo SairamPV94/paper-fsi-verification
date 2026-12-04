@@ -40,7 +40,7 @@ The GCC~11.5 builds are those of UCD Sonic (GCC 11.5.0, Red Hat 11.5.0-14) and t
 		Tolerance sweep of the collapsible channel & \texttt{a421f063d} & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & after \\
 		FEBio ring (solids4foam side) & as ringAddedMass (Table~\ref{tab:ring}); definition \texttt{1576edcc} & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
 		Manufactured FSI solution, quasi-monolithic & \texttt{4071b431e} ($n \leq 64$); \texttt{677865f55} ($n = 128$) & v2512 & Clang \texttt{-O3} & macOS (arm64) & after \\
-		Manufactured FSI solution, partitioned (Table~\ref{tab:mms_fsi} and the flat variant) & \texttt{7a2f0a63e} with PRs \#756 and \#776 (unmerged); Robin--Neumann: \texttt{e38f3b06f} with the interface-pressure branch$^\|$ & v2512 & Clang \texttt{-O3} & macOS (arm64) & after \\
+		Manufactured FSI solution, partitioned (Table~\ref{tab:mms_fsi} and the flat variant) & \texttt{7a2f0a63e} with PRs \#756 and \#776; Robin--Neumann: \texttt{e38f3b06f} with the interface-pressure branch$^\|$ & v2512 & Clang \texttt{-O3} & macOS (arm64) & after \\
 		\bottomrule
 		\multicolumn{6}{p{0.95\linewidth}}{$^\dagger$ Rerun that reproduces the tabulated errors to the digits given. $^a$ Commit that first recorded the values, an upper bound on the commit of the run; all precede PR \#492, and every one of these runs sets the IQN-ILS predictor explicitly or uses Robin--Neumann coupling with a relaxation factor of~1, so the change of the predictor default in PR \#492 does not affect them. $^\|$ \texttt{fix/movingWallPressure-721} (solids4foam PR~\#777): full interface pressure condition~\eqref{eq:interface_pressure}. $^\ddagger$ \texttt{-O2 -fno-tree-vectorize -march=znver2} (v2412 also \texttt{-fno-math-errno}). Clang is Apple Clang (Xcode 27.0). PETSc: 3.24.1 (Linux), 3.22.0 (MeluXina), 3.22.2 (macOS).}
 	\end{tabular}
@@ -55,7 +55,7 @@ The GCC~11.5 builds are those of UCD Sonic (GCC 11.5.0, Red Hat 11.5.0-14) and t
 % the blobInTreacle runs (Nov 10 2026, 4 ranks) used a xenosim build of 206437983 with
 % GCC 11.4.0 (Ubuntu) and -O3; the MeluXina build of 9e6d1bfb2 for FSI3 L3 used GCC
 % 13.3.0 with -O2 -fno-tree-vectorize -march=znver2.
-\todo{Provenance not recoverable: the working-tree state behind the README-recorded results marked $^a$ (the commits are upper bounds, and no run logs survive for the zero-gradient ring and the collapsible channel), and the exact Apple Clang build string of the macOS runs (inferred to be that of Xcode 27.0; it is not stored in the binaries).}
+Two items of provenance are not recoverable. For the results marked $^a$ the working tree of the run is not recorded, so the commits given are upper bounds, and no run logs survive for the ring with the zero-gradient interface condition and for the collapsible channel. The exact Apple Clang build of the macOS runs is not stored in the binaries; it is inferred to be that of Xcode~27.0.
 
 \paragraph{Computational cost.}
 Table~\ref{tab:cost} records the cost of the verification studies summarised in Section~\ref{sec:cost}.
@@ -96,7 +96,7 @@ No driver records the compiler or its flags; where they are known, they are give
 	\centering
 	\footnotesize
 	\setlength{\tabcolsep}{4pt}
-	\caption{Reproducibility properties implemented by the verification driver of each case (solids4foam \texttt{development}, November 2026): non-zero exit status on failure (Exit), CSV output, hashes of the case files, the OpenFOAM version, a fingerprint of the solver executable and libraries, and the solids4foam commit. The drivers of the Hessenthaler flap and of the manufactured solution are not yet part of the released suite and are not included.}
+	\caption{Reproducibility properties implemented by the verification driver of each case (solids4foam \texttt{development}, November 2026; manufactured solution: \texttt{development} at \texttt{e3c04c15b}): non-zero exit status on failure (Exit), CSV output, hashes of the case files, the OpenFOAM version, a fingerprint of the solver executable and libraries, and the solids4foam commit. The driver of the Hessenthaler flap is not part of \texttt{development} and is not included.}
 	\label{tab:driver_properties}
 	\begin{tabular}{lcccccc}
 		\toprule
@@ -104,6 +104,7 @@ No driver records the compiler or its flags; where they are known, they are give
 		\midrule
 		Ring added-mass problem & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- \\
 		Womersley tube & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+		Manufactured FSI solution & \checkmark & \checkmark & -- & -- & -- & -- \\
 		Collapsible channel & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- \\
 		Turek--Hron FSI1--FSI3 & \checkmark & \checkmark & -- & -- & -- & -- \\
 		3-D pressure-pulse tube & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\

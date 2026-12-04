@@ -283,7 +283,7 @@ The attenuation can be verified only to $\approx0.2\%$, the level at which linea
 % Source: paper-data/mms_fsi/ (README.md there gives the provenance of every
 % number in this subsection).
 
-The case set-up, the derivation and the generated code are in \texttt{paper-data/mms\_fsi/} (Appendix~\ref{app:mms}).
+The case set-up, the derivation and the generated code are in \texttt{paper-data/mms\_fsi/} (Appendix~\ref{app:mms}), and the case, with its verification driver, is the solids4foam tutorial \texttt{tutorials/fluidSolidInteraction/manufacturedSolutionFSI}.
 
 \paragraph{What it tests.}
 The ring and the Womersley tube are linear: their interfaces move by $\approx5\times10^{-4}$ of the radius, the fluid mesh barely deforms and the solid is small-strain, so they cannot test the mesh motion, the moving-boundary treatment or a finite-strain solid against an exact solution.
@@ -425,7 +425,7 @@ The case is two-dimensional with a compressible solid; a three-dimensional varia
 \subsection{Independently converged references (category B)}\label{sec:independent_refs}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The references of the five problems below are numerical solutions computed with codes that share no component with solids4foam, each with its own convergence evidence: oomph-lib for the collapsible channel, the Featflow tables and the sequence of~\citet{Failer2020} for Turek--Hron FSI1 and FSI3, Kratos for the Mok lid-driven cavity, and SU2--CalculiX and FEniCSx for the flexible-bottom cavity.
+The references of the five problems below are numerical solutions computed with codes that share no component with solids4foam, each with its own convergence evidence: oomph-lib for the collapsible channel, the Featflow tables~\citep{FeatflowFSI,Turek2010} and the sequence of~\citet{Failer2020} for Turek--Hron FSI1 and FSI3, Kratos for the Mok lid-driven cavity, and SU2--CalculiX and FEniCSx for the flexible-bottom cavity.
 For three of them, the collapsible channel, the Mok lid-driven cavity and the flexible-bottom cavity, the reference was computed for this study, as no published solution of the stated problem had quantified accuracy.
 
 %%-------------------------------------------------------------------
@@ -526,7 +526,7 @@ The QoIs are the displacements $u_x$ and $u_y$ of the flag-tip point A and the d
 For FSI2 and FSI3 the QoIs follow the benchmark definitions~\citep{Turek2006}: in each period of $u_y$ the mean of a quantity is (max+min)/2 and its amplitude (max$-$min)/2, both are averaged over the analysis window, and the frequency is that of $u_y$.
 
 \paragraph{Reference.}
-For FSI1 the Featflow results are tabulated on six levels (finest $\approx10^6$ elements), with a spread across levels of $0.73\%$ ($u_x$), $0.19\%$ ($u_y$), $0.15\%$ (drag) and $0.26\%$ (lift); the finest values ($u_x = 2.2705\times10^{-5}\,\mathrm{m}$, $u_y = 8.2088\times10^{-4}\,\mathrm{m}$, drag $14.2943\,\mathrm{N/m}$, lift $0.76375\,\mathrm{N/m}$) are the reference. They are independent and converged over six levels; hence, this reference is categorised as B.
+For FSI1 the Featflow results~\citep{FeatflowFSI} are tabulated on six levels (finest $\approx10^6$ elements), with a spread across levels of $0.73\%$ ($u_x$), $0.19\%$ ($u_y$), $0.15\%$ (drag) and $0.26\%$ (lift); the finest values ($u_x = 2.2705\times10^{-5}\,\mathrm{m}$, $u_y = 8.2088\times10^{-4}\,\mathrm{m}$, drag $14.2943\,\mathrm{N/m}$, lift $0.76375\,\mathrm{N/m}$) are the reference. They are independent and converged over six levels; hence, this reference is categorised as B.
 For FSI2 the reference is the Featflow level-4 table, whose own discretisation error is only partly quantified; hence, this reference is categorised as C (Section~\ref{sec:fsi2}).
 For FSI3 it is the independent six-level sequence of~\citet{Failer2020} (monolithic $Q_2$ finite elements, up to $1.28$ million unknowns, $\Delta t$ down to $0.001\,\mathrm{s}$), which is independent and has its own convergence evidence; hence, this reference is categorised as B. Its level-5$\to$6 and time-step changes are at most $0.3\%$ for the displacements, the drag mean and the lift amplitude, which we take as its uncertainty, although its displacements change at apparent orders above the formal value. Its means and amplitudes are defined as above but averaged over $t = 9$--$10\,\mathrm{s}$ rather than over the last five periods before $t = 6\,\mathrm{s}$. It agrees with the Featflow level-4 table (15\,872 elements, $\Delta t = 0.00025\,\mathrm{s}$) to $0.6\%$, except for the lift amplitude, which it puts $1.7\%$ higher.
 
