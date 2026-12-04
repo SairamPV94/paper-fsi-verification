@@ -1,7 +1,7 @@
 # blobInTreacle: second implementation (FEniCSx) and interface-formulation audit
 
 Status: **draft supplementary evidence, same research group, not an independent verification by a different group.**
-Text: `../../supplement_fenicsx_blobintreacle.tex` (builds alone with `latexmk -pdf supplement_fenicsx_blobintreacle.tex`). Related: issue #50 (this is *not* the FEBio run that issue asked for).
+Report: `report/fenicsx_blobintreacle_report.pdf` (source `report/fenicsx_blobintreacle_report.tex`; build from `report/` with `TEXINPUTS=.:../../..: BSTINPUTS=../../..: BIBINPUTS=../../..: latexmk -pdf fenicsx_blobintreacle_report.tex`) is the detailed report of the FEniCSx implementation of the small-strain blobInTreacle and the audit of its interface formulation, prepared for the paper's data package; contributor: Sairam Pamulaparthi Venkata. It was the paper's standalone supplement `supplement_fenicsx_blobintreacle.tex` until the supplements were replaced by the appendix table of independent solutions (Appendix "Independent solutions" of the paper). Its references are in the paper's `bibliography.bib`.
 
 The wording follows an internal review of the evidence package by a further agent of the same model family, followed by a second internal quality gate (neither is an external or human review; reviewed state of the code repository: master ee9379f plus uncommitted run directories). The first review accepted the steady-state sequences, the M2 transmission loss and the limited BDF2 result, and rejected the claims listed in "What is not claimed" below.
 

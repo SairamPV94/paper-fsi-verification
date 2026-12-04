@@ -1,7 +1,7 @@
 # cavityFlexibleBottom: second implementation (FEniCSx), exact StVK plane-strain model
 
 Status: **draft supplementary evidence. A second implementation by the same research group and tooling lineage; not an independent verification and not externally reviewed.**
-Text: `../../supplement_fenicsx_cavityflexiblebottom.tex` (build alone with `latexmk -pdf supplement_fenicsx_cavityflexiblebottom.tex`; 6 pages including references; it cites `Baratta2023` (DOLFINx), already in `bibliography.bib` on main since PR #69 was merged (9c5ef06), plus `PETSc`, `MUMPS:1`, `MUMPS:2`, `Tukovic2018` already in main).
+Report: `report/fenicsx_cavityflexiblebottom_report.pdf` (source `report/fenicsx_cavityflexiblebottom_report.tex`; build from `report/` with `TEXINPUTS=.:../../..: BSTINPUTS=../../..: BIBINPUTS=../../..: latexmk -pdf fenicsx_cavityflexiblebottom_report.tex`) is the detailed report of the FEniCSx implementation of cavityFlexibleBottom, prepared for the paper's data package; contributor: Sairam Pamulaparthi Venkata. It was the paper's standalone supplement `supplement_fenicsx_cavityflexiblebottom.tex` until the supplements were replaced by the appendix table of independent solutions (Appendix "Independent solutions" of the paper). Its references are in the paper's `bibliography.bib`.
 Layout follows `paper-data/fenicsx_blobintreacle/` of PR #69. Related cavity work in the paper: PRs #12, #14, #18, #20, #22, #23, #27, #67.
 
 ## Contents

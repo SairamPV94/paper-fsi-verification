@@ -1,8 +1,7 @@
-%% Standalone supplementary material: finite-strain neo-Hookean blobInTreacle, same-lineage cross-code check (FEniCSx against solids4foam PR #694).
-%% Build (from this directory):  latexmk -pdf supplement_fenicsx_blobintreacle_neohookean.tex   (or pdflatex, bibtex, pdflatex, pdflatex)
-%% It does not read article.aux (no cross-references to the main article), so it builds on its own.
-%% Bibliography keys: Baratta2023 (DOLFINx) is in bibliography.bib (equal to main); PETSc, MUMPS:1, MUMPS:2, Cardiff2018 and Roache1998 are already there.
-%% Data, scripts, provenance, bookkeeping and the audit response register: paper-data/fenicsx_blobintreacle_neohookean/ (README.md there).
+%% Detailed report of the FEniCSx cross-code check of the finite-strain neo-Hookean blobInTreacle, for the data package of the paper
+%% (formerly the standalone supplement supplement_fenicsx_blobintreacle_neohookean.tex).
+%% Build (from this directory; the class, bibliography style and bibliography are those of the paper repository root):
+%%   TEXINPUTS=.:../../..: BSTINPUTS=../../..: BIBINPUTS=../../..: latexmk -pdf fenicsx_blobintreacle_neohookean_report.tex
 \documentclass[sn-mathphys,Numbered]{sn-jnl}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsfonts,bm}
@@ -38,19 +37,17 @@
 \begin{document}
 \clubpenalty=150 \widowpenalty=150
 
-\title[Supplementary material: neo-Hookean blobInTreacle]{Supplementary material: finite-strain neo-Hookean blobInTreacle, a same-lineage cross-code check with a monolithic FEniCSx implementation}
+\title[Data-package report: neo-Hookean blobInTreacle]{Data-package report: finite-strain neo-Hookean blobInTreacle, a same-lineage cross-code check with a monolithic FEniCSx implementation}
 
-\author*[1]{\fnm{Author} \sur{Placeholder}}\email{corresponding.author@example.org}
-\author[1]{\fnm{Author} \sur{Placeholder 2}}
-
-\affil[1]{\orgdiv{School of Mechanical and Materials Engineering}, \orgname{University College Dublin}, \orgaddress{\country{Ireland}}}
 
 \maketitle
 
-\todo{Placeholders: authors, CRediT, AI-use paragraph. Numbers come from the run records and CSV files in \texttt{paper-data/fenicsx\_blobintreacle\_neohookean/} (README files: provenance, archive, audit response register). \textbf{The solver repository and raw run output are not public}; only derived tables regenerate here. No manuscript section is changed.}
+\noindent Report prepared for the paper's data package; contributor: Sairam Pamulaparthi Venkata.
+
+\todo{Numbers come from the run records and CSV files in \texttt{paper-data/fenicsx\_blobintreacle\_neohookean/} (README files: provenance, archive, audit response register). \textbf{The solver repository and raw run output are not public}; only derived tables regenerate here. }
 
 \section{Scope, claim level and disclosure}\label{sec:nh_scope}
-The solids4foam tutorial \texttt{blobInTreacle} was redefined in solids4foam PR~\#694 to a finite-strain (total-Lagrangian, compressible neo-Hookean) solid. \textbf{This is a different mathematical problem from the historical linear-geometry blob} of the historical small-strain audit (\texttt{supplement\_fenicsx\_blobintreacle.tex}); the two are never mixed in one convergence sequence and no value of one serves as a reference for the other. This supplement gives a second implementation (monolithic finite elements, \FE{}) and a cross-code check against solids4foam at the pinned PR~\#694 head \texttt{6fa468d56503da711d09135599f85ab18f150513} (library source: merged \texttt{development} commit \texttt{206437983}). The solids4foam side was rebuilt and rerun unmodified and reproduces the PR-text numbers.
+The solids4foam tutorial \texttt{blobInTreacle} was redefined in solids4foam PR~\#694 to a finite-strain (total-Lagrangian, compressible neo-Hookean) solid. \textbf{This is a different mathematical problem from the historical linear-geometry blob} of the historical small-strain audit (report in \texttt{paper-data/fenicsx\_blobintreacle/report/}); the two are never mixed in one convergence sequence and no value of one serves as a reference for the other. This report gives a second implementation (monolithic finite elements, \FE{}) and a cross-code check against solids4foam at the pinned PR~\#694 head \texttt{6fa468d56503da711d09135599f85ab18f150513} (library source: merged \texttt{development} commit \texttt{206437983}). The solids4foam side was rebuilt and rerun unmodified and reproduces the PR-text numbers.
 
 \textbf{Claim level.} A \emph{second implementation and cross-code check by the same group and the same AI lineage}, internal review only: not an independent verification, not external validation, and no claim of a defect in solids4foam. \textbf{Headline:} the five extrapolated limits ($u_x$, $u_y$, $F_x$, $F_y$, $\Delta p$) agree to $0.05$--$0.19\,\%$ with those of solids4foam, as differences between estimated limits, not absolute errors. Problem definition, mesh, observables, convergence routine, law and interface measure are shared with the solids4foam source, so a shared misreading would be invisible. \textbf{The preregistration was not blind} (Section~\ref{sec:nh_prereg}).
 
@@ -126,7 +123,7 @@ With the preregistered rule (order from the data) the five limits differ by $0.0
 
 \begin{figure}[!tb]
 \centering
-\includegraphics[width=0.78\textwidth]{paper-data/fenicsx_blobintreacle_neohookean/figures/nh_steady.pdf}
+\includegraphics[width=0.78\textwidth]{../figures/nh_steady.pdf}
 \caption{(a) Apex $u_x$ against $h=N_\mathrm{cells}^{-1/2}$ with the estimated limits (open symbols at $h=0$). (b) Magnitude of the differences of Table~\ref{tab:nh_matched}. \texttt{figures/nh\_steady.pdf}.}\label{fig:nh_steady}
 \end{figure}
 

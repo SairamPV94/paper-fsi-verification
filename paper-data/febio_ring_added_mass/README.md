@@ -2,6 +2,8 @@
 
 Status: **independent FEBio v4.13 evidence, draft; not a Category A verification claim.** Companion to the solids4foam `ringAddedMass` verification (commit 1576edcc, see `reference/`).
 
+Report: `report/febio_ring_added_mass_report.pdf` (source `report/febio_ring_added_mass_report.tex`, figures in `report/figures/`; build from `report/` with `TEXINPUTS=.:../../..: BSTINPUTS=../../..: BIBINPUTS=../../..: latexmk -pdf febio_ring_added_mass_report.tex`) is the detailed report of the FEBio calculation (graded-mesh ladder and reconstructed interface mechanics), prepared for the paper's data package; contributor: Sairam Pamulaparthi Venkata. It was the paper's standalone supplement `supplement_febio_ring.tex`; the same text is also the last part of the paper's appendix on the independent computations of the ring.
+
 ## Layout
 - `tools/` generator (`make_ring_feb.py`), run script (`run_febio_job.sh`, Slurm), post-processing (`phaseD_postprocess.sh`, `run_report.py`, `pressure_modes.py`, `interface_leakage.py`, `convergence_margins.py`, `dilatation_floor.py`, `iter_compare.py`) and table/figure builders (`phaseC_results.py`, `phaseD_results.py`).
 - `runs/<phase>/<case>/` for every case used: the `.feb` input (only where < 0.8 MB; larger mesh inputs are regenerated and hash-checked), `model_meta.json` (all parameters, generator args, input sha256), `report.json`, `pressure_modes.json`, `interface_leakage.json`, convergence margins, `probes.txt`, `time.txt` (wall time, RSS), `run_meta_*.json` (FEBio binary sha256, host, exit code), logs (gz). No `.xplt` or nodal dumps (large).

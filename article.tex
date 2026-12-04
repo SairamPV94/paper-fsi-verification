@@ -100,22 +100,6 @@ textheight=24cm, % llncs has 19.3cm
 	\noindent\textcolor{red}{\rule{\linewidth}{0.8pt}}\par}
 \newcommand{\citetodo}[1]{\textcolor{red}{[\textbf{cite:}~#1]}}
 
-%% Supplement toggle. false (default): the FEBio ring comparison is Appendix B of this file.
-%% true: it is only in the standalone supplement_febio_ring.tex (Sec. S1, Figs. S1-S2) and
-%% Appendix B is omitted here. See supplement_febio_ring.tex for the build command.
-\newif\ifsupplementseparate
-\supplementseparatefalse
-%\supplementseparatetrue
-\ifsupplementseparate
-  \newcommand{\suppRef}{the Supplementary Material, Sec.~S1}
-  \newcommand{\suppFigDecay}{Figure~S1 of the Supplementary Material}
-  \newcommand{\suppFigBoth}{Figures~S1 and~S2}
-\else
-  \newcommand{\suppRef}{Appendix~\ref{app:ring_febio}}
-  \newcommand{\suppFigDecay}{Figure~\ref{fig:ring_febio_decay} of Appendix~\ref{app:ring_febio}}
-  \newcommand{\suppFigBoth}{Figures~\ref{fig:ring_febio_decay} and~\ref{fig:ring_febio_traction}}
-\fi
-
 % Run-in \paragraph headings: bold, with the text continuing on the same line
 % (the sn-jnl default sets them on their own line with extra space). The
 % headings carry their own full stop.
@@ -241,6 +225,8 @@ Several directions remain:
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \hl{[Philip: check this statement once the release tag and archive exist]}
 The solids4foam toolbox is publicly available at \url{https://github.com/solids4foam/solids4foam}; the benchmark cases, their verification drivers (\texttt{Allverify}), the machine-readable reference files and the analysis scripts are in the \texttt{tutorials/fluidSolidInteraction} directories of that repository. \todo{Give the release tag and the Zenodo DOI. Open solids4foam pull requests (4 December 2026) to merge into \texttt{development} before the tag: \#585 (Hessenthaler Phase-I verification on the rF meshes used here) and \#802 (FSI3 Gmsh family in the \texttt{TurekHron2006} verification: mesh generator, case set-up and analysis script), with its dependencies \#798 (optional PETSc nonlinear solution of the mesh-motion solid) and \#794 (PETSc nonlinear-solver infrastructure), to be merged in the order \#794, \#798, \#802. The Turek--Hron diagnostic branches (\texttt{verification/hronturek-*}, 13 branches without pull requests) and \texttt{verification/fsi3-gmsh-partitioned} (the quasi-monolithic branch with \texttt{development} merged, the build of the FSI3 runs) are diagnostics: archive or delete them rather than merge. Zenodo archive: the tagged solids4foam tree; the paper repository's \texttt{paper-data/} (manufactured-solution derivation, generated code and case generator; reference values; the oomph-lib, Kratos, SU2--CalculiX, FEniCSx and FEBio inputs and outputs; the FSI3 Gmsh generator); the raw per-run QoI CSV files and solver logs of every reported study; and a provenance file with the commits, builds and platforms of Table~\ref{tab:provenance}. Before the archive, replace the absolute paths (\texttt{/Users/philipc/...}) in \texttt{paper-data/} by paths relative to the repository: 33 files (scripts, READMEs, CSV and JSON data and logs; \texttt{grep -rl /Users/philipc paper-data}).} The derivation of the manufactured solution, its generated code and checks, the case libraries and the case generator are in \texttt{paper-data/mms\_fsi/} of the paper repository (Appendix~\ref{app:mms}).
+The inputs, scripts and derived data of the independent solutions are in the \texttt{paper-data/} directories listed in Tables~\ref{tab:independent} and~\ref{tab:independent2} (Appendix~\ref{app:independent}), which are archived with the paper; the FEBio and FEniCSx calculations each have a detailed report there, in a \texttt{report/} subdirectory, with their formulation, convergence data and checks.
+The FEniCSx solver code and raw outputs are not yet public, so the FEniCSx tables can be regenerated only from the derived data \hl{[pending: release of the FEniCSx code and raw outputs (S. Pamulaparthi Venkata)]}.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -260,7 +246,7 @@ The authors wish to acknowledge the Irish Centre for High-End Computing (ICHEC) 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \textbf{Philip Cardiff:} Conceptualization, Methodology, Software, Supervision, Project administration, Writing -- review \& editing, Funding acquisition. \hl{draft: please confirm or correct (the earlier entry also listed Investigation, Formal analysis and Writing -- original draft)}
 \textbf{Emad Tandis:} Investigation, Validation (ANSYS and COMSOL solutions of the flexible-bottom cavity), Writing -- review \& editing. \hl{draft: please confirm or correct}
-\textbf{Sairam Pamulaparthi Venkata:} Investigation, Software (FEBio models; FEniCSx implementations), Validation (FEBio solutions of the ring added-mass problem; FEniCSx cross-code checks of the flexible-bottom cavity, the collapsible channel and the blob in treacle), Formal analysis, Data curation, Writing -- original draft (FEBio and FEniCSx comparisons and Supplementary Material), Writing -- review \& editing. \hl{draft: please confirm or correct}
+\textbf{Sairam Pamulaparthi Venkata:} Investigation, Software (FEBio models; FEniCSx implementations), Validation (FEBio solutions of the ring added-mass problem; FEniCSx cross-code checks of the flexible-bottom cavity, the collapsible channel and the blob in treacle), Formal analysis, Data curation, Writing -- original draft (FEBio and FEniCSx comparisons and their reports in the data package), Writing -- review \& editing. \hl{draft: please confirm or correct}
 \textbf{Seevani Bali:} Investigation, Software (preCICE--CalculiX case set-ups and scripts), Validation (L3 of the 3-D pressure-pulse tube mesh study; preCICE--CalculiX solutions of Turek--Hron FSI1 and FSI3), Data curation, Writing -- review \& editing. \hl{draft: please confirm or correct}
 \textbf{Amirhossein Taran:} Investigation, Software (Kratos models and scripts), Validation (Kratos solutions of the lid-driven cavity, the 3-D pressure-pulse tube and the beam in cross-flow), Data curation, Writing -- review \& editing. \hl{draft: please confirm or correct}
 \textbf{Dylan Armfield:} Investigation, Software (preCICE--SU2--CalculiX models and scripts), Validation (SU2--CalculiX solutions of Turek--Hron FSI1, the ring added-mass problem and the flexible-bottom cavity), Data curation, Writing -- review \& editing. \hl{draft: please confirm or correct}
@@ -277,12 +263,12 @@ The authors declare that they have no known competing financial interests or per
 \hl{draft: wording to be agreed by the authors}
 \todo{All authors: agree the wording of this declaration.}
 Generative AI was used throughout this work, under the authors' direction.
-AI coding agents (Claude, Anthropic) were used to develop and test code in solids4foam; to set up, run and monitor the simulations of the verification campaigns and to audit their records; to analyse the results (extraction of the quantities of interest, observed orders, extrapolated values and uncertainty estimates); to write the scripts that produce the figures from the released data; and to draft and edit the text of the paper and of the Supplementary Material.
-The FEniCSx cross-code checks of the Supplementary Material were implemented, run and audited internally by AI agents (Claude, Anthropic), as stated there.
+AI coding agents (Claude, Anthropic) were used to develop and test code in solids4foam; to set up, run and monitor the simulations of the verification campaigns and to audit their records; to analyse the results (extraction of the quantities of interest, observed orders, extrapolated values and uncertainty estimates); to write the scripts that produce the figures from the released data; and to draft and edit the text of the paper and of the reports of the independent solutions in the data package.
+The FEniCSx implementations (Appendix~\ref{app:independent}) were implemented, run and audited internally by AI agents (Claude, Anthropic), as stated in their reports in \texttt{paper-data/}.
 A second AI coding assistant (Codex, OpenAI) was used to review code changes.
 The manufactured solution of Section~\ref{sec:mms_fsi} and Appendix~\ref{app:mms} (its derivation, the generation of its evaluation code and its checks) was developed with substantial assistance from an AI coding assistant, Claude (Anthropic) \hl{[author: insert model name and version]}, under the authors' direction, and was verified by the authors' symbolic and numerical checks (Appendix~\ref{app:mms}).
 No image was generated by an AI system: the figures are plots produced by scripts from the released data, and drawings made by the authors.
-The code, case files, scripts, inputs, outputs and logs on which the results rest are released (Data Availability; the exceptions are stated in the Supplementary Material), so the results can be reproduced and checked without the AI tools.
+The code, case files, scripts, inputs, outputs and logs on which the results rest are released (Data Availability, which states the exceptions), so the results can be reproduced and checked without the AI tools.
 AI systems are not authors of this paper; the authors reviewed all code, results and text and take full responsibility for the content of the publication.
 
 
@@ -365,11 +351,11 @@ Over the tested range, compressibility therefore changes the ratio by less than 
 
 \paragraph{FEBio: resolution of the viscous layers.}
 The Stokes layer, $\delta=\sqrt{2\nu_F/\omega}=2.9\times10^{-4}$, $3.3\times10^{-4}$ and $5.1\times10^{-4}\,\mathrm{m}$ for the weak, moderate and strong levels, must be resolved by FEBio, since it imposes no-slip at the nodes.
-A uniform fluid mesh of 12 radial cells gives a wet/dry ratio error of $-6.2\%$ against the inviscid ratio, whereas a first fluid cell of $\delta/4$ at both walls, used for all results below, gives $+0.001\%$ against the finite-viscosity ratio in the moderate level (potential-flow start); the graded-mesh ladder is in \suppRef.
+A uniform fluid mesh of 12 radial cells gives a wet/dry ratio error of $-6.2\%$ against the inviscid ratio, whereas a first fluid cell of $\delta/4$ at both walls, used for all results below, gives $+0.001\%$ against the finite-viscosity ratio in the moderate level (potential-flow start); the graded-mesh ladder is given at the end of this appendix.
 
 \paragraph{FEBio: frequency and damping.}
 With the layers resolved and the fluid starting at rest, the wet/dry ratio agrees with the exact finite-viscosity ratio to better than $0.010\%$ at all three levels, and differs from the inviscid ratio by $0.0010\%$, $0.031\%$ and $0.083\%$ (weak, moderate, strong); FEBio therefore reproduces the small viscous shift of the reference (Table~\ref{tab:ring_febio}, Figure~\ref{fig:ring_febio_ratio}a).
-The fitted amplitude decay rate is $0.974$--$0.998$ of the exact viscous rate for all six runs; the displacement histories and the reconstructed interface mechanics are in \suppFigBoth.
+The fitted amplitude decay rate is $0.974$--$0.998$ of the exact viscous rate for all six runs; the displacement histories and the reconstructed interface mechanics are in Figures~\ref{fig:ring_febio_decay} and~\ref{fig:ring_febio_traction}.
 Halving the time step changed the ratio, against the matched, equally refined dry ring, by at most $0.0003\%$ of the reference ratio, and doubling the ring and tangential resolution by at most $0.0007\%$; the absolute wet frequency converges at a difference-based order of about two, with the hexahedral ring supplying the common error, so these agreements are not limited by temporal or tangential resolution.
 The fluid-at-rest start launches an acoustic transient in the weakly compressible fluid, and the ring and the fluid share momentum in the first step, so the response amplitude is about $1/(1+m^*)$ of $V_0/\omega$ ($0.89$, $0.49$ and $0.088$ of $V_0/\omega$, against $0.91$, $0.50$ and $0.090$).
 The problem is linear, so frequency and decay rate are unaffected, and a start from the potential-flow field in the strong level gives a ratio error against the finite-viscosity value of $+0.04\%$ and a decay of $1.02$ times the exact rate.
@@ -418,9 +404,8 @@ The dry CalculiX ring is not converged in space on the coarser meshes (frequency
 The time error is second order (observed orders 1.98 for the dry ring and 1.93 for the moderate level, on $F = 2$).
 The amplitude loss on the finest mesh is at most $0.03\%$ per period, but it is not a clean measure of the coupled scheme: the solid integrator is slightly dissipative, and the loss depends on the artificial-compressibility parameter of the fluid, which changes it about fourfold on $F = 2$ between two values at which the fluid solve converges, while moving the ratio by only $0.01\%$.
 
-\ifsupplementseparate\else
 \paragraph{FEBio: graded meshes and interface mechanics.}\label{app:ring_febio}
-The graded-mesh ladder and the reconstructed interface mechanics of the FEBio calculation are given here; they can also be issued as a separate supplement.
+The graded-mesh ladder and the reconstructed interface mechanics of the FEBio calculation are given here.
 
 \emph{Graded-mesh ladder.}
 Controlled refinement of the first fluid cell at both walls (all else fixed: $4\delta$, $\delta$, $\delta/4$, $\delta/16$ for the moderate level, with a potential-flow start) moved the ratio error against the finite-viscosity eigenvalue from $-0.13\%$ to $+0.02$, $+0.001$ and $+0.013\%$ and the fitted decay from an amplitude growth ($-0.47$ times the exact rate at $4\delta$) to $0.56$, $1.02$ and $1.03$ times the exact rate, and reduced the net energy creation over four periods from $1.4\%$ of the initial energy at $4\delta$ to $0.31\%$, $0.26\%$ and $-0.23\%$; neither the time step, the tangential resolution nor the initial fluid velocity changed this behaviour.
@@ -445,7 +430,6 @@ These are reconstructions and one-element-gradient dissipation estimates, not me
 	\caption{Ring added-mass problem, FEBio interface traction on the ring, reconstructed from logged fields. (a) $n=2$ amplitudes of the pressure traction, the viscous shear traction and the thin-Stokes-layer shear estimate (fluid at rest, and the strong level from the potential-flow field). (b) Strong level, potential-flow start, the ring's energy change and the work of the reconstructed traction, per unit depth (the viscous part, multiplied by 50, is dissipative).}
 	\label{fig:ring_febio_traction}
 \end{figure}
-\fi
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \input{appendixMMS.tex}
@@ -457,15 +441,56 @@ These are reconstructions and one-element-gradient dissipation estimates, not me
 \input{appendixProvenance.tex}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Contents of the Supplementary Material}
-\label{app:supplementary}
+\section{Independent solutions}
+\label{app:independent}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-The Supplementary Material consists of separate documents, each a cross-code check of one case by a second implementation; none is needed to follow the main text, and all were produced by the authors of this paper, so they are not independent references (Section~\ref{sec:ref_hierarchy}).
-The first is a monolithic ALE finite element implementation (FEniCSx) of the collapsible channel on three spatial levels and four time steps, compared at equal time step with the oomph-lib and solids4foam solutions; it also replays the fluid load of one coupled run on the continuum wall and on a beam, which quantifies the model-form difference of Section~\ref{sec:collapsible}.
-The second is a monolithic finite element solution (FEniCSx) of the St Venant--Kirchhoff, plane-strain flexible-bottom cavity with the exact interface traction on four refined meshes (Section~\ref{sec:cavity}).
-The third and fourth are finite element implementations (FEniCSx) of the blob in treacle: one of the published small-strain definition, with an audit of its interface force transfer, and one of the finite-strain neo-Hookean case of Section~\ref{sec:blob}, with a cross-code check against solids4foam.
-When the FEBio detail of Appendix~\ref{app:ring_independent} is issued separately, it forms a further document.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Tables~\ref{tab:independent} and~\ref{tab:independent2} list every solution of a benchmark of Section~\ref{sec:benchmark_suite} computed for this study with a code other than solids4foam.
+Independent means here that the solution shares no code with solids4foam (Table~\ref{tab:ref_hierarchy}), except for the OpenFOAM--CalculiX solutions, which keep its fluid code and are partly independent; all were computed by co-authors, and the FEniCSx implementations were written for this study.
+Calculations with solids4foam by co-authors, such as level L3 of the 3-D pressure-pulse tube, are not listed.
+Each solution has a directory in \texttt{paper-data/} with its inputs, scripts, derived data and a README; the FEBio and FEniCSx calculations also have a detailed report there, in a \texttt{report/} subdirectory, with their formulation, convergence data and checks.
+
+\begin{sidewaystable}[p]
+	\scriptsize
+	\setlength{\tabcolsep}{3pt}
+	\caption{Independent solutions used in the paper, with the section of each case. Role: as stated in the case section. Contributors: A.~Taran (Kratos), D.~Armfield (SU2--CalculiX), E.~Tandis (COMSOL, ANSYS), S.~Bali (OpenFOAM--CalculiX), S.~Pamulaparthi Venkata (FEBio, FEniCSx); oomph-lib: the authors. Data: directories of \texttt{paper-data/} unless stated.}
+	\label{tab:independent}
+	\begin{tabular}{>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.0cm}}
+		\toprule
+		Case & Code; coupling & Discretisation: fluid; solid & Time integration & Levels & Role in the paper & Contributor & Data \\
+		\midrule
+		Ring (\ref{sec:ring}) & FEBio 4.13; monolithic Newton & Weakly compressible viscous fluid, equal-order linear hexahedra, graded to $\delta/4$ at the walls; linear hexahedra, finite-strain isotropic elastic & Generalised-$\alpha$, no numerical damping & Three levels of $m^*$; resolutions f1, f2; $\Delta t$ halved & Independent check of the exact ratio; verifies the viscous frequency shift and decay & Pamulaparthi Venkata & \texttt{febio\_ring\_\allowbreak added\_mass/} \\
+		Ring (\ref{sec:ring}) & SU2 7.5.1, CalculiX, preCICE; partitioned, IQN-ILS & Inviscid incompressible, vertex-based finite volume; C3D8I hexahedra, linear elastic, linear geometry & BDF2; Hilber--Hughes--Taylor, $\alpha=-0.05$ & $F=1,2,4$; 25--100 steps per period & Independent check of the exact ratio (Richardson values within $0.02\%$) & Armfield & \texttt{ring\_added\_mass\_\allowbreak su2\_calculix/} \\
+		Collapsible channel (\ref{sec:collapsible}) & oomph-lib; monolithic Newton & Q2P-1 quadrilaterals; geometrically nonlinear Kirchhoff--Love beam & BDF2; Newmark; Richardson in $\Delta t$ & Refinements 1--4 & Category B reference (beam: model-form difference) & authors & \texttt{collapsible\_\allowbreak mesh\_study/} \\
+		Collapsible channel (\ref{sec:collapsible}) & FEniCSx; monolithic ALE & Quadratic velocity, linear pressure on triangles; quadratic total Lagrangian St Venant--Kirchhoff continuum wall, interface traction on the current area & BDF2 & Three meshes; four $\Delta t$ & Consistency check against oomph-lib; its open-loop replay gives the model-form estimate & Pamulaparthi Venkata & \texttt{fenicsx\_\allowbreak collapsible\allowbreak channel/} \\
+		FSI1 (\ref{sec:fsi1}) & SU2 7.5.1, CalculiX, preCICE; partitioned, IQN-ILS & Vertex-based finite volume on the nodes of the solids4foam meshes; C3D8I hexahedra, St Venant--Kirchhoff & BDF2; Hilber--Hughes--Taylor & 1x, 2x, 4x & Comparison: $u_y$ and lift within $0.04\%$ of Featflow; $u_x$ and drag converge too slowly & Armfield & \texttt{fsi1\_su2\_\allowbreak calculix/} \\
+		FSI1 (\ref{sec:fsi1}) & OpenFOAM v2512, CalculiX, preCICE; partitioned, IQN-ILS & Cell-centred finite volume (the fluid code of solids4foam); C3D8I hexahedra, St Venant--Kirchhoff & BDF2; Hilber--Hughes--Taylor & 1x, 2x, 4x & Partly independent (solid and coupling); within $0.02\%$ of our Richardson values & Bali & \texttt{fsi1\_precice\_\allowbreak calculix/} \\
+		FSI3 (\ref{sec:fsi23}) & OpenFOAM v2512, CalculiX, preCICE; partitioned, IQN-ILS & Cell-centred finite volume, zero-gradient wall pressure; C3D8I hexahedra, St Venant--Kirchhoff & BDF2; Hilber--Hughes--Taylor, $\alpha=-1/3$ & One coarse block-structured level & One-level comparison; not a comparison for the Gmsh sequence & Bali & \texttt{fsi3\_precice\_\allowbreak calculix/} \\
+		Mok cavity (\ref{sec:mok}) & Kratos 10.3; partitioned Dirichlet--Neumann, MVQN & P1/P1 triangles, variational multiscale stabilisation; Q1 total Lagrangian St Venant--Kirchhoff, two elements through the thickness & Bossak & $16^2$--$128^2$; $\Delta t$ and tolerance studies & Category B reference (resolution about $1\%$) & Taran & \texttt{kratos\_mok\_\allowbreak lid\_driven\_\allowbreak cavity/} \\
+		\bottomrule
+	\end{tabular}
+\end{sidewaystable}
+
+\begin{sidewaystable}[p]
+	\scriptsize
+	\setlength{\tabcolsep}{3pt}
+	\caption{Independent solutions used in the paper (continued from Table~\ref{tab:independent}).}
+	\label{tab:independent2}
+	\begin{tabular}{>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.0cm}}
+		\toprule
+		Case & Code; coupling & Discretisation: fluid; solid & Time integration & Levels & Role in the paper & Contributor & Data \\
+		\midrule
+		Flexible-bottom cavity (\ref{sec:cavity}) & SU2 7.5.1, CalculiX, preCICE; partitioned, IQN-ILS & Vertex-based finite volume; C3D8I hexahedra, St Venant--Kirchhoff & Steady, by coupled BDF2 steps & Factors 1--16 (five levels) & With FEniCSx, the category B reference; computed blind & Armfield & \texttt{cavity\_su2\_\allowbreak calculix/} \\
+		Flexible-bottom cavity (\ref{sec:cavity}) & FEniCSx; monolithic ALE & Quadratic velocity, linear pressure on triangles; quadratic total Lagrangian St Venant--Kirchhoff plate, interface traction on the current area & Steady, by backward Euler in pseudo-time & L1--L4 & With SU2--CalculiX, the category B reference & Pamulaparthi Venkata & \texttt{fenicsx\_\allowbreak cavity\allowbreak flexible\allowbreak bottom/} \\
+		Flexible-bottom cavity (\ref{sec:cavity}) & COMSOL; not stated & 2-D finite elements, linear fluid elements; quadratic elements, linear elastic with geometric nonlinearity & Steady solver & Five spacings & Comparison; about first order, limits about $2\%$ larger; uniform inflow & Tandis & \texttt{ComsolResults/}\footnotemark[1] \\
+		Flexible-bottom cavity (\ref{sec:cavity}) & ANSYS; not stated & 3-D slab with symmetry planes; linear elastic with geometric nonlinearity (Hencky-type law, to our knowledge) & Transient, to $t=1000\,\mathrm{s}$ & Four spacings & Comparison; $F_y$ within $0.3\%$, $u_y$ $5.4\%$ larger (different law) & Tandis & \texttt{AnsysResults/}\footnotemark[1] \\
+		Beam in cross-flow (\ref{sec:beam}) & Kratos 10.3; partitioned Dirichlet--Neumann, MVQN & P1/P1 tetrahedra from split hexahedra, stabilised; total Lagrangian St Venant--Kirchhoff trilinear hexahedra & Implicit Euler to the steady state & L1--L3, both inflows & Independent, not shown asymptotic; category C unchanged & Taran & \texttt{kratos\_beam\_\allowbreak richter/} \\
+		3-D tube (\ref{sec:3dtube}) & Kratos 10.3; partitioned Dirichlet--Neumann, MVQN & P1/P1 tetrahedra from split hexahedra, stabilised; trilinear hexahedra, small-strain or total Lagrangian St Venant--Kirchhoff & BDF2; BDF1 & St Venant--Kirchhoff wall: L1; Hookean: L1, L2 & Independent, not converged; category D unchanged & Taran & \texttt{kratos\_3dtube/} \\
+		Blob in treacle (\ref{sec:blob}) & FEniCSx; monolithic ALE & Quadratic velocity, linear pressure on quadrilaterals; quadratic total Lagrangian neo-Hookean solid, interface traction on the current area & BDF2, backward Euler first step & L1--L4; six $\Delta t$ & Consistency check: limits within $0.05$--$0.19\%$, $u_x$ at about first order; category D & Pamulaparthi Venkata & \texttt{fenicsx\_\allowbreak blobintreacle\_\allowbreak neohookean/} \\
+		Blob in treacle, published definition & FEniCSx; monolithic ALE & Taylor--Hood quadrilaterals; quadratic linear-geometry solid, two interface force measures & Backward Euler (steady); BDF2 & Four levels & Audit of the small-strain definition; not a reference & Pamulaparthi Venkata & \texttt{fenicsx\_\allowbreak blobintreacle/} \\
+		\bottomrule
+	\end{tabular}
+	\footnotetext[1]{In the paper repository, not in \texttt{paper-data/}; \texttt{ComsolResults/} holds a superseded four-level sequence \hl{[pending: COMSOL sequence in paper-data]}.}
+\end{sidewaystable}
 
 \end{appendices}
 

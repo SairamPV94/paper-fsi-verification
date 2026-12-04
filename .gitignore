@@ -1,7 +1,5 @@
 # Ignore the main PDF
 article.pdf
-# Standalone supplement PDF (FEniCSx collapsibleChannel)
-supplement_fenicsx_collapsiblechannel.pdf
 
 # macOS
 .DS_Store
@@ -313,8 +311,4 @@ TSWLatexianTemp*
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
 
-# Standalone supplement PDF
-supplement_febio_ring.pdf
 
-# Standalone supplement PDF (FEniCSx cavityFlexibleBottom)
-supplement_fenicsx_cavityflexiblebottom.pdf
