@@ -39,7 +39,7 @@ COUPLING_CAP = 50   # preCICE max-iterations
 NOT_CONVERGED = "not met because the C3D8I solid is not converged in space"
 BETA_LOGS = {"n_50.log": (4.1, 50), "n_300.log": (4.1, 300), "n_2000.log": (4.1, 2000),
              "v_b1e4.log": (1e4, 300), "v_b1e6.log": (1e6, 300),
-             "v_b1E5.log": (1e5, 1000), "v_b1E6.log": (1e6, 1000), "v_b1E7.log": (1e7, 1000),
+             "v_b1E5.log": (1e5, 1000), "v_b1E6_n1000.log": (1e6, 1000), "v_b1E7.log": (1e7, 1000),
              "v_b1E8.log": (1e8, 1000), "v_b1E10.log": (1e10, 1000)}
 
 
@@ -183,7 +183,7 @@ def main():
         F2, F0 = map(float, re.search(r"MODAL F2 (\S+)\s+F0\(uniform\) (\S+)", txt).groups())
         beta.append(dict(log=f, beta_factor=b, inner_cap=cap, inner_iters=int(last[2]) + 1, final_log10_rms_p=float(last[3]),
                          final_log10_rms_u=float(last[4]), final_log10_rms_v=float(last[5]), modal_force_F2=F2, uniform_force_F0=F0))
-    ref = next(x["modal_force_F2"] for x in beta if x["log"] == "v_b1E6.log")
+    ref = next(x["modal_force_F2"] for x in beta if x["log"] == "v_b1E6_n1000.log")
     for x in beta:
         x["F2_over_beta1e6"] = x["modal_force_F2"] / ref
     write(ROOT / "beta/beta_single_step.csv", beta)
