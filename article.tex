@@ -255,17 +255,16 @@ The authors wish to acknowledge the Irish Centre for High-End Computing (ICHEC) 
 % from the ICHEC website, as in the companion paper.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\todo{All authors: confirm or correct your CRediT roles.}
 \bmhead{CRediT authorship contribution statement}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\todo{All authors: check and complete the CRediT entries (roles of each author, and any further co-authors) during the full-draft review.}
-\hl{TBD: to be completed and confirmed by each author}
-\textbf{Philip Cardiff:} Conceptualization, Methodology, Software, Investigation, Formal analysis, Writing -- original draft, Writing -- review \& editing, Supervision, Funding acquisition.
-\textbf{Emad Tandis:} Investigation, Validation (independent ANSYS and COMSOL solutions of the flexible-bottom cavity), Writing -- review \& editing \hl{TBD: confirm}.
-\textbf{Sairam Pamulaparthi Venkata:} Investigation, Software (FEBio models), Validation (independent FEBio solutions of the ring added-mass problem), Formal analysis, Writing -- review \& editing.
-\textbf{Seevani Bali:} Investigation, Software (preCICE--CalculiX models), Validation (L3 of the 3-D pressure-pulse tube mesh study; preCICE--CalculiX solutions of Turek--Hron FSI1 and FSI3), Writing -- review \& editing \hl{TBD: confirm}.
-\textbf{Amirhossein Taran:} Investigation, Software (Kratos models), Validation (independent Kratos solutions of the lid-driven cavity, the 3-D pressure-pulse tube and the beam in cross-flow), Writing -- review \& editing \hl{TBD: confirm}.
-\textbf{Dylan Armfield:} Investigation, Software (preCICE--SU2--CalculiX models), Validation (independent SU2--CalculiX solutions of Turek--Hron FSI1, the ring added-mass problem and the flexible-bottom cavity), Writing -- review \& editing.
-\textbf{Ivan Batisti\'{c}:} Software (high-order solid discretisation), Writing -- review \& editing \hl{TBD: confirm}.
+\textbf{Philip Cardiff:} Conceptualization, Methodology, Software, Supervision, Project administration, Writing -- review \& editing, Funding acquisition. \hl{draft: please confirm or correct (the earlier entry also listed Investigation, Formal analysis and Writing -- original draft)}
+\textbf{Emad Tandis:} Investigation, Validation (ANSYS and COMSOL solutions of the flexible-bottom cavity), Writing -- review \& editing. \hl{draft: please confirm or correct}
+\textbf{Sairam Pamulaparthi Venkata:} Investigation, Software (FEBio models; FEniCSx implementations), Validation (FEBio solutions of the ring added-mass problem; FEniCSx cross-code checks of the flexible-bottom cavity, the collapsible channel and the blob in treacle), Formal analysis, Data curation, Writing -- original draft (FEBio and FEniCSx comparisons and Supplementary Material), Writing -- review \& editing. \hl{draft: please confirm or correct}
+\textbf{Seevani Bali:} Investigation, Software (preCICE--CalculiX case set-ups and scripts), Validation (L3 of the 3-D pressure-pulse tube mesh study; preCICE--CalculiX solutions of Turek--Hron FSI1 and FSI3), Data curation, Writing -- review \& editing. \hl{draft: please confirm or correct}
+\textbf{Amirhossein Taran:} Investigation, Software (Kratos models and scripts), Validation (Kratos solutions of the lid-driven cavity, the 3-D pressure-pulse tube and the beam in cross-flow), Data curation, Writing -- review \& editing. \hl{draft: please confirm or correct}
+\textbf{Dylan Armfield:} Investigation, Software (preCICE--SU2--CalculiX models and scripts), Validation (SU2--CalculiX solutions of Turek--Hron FSI1, the ring added-mass problem and the flexible-bottom cavity), Data curation, Writing -- review \& editing. \hl{draft: please confirm or correct}
+\textbf{Ivan Batisti\'{c}:} Software (high-order solid discretisation), Visualization (case geometry figures), Writing -- review \& editing. \hl{draft: please confirm or correct}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \bmhead{Declaration of competing interest}
@@ -273,13 +272,18 @@ The authors wish to acknowledge the Irish Centre for High-End Computing (ICHEC) 
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\bmhead{Declaration of generative AI and AI-assisted technologies in the writing process}
+\bmhead{Declaration of generative AI use}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\todo{All authors: agree the wording of this declaration against the journal's policy during the full-draft review.}
-\hl{TBD: wording to be confirmed by the authors}
-During the preparation of this work the authors used AI coding and writing assistants (Anthropic Claude and OpenAI Codex) to help set up and run the verification campaigns, post-process the results, implement and test parts of the software, and draft and edit the text.
+\hl{draft: wording to be agreed by the authors}
+\todo{All authors: agree the wording of this declaration.}
+Generative AI was used throughout this work, under the authors' direction.
+AI coding agents (Claude, Anthropic) were used to develop and test code in solids4foam; to set up, run and monitor the simulations of the verification campaigns and to audit their records; to analyse the results (extraction of the quantities of interest, observed orders, extrapolated values and uncertainty estimates); to write the scripts that produce the figures from the released data; and to draft and edit the text of the paper and of the Supplementary Material.
+The FEniCSx cross-code checks of the Supplementary Material were implemented, run and audited internally by AI agents (Claude, Anthropic), as stated there.
+A second AI coding assistant (Codex, OpenAI) was used to review code changes.
 The manufactured solution of Section~\ref{sec:mms_fsi} and Appendix~\ref{app:mms} (its derivation, the generation of its evaluation code and its checks) was developed with substantial assistance from an AI coding assistant, Claude (Anthropic) \hl{[author: insert model name and version]}, under the authors' direction, and was verified by the authors' symbolic and numerical checks (Appendix~\ref{app:mms}).
-After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+No image was generated by an AI system: the figures are plots produced by scripts from the released data, and drawings made by the authors.
+The code, case files, scripts, inputs, outputs and logs on which the results rest are released (Data Availability; the exceptions are stated in the Supplementary Material), so the results can be reproduced and checked without the AI tools.
+AI systems are not authors of this paper; the authors reviewed all code, results and text and take full responsibility for the content of the publication.
 
 
 
