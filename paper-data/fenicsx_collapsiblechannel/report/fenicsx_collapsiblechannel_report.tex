@@ -1,8 +1,7 @@
-%% Standalone supplementary material: FEniCSx cross-code consistency check of collapsibleChannel.
-%% DRAFT. Build (from this directory):  latexmk -pdf supplement_fenicsx_collapsiblechannel.tex
-%% It does not read article.aux (no cross-references to the main article), so it builds on its own.
-%% Bibliography key Baratta2023 (DOLFINx) is added to bibliography.bib byte-identically by the open draft PRs #69 and #70 and by this branch; PETSc, MUMPS:1, MUMPS:2, are already in bibliography.bib.
-%% Data, scripts, provenance, preflight, hypothesis bookkeeping, formulation controls and deviations: paper-data/fenicsx_collapsiblechannel/ (README.md there).
+%% Detailed report of the FEniCSx cross-code check of collapsibleChannel, for the data package of the paper
+%% (formerly the standalone supplement supplement_fenicsx_collapsiblechannel.tex).
+%% Build (from this directory; the class, bibliography style and bibliography are those of the paper repository root):
+%%   TEXINPUTS=.:../../..: BSTINPUTS=../../..: BIBINPUTS=../../..: latexmk -pdf fenicsx_collapsiblechannel_report.tex
 \documentclass[sn-mathphys,Numbered]{sn-jnl}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsfonts,bm}
@@ -41,19 +40,17 @@
 
 \begin{document}
 
-\title[Supplementary material: FEniCSx collapsibleChannel]{Supplementary material: a same-lineage cross-code check of collapsibleChannel with a monolithic FEniCSx implementation}
+\title[Data-package report: FEniCSx collapsibleChannel]{Data-package report: a same-lineage cross-code check of collapsibleChannel with a monolithic FEniCSx implementation}
 
-\author*[1]{\fnm{Author} \sur{Placeholder}}\email{corresponding.author@example.org}
-\author[1]{\fnm{Author} \sur{Placeholder 2}}
-
-\affil[1]{\orgdiv{School of Mechanical and Materials Engineering}, \orgname{University College Dublin}, \orgaddress{\country{Ireland}}}
 
 \maketitle
 
-\todo{DRAFT, supplementary to the collapsibleChannel material (PRs \#30, \#45, \#51, \#74). Author list, CRediT and the AI-use paragraph are placeholders for the authors to agree. Numbers come from the CSV files in \texttt{paper-data/fenicsx\_collapsiblechannel/}; provenance, preflight results, hypothesis bookkeeping, formulation controls, deviations and the retained failed runs are in its README. \textbf{The solver repository is private and the raw run output is not yet public}; the tables here cannot be reproduced from this PR alone until an archived snapshot exists (needed before submission). No manuscript text and no classification (category~B) is changed.}
+\noindent Report prepared for the paper's data package; contributor: Sairam Pamulaparthi Venkata.
+
+\todo{DRAFT, supplementary to the collapsibleChannel material (PRs \#30, \#45, \#51, \#74). Numbers come from the CSV files in \texttt{paper-data/fenicsx\_collapsiblechannel/}; provenance, preflight results, hypothesis bookkeeping, formulation controls, deviations and the retained failed runs are in its README. \textbf{The solver repository is private and the raw run output is not yet public}; the tables here cannot be reproduced from this PR alone until an archived snapshot exists (needed before submission). No manuscript text and no classification (category~B) is changed.}
 
 \section{Scope and disclosure}\label{sec:cc_scope}
-This supplement is a \emph{same-lineage cross-code check} of the collapsibleChannel tutorial: a monolithic ALE finite-element implementation (FEniCSx) on three spatial levels and four time steps, compared at equal time step with the oomph-lib solution and with the solids4foam mesh study. It is \textbf{not an independent validation}. The code, preregistration, runs, analysis and one internal audit (QUALIFIED; not a human or external review) were produced by AI agents of one model family for the same group that produced the solids4foam and oomph-lib reference runs; definitions, normalisation and monitoring points are shared, so a shared misreading would be invisible. No external review has taken place. ``Preregistered'': written before the runs, self-asserted timestamps.
+This report is a \emph{same-lineage cross-code check} of the collapsibleChannel tutorial: a monolithic ALE finite-element implementation (FEniCSx) on three spatial levels and four time steps, compared at equal time step with the oomph-lib solution and with the solids4foam mesh study. It is \textbf{not an independent validation}. The code, preregistration, runs, analysis and one internal audit (QUALIFIED; not a human or external review) were produced by AI agents of one model family for the same group that produced the solids4foam and oomph-lib reference runs; definitions, normalisation and monitoring points are shared, so a shared misreading would be invisible. No external review has taken place. ``Preregistered'': written before the runs, self-asserted timestamps.
 \paragraph{Registered outcomes and status of the findings.}
 Registered: H1 (spatial) falsified; H2 (time) passes three rows and fails the last as written (marginal); H2x (separability) additive but vacuous; H3 (agreement with a spatial limit) not evaluable; H4a, H4c, H5, H7, H8 pass; H4b untested; preflight criteria missed or failed are listed in the README. \textbf{Not preregistered} (exploratory): the successive-difference comparison with oomph-lib, the offset analysis, the comparison with the extrapolated oomph-lib solution, the error correlation and the window statistics; the open-loop replay (MF1) was preregistered after the production results and the offset were known. After excluding these, what survives as registered is: the solver runs and its gates pass, H1 failed, H2 is marginal. We give no spatial order and no spatial limit of our own.
 
@@ -86,7 +83,7 @@ The first-trough orders in $\Delta t$ ($2.1$ then $1.3$) are not the history ord
 \section{First trough: offset to oomph-lib and model form}\label{sec:cc_offset}
 \paragraph{Against the refine-1 reference (historical).}
 At the same $\Delta t$ the FE trough at $x=10$ is deeper than the refine-1 oomph-lib trough by $0.147$ to $0.161\,\%\,P$ (S2) and $0.169$ to $0.179$ (S3), \emph{constant} in $\Delta t=0.025\to0.003125$ (quarter points $0.05$ to $0.11$), as a $\Delta t$-independent reference error would produce, not temporal truncation.
-\paragraph{Against the extrapolated reference (this supplement's comparison).}
+\paragraph{Against the extrapolated reference (this report's comparison).}
 At $\Delta t=0.00625$ the offset changes size and sign (Table~\ref{tab:cc_off}; Fig.~\ref{fig:cc_time}). The refine-1 reference is shallower than the extrapolated one by $0.19$ ($x=10$) and $0.13\,\%\,P$ (quarter points), which accounts for most of the old offset: for S3 at $x=10$, $0.0196-0.1925=-0.173$. The remaining difference is small and positive (the FE trough is \emph{shallower}): midplane $+0.012$, $+0.030$ at $x=10$ (S3, S2) and $+0.010$ to $+0.038$ at the quarter points (bottom face $+0.020$ to $+0.061$); S1 is not monotone with S2 and S3. The history difference to the extrapolated oomph ($\max_{t\le1.5}$, bottom face) is $0.075$ ($x=10$) and $0.065$, $0.069$ (quarter points) for S3 and $0.095$--$0.105$ for S2, against $0.57$ for S3 at $x=10$ with the refine-1 reference \urefFull{} (\texttt{data/history\_norms\_vs\_extrapolated\_oomph.csv}). The constant offset against the refine-1 reference was largely that reference's spatial error.
 \begin{table}[!htb]
 \centering
@@ -109,7 +106,7 @@ open-loop continuum minus beam, 320 elements & $+0.069$ & $+0.057$ & $+0.072$ \\
 \end{table}
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.58\textwidth]{paper-data/fenicsx_collapsiblechannel/figures/fenicsx_collapsible_trough_time}
+\includegraphics[width=0.58\textwidth]{../figures/fenicsx_collapsible_trough_time}
 \caption{Left: first trough at $x=10$ against $\Delta t$ (FE meshes, refine-1 oomph-lib, its time-extrapolated reference, the extrapolated value at $\Delta t=0.00625$, band of the S2 time limit). Right: FE minus refine-1 oomph at equal $\Delta t$ (constant) and minus the extrapolated oomph at $\Delta t=0.00625$.}\label{fig:cc_time}
 \end{figure}
 \paragraph{Model form, re-evaluated (MF1).}

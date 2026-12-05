@@ -1,7 +1,7 @@
-%% Standalone supplementary material: second implementation (FEniCSx) of blobInTreacle and audit of the interface formulation.
-%% DRAFT. Build (from this directory):  latexmk -pdf supplement_fenicsx_blobintreacle.tex
-%% It does not read article.aux (no cross-references to the main article), so it builds on its own.
-%% Data, scripts and provenance: paper-data/fenicsx_blobintreacle/ (README.md there).
+%% Detailed report of the FEniCSx implementation of the small-strain blobInTreacle and the audit of its interface formulation,
+%% for the data package of the paper (formerly the standalone supplement supplement_fenicsx_blobintreacle.tex).
+%% Build (from this directory; the class, bibliography style and bibliography are those of the paper repository root):
+%%   TEXINPUTS=.:../../..: BSTINPUTS=../../..: BIBINPUTS=../../..: latexmk -pdf fenicsx_blobintreacle_report.tex
 \documentclass[sn-mathphys,Numbered]{sn-jnl}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsfonts,bm}
@@ -33,22 +33,20 @@
 
 \begin{document}
 
-\title[Supplementary material: FEniCSx blobInTreacle]{Supplementary material: a second implementation of blobInTreacle (FEniCSx) and an audit of the interface formulation}
+\title[Data-package report: FEniCSx blobInTreacle]{Data-package report: a second implementation of blobInTreacle (FEniCSx) and an audit of the interface formulation}
 
-\author*[1]{\fnm{Author} \sur{Placeholder}}\email{corresponding.author@example.org}
-\author[1]{\fnm{Author} \sur{Placeholder 2}}
-
-\affil[1]{\orgdiv{School of Mechanical and Materials Engineering}, \orgname{University College Dublin}, \orgaddress{\country{Ireland}}}
 
 
 \maketitle
 
-\todo{DRAFT (issue \#50, review of PR \#69). Author list, CRediT and the AI-use paragraph are placeholders for the authors to agree. All numbers come from the run records and CSV files in \texttt{paper-data/fenicsx\_blobintreacle/}; job identifiers, hashes, commits and the review lineage are in its README. \textbf{Historical solids4foam values use the legacy wall BC; a rerun with the corrected wall condition of solids4foam PR \#671 (merged into \texttt{development} as commit 206437983; identical to the head da1044a4f that was run) is reported next to them (Section~\ref{sec:fx_crosscode}).}}
+\noindent Report prepared for the paper's data package; contributor: Sairam Pamulaparthi Venkata.
+
+\todo{DRAFT (issue \#50, review of PR \#69). All numbers come from the run records and CSV files in \texttt{paper-data/fenicsx\_blobintreacle/}; job identifiers, hashes, commits and the review lineage are in its README. \textbf{Historical solids4foam values use the legacy wall BC; a rerun with the corrected wall condition of solids4foam PR \#671 (merged into \texttt{development} as commit 206437983; identical to the head da1044a4f that was run) is reported next to them (Section~\ref{sec:fx_crosscode}).}}
 
 \section{Scope and disclosure}\label{sec:fx_scope}
 The only reference for blobInTreacle in the suite is category D (unquantified): figure-extracted interface shapes from a preprint~\citep{Liu2013} of~\citet{Liu2014}, coarse mesh, first-order time integration.
 Issue \#50 asked for an independent solution with mesh and time-step convergence.
-This supplement gives a second implementation (monolithic finite elements, FEniCSx) on the same quadrilateral mesh topology as the solids4foam tutorial, and what it shows about the steady state, the time integration and the interface force transfer.
+This report gives a second implementation (monolithic finite elements, FEniCSx) on the same quadrilateral mesh topology as the solids4foam tutorial, and what it shows about the steady state, the time integration and the interface force transfer.
 It adds a cross-code steady check and a quantified model-form sensitivity; it does not replace the category-D reference or settle temporal accuracy.
 \textbf{Disclosure.} Only the numerics are independent (monolithic Taylor--Hood finite elements with Newton, against partitioned cell-centred finite volumes).
 The work is by the same group, with AI agents of one model family implementing, verifying and reviewing it internally (twice); problem definition, mesh topology, the extraction of the solids4foam series and the convergence routine are shared, and M2 was implemented from the solids4foam source, so a shared misreading would be invisible.
@@ -109,7 +107,7 @@ Both arms are reported; the legacy results remain valid for the legacy BC (the l
 
 \paragraph{Effect of the BC.}
 At fixed mesh the \#671 arm changes $u_x$ by $-0.35$, $-0.67$, $-0.28$, $-0.13\%$ and $|u_y|$ by $-0.96$, $-0.67$, $-0.35$, $-0.22\%$ (x0.5, x1, x2, x4); $F_x$, $F_y$ by at most $0.52\%$, the pressure drop by at most $0.09\%$ (\texttt{data/s4f\_w671\_effect.csv}).
-The $-0.7\%$ at x1 (the value found in the review of this supplement) is therefore a mesh-dependent difference that shrinks with refinement; the Richardson limits differ by $-0.06\%$ ($u_x$, $u=0.27\%$) and $-0.17\%$ ($|u_y|$, $u=0.11\%$, $2u=0.23\%$), not resolved by the preregistered rule ($|\Delta L|>2u$, $u$ the combined GCI), so the two BCs are different discretisation errors of the same limit at this evidence.
+The $-0.7\%$ at x1 (the value found in the review of this report) is therefore a mesh-dependent difference that shrinks with refinement; the Richardson limits differ by $-0.06\%$ ($u_x$, $u=0.27\%$) and $-0.17\%$ ($|u_y|$, $u=0.11\%$, $2u=0.23\%$), not resolved by the preregistered rule ($|\Delta L|>2u$, $u$ the combined GCI), so the two BCs are different discretisation errors of the same limit at this evidence.
 Preregistered predictions that failed: a mesh-independent change, a $u_y$ gap closing to $<0.2\%$ (below), and identical mesh quality (differences $\le1.5\%$).
 The same pattern holds at $t=1$ ($\Delta u_x(1)=-0.45$, $-0.74$, $-0.41$, $-0.27\%$) and is independent of $\Delta t$ ($0.04$ to $0.005$, $x1$, $x2$).
 
@@ -214,7 +212,7 @@ At $t=1$ M2 delivers $3.4$--$3.5\%$ less interface power than the fluid supplies
 (d) The independent pointwise stress integral closes only to $2.9\%$ ($F=1$) and $1.9\%$ ($F=2$) of $|F_\mathrm{interface}|$ (preregistered $10^{-6}$ not met, and wrongly expected). A Green-identity decomposition of the solid-only static problem (analytic load, four meshes; stored nodal load at $F=1$, $2$) attributes the whole miss to $\int\mathrm{div}(\bm\sigma_h)\cdot\bm\psi$ at the interface--base corner, falling as $h^{0.6}$ (identity residual $2\times10^{-13}$: no quadrature, sign or missing-term cause there). It is a property of the stress-recovered, post-processed integral of a $Q_2$ solution in that analogue, not a demonstrated solver defect and not separately shown inside the coupled run; quote residual-based reactions. Not decomposed: weak fluid force against the facet integral of the fluid stress ($0.04\%$ in $x$, $1.6\%$ in $y$, M1) and the M2 correction-term share of the base reaction ($0.6\%$).
 The solids4foam stress-based reactions miss the known force by $1.8$--$2.5\%$ (E-AREA), so no $1\%$-level check exists there. Mass: $Q_\mathrm{in}=-Q_\mathrm{out}=1.125000$ at every level at steady state.
 
-\paragraph{Other cases.} The same A/B on other tutorials (collapsibleChannel, Turek--Hron) is not part of this supplement; its blobInTreacle-relevant outcome is that the preregistered predictions of a $0.5$--$3\%$ effect there failed ($0.08\%$), so no effect size transfers between cases (README).
+\paragraph{Other cases.} The same A/B on other tutorials (collapsibleChannel, Turek--Hron) is not part of this report; its blobInTreacle-relevant outcome is that the preregistered predictions of a $0.5$--$3\%$ effect there failed ($0.08\%$), so no effect size transfers between cases (README).
 
 \section{Which findings survive without post hoc tests}
 Preregistered or independently reproduced: the M2 and M1 steady sequences; steady time-step and scheme independence; the steady cross-code differences in $u_x$, $F_x$ and pressure drop including $F_x$ at $1.24$ GCI in the legacy arm ($0.49$ with \#671); M1/M2 sensitivity with the E-AREA ratios; the transfer deficit; mass conservation; the BDF2 pairwise results as stated; the negative results (transient $u_y$, $F_x$; pointwise $u_y(1)$; interface-velocity test; E-AREA P1; same-shape DISAGREE).

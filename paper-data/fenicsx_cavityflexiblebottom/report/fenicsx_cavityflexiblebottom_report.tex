@@ -1,8 +1,7 @@
-%% Standalone supplementary material: second implementation (FEniCSx) of cavityFlexibleBottom.
-%% DRAFT. Build (from this directory):  latexmk -pdf supplement_fenicsx_cavityflexiblebottom.tex
-%% It does not read article.aux (no cross-references to the main article), so it builds on its own.
-%% Bibliography key Baratta2023 (DOLFINx) is in bibliography.bib on main (added by PR #69, merged as 9c5ef06); PETSc, MUMPS:1, MUMPS:2, Tukovic2018 are already in bibliography.bib.
-%% Data, scripts and provenance: paper-data/fenicsx_cavityflexiblebottom/ (README.md there).
+%% Detailed report of the FEniCSx implementation of cavityFlexibleBottom, for the data package of the paper
+%% (formerly the standalone supplement supplement_fenicsx_cavityflexiblebottom.tex).
+%% Build (from this directory; the class, bibliography style and bibliography are those of the paper repository root):
+%%   TEXINPUTS=.:../../..: BSTINPUTS=../../..: BIBINPUTS=../../..: latexmk -pdf fenicsx_cavityflexiblebottom_report.tex
 \documentclass[sn-mathphys,Numbered]{sn-jnl}
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb,amsfonts,bm}
@@ -33,20 +32,18 @@
 
 \begin{document}
 
-\title[Supplementary material: FEniCSx cavityFlexibleBottom]{Supplementary material: a second implementation of cavityFlexibleBottom (FEniCSx), by the same group and tooling lineage}
+\title[Data-package report: FEniCSx cavityFlexibleBottom]{Data-package report: a second implementation of cavityFlexibleBottom (FEniCSx), by the same group and tooling lineage}
 
-\author*[1]{\fnm{Author} \sur{Placeholder}}\email{corresponding.author@example.org}
-\author[1]{\fnm{Author} \sur{Placeholder 2}}
-
-\affil[1]{\orgdiv{School of Mechanical and Materials Engineering}, \orgname{University College Dublin}, \orgaddress{\country{Ireland}}}
 
 \maketitle
 
-\todo{DRAFT, supplementary to the cavityFlexibleBottom material (PRs \#12, \#14, \#18, \#20, \#22, \#23, \#27, \#67). Author list, CRediT and the AI-use paragraph are placeholders for the authors to agree. Numbers come from the CSV files in \texttt{paper-data/fenicsx\_cavityflexiblebottom/}; hashes, commits, job identifiers, retained failed runs, the audit lineage and the details moved out of this text are in its README. \textbf{Every solids4foam value below is \legacy.} No manuscript text is changed.}
+\noindent Report prepared for the paper's data package; contributor: Sairam Pamulaparthi Venkata.
+
+\todo{DRAFT, supplementary to the cavityFlexibleBottom material (PRs \#12, \#14, \#18, \#20, \#22, \#23, \#27, \#67). Numbers come from the CSV files in \texttt{paper-data/fenicsx\_cavityflexiblebottom/}; hashes, commits, job identifiers, retained failed runs, the audit lineage and the details moved out of this text are in its README. \textbf{Every solids4foam value below is \legacy.} }
 
 \section{Scope and disclosure}\label{sec:cv_scope}
 The cavityFlexibleBottom references in the suite are four solids4foam, Tukovi\'c, ANSYS and COMSOL sequences; the solids4foam sequences have Richardson limits $u_y(A)\approx-0.2407\,\mathrm m$ and $F_y\approx-5.26\,\mathrm{N/m}$ \legbc.
-This supplement adds a \emph{second implementation by the same group and tooling lineage}: monolithic finite elements on conforming triangles (FEniCSx) for the St~Venant--Kirchhoff (StVK) plane-strain model with the exact interface traction, on four refined meshes. It is not an independent verification and has had no external review.
+This report adds a \emph{second implementation by the same group and tooling lineage}: monolithic finite elements on conforming triangles (FEniCSx) for the St~Venant--Kirchhoff (StVK) plane-strain model with the exact interface traction, on four refined meshes. It is not an independent verification and has had no external review.
 Problem definition, mesh block structure (refined from the tutorial's), monitoring point and convergence routine are shared with the reference runs; the code was written, run and audited by AI agents of one model family for the same group, with two internal AI reviews (QUALIFIED), whose wording restrictions are applied here. ``Preregistered'' means written before the runs with self-asserted timestamps (files in \texttt{preregistration/}; the hashes of the originals cannot be checked from the package). The milestone concerns the exact model only.
 
 \section{Model, solver and interface}\label{sec:cv_model}
