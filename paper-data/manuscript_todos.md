@@ -175,5 +175,5 @@ When each of these arrives, recheck the abstract, highlights, contribution list,
 
 ## Outside the paper (moved from the tube todo, 4 Dec 2026)
 
-- Report the OpenFOAM temporary-reuse / `__restrict__` aliasing hazard (wall viscous force miscompiled at -O3; Appendix D) upstream to OpenCFD, then cite the report in Appendix D. Needs Philip's OK before posting.
+- DONE 5 Dec 2026: OpenFOAM `__restrict__` aliasing reported as a comment on OpenFOAM issue #3657 (https://gitlab.com/openfoam/core/openfoam/-/work_items/3657#note_4403626942); fix in progress in MR !696. Cited in Appendix D. Check the MR title/state before submission.
 - The L1 BDF2 instability at dt = 6.25e-6 s: cause open (paper-data/3dtube_level3_findings.md, Section 12.6); reproducible on the 25-min serial wedge.
