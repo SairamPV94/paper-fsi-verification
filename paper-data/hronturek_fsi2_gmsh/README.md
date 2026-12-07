@@ -104,14 +104,14 @@ COMPLETED, exit 0, `End` in the log. The L2 steps after 11.7516 s are those of t
   to 12 s) and from 11.7516 s on a Xeon Gold 6542Y node like the original (job 1270235), differ from
   the uninterrupted run from the first step on, in the same way on both node types. The largest
   differences, relative to the range over the preceding second, are 9e-6 (u_x) and 4e-6 (u_y)
-  of the tip displacement and 2–4e-4 of the forces (6e-5 after the first step) over 2 646 and
-  878 common steps. The coupling iterations differ in the first steps (restart 9, 6, 7, 3, 11 against
+  of the tip displacement and 2–4e-4 of the forces over 2 646 and 878 common steps; the forces
+  differ by up to 6.5e-5 on the first step. The coupling iterations differ in the first steps (restart 9, 6, 7, 3, 11 against
   5, 6, 7, 5, 6), as expected without the reused secants. The difference is accepted: it is of the
   size of the coupling tolerance, applied once.
 - **PETSc:** no `DIVERGED` reason in any log; every solid and mesh-motion SNES solve converged.
   No FATAL error, no NaN, no 1000-iteration linear solve in the continuations.
 - **Coupling (all-measure test, 1e-6, limit 50), t = 2–16 s:** iterations per step 4.44, 5.57, 8.38
-  (window 4.9, 6.4, 10.4; maximum 38, 50, 50). L1: every step converged. L2: 11 steps at the limit,
+  (window, the common interval 13.19–15.78 s: 4.9, 6.4, 10.4; maximum 38, 50, 50). L1: every step converged. L2: 11 steps at the limit,
   all accepted above the tolerance (max 7.2e-5; none in the window). L3: 549 steps (0.8 %) at the
   limit, 518 accepted above the tolerance (median 4.2e-6, max 7.6e-4 at t ≈ 6–8 s; in the window
   161 at the limit, 150 above the tolerance, max 2.9e-4), 99 % of them at |u_y| > 0.8 of the
@@ -119,7 +119,8 @@ COMPLETED, exit 0, `End` in the log. The L2 steps after 11.7516 s are those of t
   of the other steps: median 6.4–6.5e-7.
 - **Effect of the unconverged steps:** the 4 ms moving average lowers the lift amplitude by 0.12 %
   on L3 against 0.07 % on L1–L2 (`lift_amplitude_smoothed`), i.e. about 0.04 % on L3. High-pass (4 ms)
-  lift residual near them up to 4.5 N/m on L3 (1.4 N/m elsewhere; t ≤ 12 s).
+  lift residual: up to 6.5 N/m on L3 in the window before 16 s (t = 15.63 s, at a limit hit); up to
+  4.5 N/m in the window before 12 s, against 1.4 N/m away from the limit hits (original analysis).
 - **Other warnings:** time-name precision notes on L2 (`Increased the timePrecision`; at each L2
   restart also `Time::setControls`), harmless.
 - **Courant number (log maximum):** rigid phase 1.25, 1.41, 1.92; coupled phase 4.40 (L1), 2.87,
@@ -147,7 +148,8 @@ COMPLETED, exit 0, `End` in the log. The L2 steps after 11.7516 s are those of t
 | lift amplitude, 4 ms average | 245.04 | 243.50 | 242.93 | −0.63 % | −0.23 % | 2.9 | – | 0.17 % (p) | 237.8 | +2.2 % | |
 
 - r = (387 219/96 712)^(1/4) = 1.415; Δt reduced by √2 per level (scaled).
-- Orders only where the changes are monotone and decreasing. (c): conditional Richardson value and
+- Orders only where the changes are monotone and decreasing. The 4 ms-average rows are a force-noise
+  diagnostic, not QoIs; their GCIs are provisional whatever the order. (c): conditional Richardson value and
   GCI (F_s = 1.25, observed order, centred on L3) for the two QoIs with orders near the formal 2,
   stable over the windows (2.64–2.66 and 2.1–2.4) and with temporal and iterative changes on L1 of
   at most a seventh of their L2→L3 changes (`sensitivity_L1/`, window before 12 s); conditional on
@@ -165,8 +167,9 @@ COMPLETED, exit 0, `End` in the log. The L2 steps after 11.7516 s are those of t
 - L1 checks (`sensitivity_L1/changes.csv`, window before 12 s) against the L2→L3 changes here:
   Δt halved changes the u_x mean, the drag amplitude and the frequency by at most a seventh of them
   (0.14, 0.13, 0.01), the drag mean by a third, the lift amplitude by 0.38 of it (opposite sign) and
-  the u_x amplitude by 2.7 times it; tolerance 1e-7 changes every QoI by at most 1/16 of its L2→L3
-  change (lift amplitude 0.012 %).
+  the u_x amplitude by 2.6 times it; tolerance 1e-7 changes the lift amplitude by 1/16 of its L2→L3
+  change (0.012 %), the u_x mean and the drag amplitude by 1/14 and 1/28 of theirs, and the u_x
+  amplitude by 0.38 of its own.
 
 ## Periodicity and window (`per_period.csv`, `window_sensitivity.csv`, `window_comparison.csv`)
 
@@ -174,7 +177,7 @@ The amplitude saturates at t ≈ 7.5 s. The per-period amplitudes are then modul
 all levels, and settle by t ≈ 12.6 s: lift amplitude on L3 252.2 (period from 7.49 s), 251.9, 245.1,
 240.9, 240.9, 243.1, 244.1, 244.0, 243.5, 243.0, then 242.9–243.3 N/m from 12.67 s to 16 s (L2
 243.5–243.7, L1 245.1–245.3 N/m). Within the QoI window the L3 per-period values span 0.10 % (lift
-amplitude), 0.08 % (drag amplitude), 0.02 % (drag mean, u_x amplitude), 0.005 % (u_x mean),
+amplitude), 0.07 % (drag amplitude), 0.02 % (drag mean), 0.01 % (u_x amplitude), 0.005 % (u_x mean),
 0.001 % (u_y amplitude); the period is constant to 0.001 %.
 
 Over the 6 windows of 3–5 full periods inside the QoI window:

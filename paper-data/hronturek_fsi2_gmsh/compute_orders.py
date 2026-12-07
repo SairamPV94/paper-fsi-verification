@@ -13,7 +13,8 @@ of their L2-to-L3 changes (sensitivity_L1/). They get a Richardson value (observ
 a GCI (F_s = 1.25, centred on level 3), both labelled conditional: conditional on the order
 persisting, the temporal and iterative errors having been measured on L1 only. For the other
 monotone QoIs (orders 3-7.5, far from 2) the GCI is a provisional indicator and no Richardson
-value is given, as for FSI3.
+value is given, as for FSI3. The *_smoothed rows are a force-noise diagnostic, not table QoIs:
+their GCIs are labelled provisional whatever their order (drag_amplitude_smoothed: 2.05).
 r = (N3/N1)^(1/4) from the fluid cell counts; dt is reduced by sqrt(2) per level (scaled).
 The *_smoothed rows use the 4 ms moving average of ht_coupled_analysis.py (force noise check).
 """

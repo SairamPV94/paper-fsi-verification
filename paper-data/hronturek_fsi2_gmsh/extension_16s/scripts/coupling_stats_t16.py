@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Coupling statistics per level of the runs to t = 16 s (copy of ../../scripts/coupling_stats.py with the phases extended to 16 s and the window before 16 s) from postProcessing/fsiResiduals.dat (one row per coupling
+"""Coupling statistics per level of the runs to t = 16 s (copy of ../../scripts/coupling_stats.py with the phases extended to 16 s and the window taken as the common interval 13.19-15.78 s, the L3 QoI window) from postProcessing/fsiResiduals.dat (one row per coupling
 iteration: time, iteration, combined residual; the last row of a step is its acceptance) and the tip history: iterations per step by phase of the run,
 steps at the iteration limit, their times, residuals at acceptance and the flag state.
 
