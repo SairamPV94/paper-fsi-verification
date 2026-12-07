@@ -33,7 +33,9 @@ pressure condition (acceleration, viscous and body-force terms, mean removed in 
 enclosed fluid), `../ring_added_mass_mwp/ringAddedMass_results.csv` (L3 = mesh
 factor 4, 100 steps per period, high-order solid).
 
-No value is pending. The Turek-Hron FSI2 values are those of L3 of the Gmsh family
+No value is pending. The Turek-Hron FSI2 values are those of L3 of the Gmsh family over the
+last five full periods before t = 16 s, with conditional Richardson values for the u_x mean and
+the drag amplitude
 (`../hronturek_fsi2_gmsh/`, Table `tab:hronturek_fsi2`). The cavity reference is the SU2-CalculiX limit
 (`../cavity_su2_calculix/`), with the FEniCSx limit as the second independent solution
 (category B).

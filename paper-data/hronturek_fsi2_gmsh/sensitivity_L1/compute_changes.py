@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Relative changes (to the magnitude of the baseline, as in the paper tables) of the FSI2 L1
-sensitivity runs from the L1 baseline, next to the L1->L2 and L2->L3 changes of ../g123.csv.
+sensitivity runs from the L1 baseline, next to the L1->L2 and L2->L3 changes of ../window_12s/g123.csv.
 
-    python3 compute_changes.py g1_sens.csv long16_t16.csv ../g123.csv > changes.csv
+    python3 compute_changes.py g1_sens.csv long16_t16.csv ../window_12s/g123.csv > changes.csv
 
 g1_sens.csv: ht_coupled_analysis.py on the baseline (row g1), g1_tol1e-7 and g1_dthalf, window
 = last five full periods before t = 12 s; long16_t16.csv: the same on g1_long16 with the window

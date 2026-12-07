@@ -12,7 +12,7 @@ with the Featflow level-4 table (dt = 0.0005 s) as horizontal lines at
 mean +/- amplitude.
 
 Each level is shifted in time so that its last upward u_y crossing before
-t = 12 s (the end of its QoI window) is at t' = 0.
+t = 16 s (the end of its QoI window) is at t' = 0.
 
     python3 fsi2_histories_figure.py --data-dir data \
         --out ../../../figures/fsi2_gmsh_histories.pdf [--png preview.png]
@@ -175,7 +175,8 @@ def main() -> int:
     ax.set_xlabel(r"start of period (s)")
     ax.set_ylabel(r"Lift amplitude (N/m)")
     ax.set_ylim(234, 258)
-    ax.set_xlim(7.35, 11.75)
+    ax.set_xlim(7.35, max(h[lev]["lift_amp"][-1, 0] for lev in LEVELS) + 0.35)
+    ax.set_xticks([8, 10, 12, 14])
     panel_label(ax, "(g)")
 
     handles = [plt.Line2D([], [], label=lev, **STYLE[lev]) for lev in LEVELS]
