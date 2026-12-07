@@ -169,7 +169,6 @@ Checks:
 
 When each of these arrives, recheck the abstract, highlights, contribution list, Section 6 and the Conclusions against Section 5 and the appendices:
 
-- FSI2 values over the 16 s window: Tables tab:orders, tab:published, tab:suite_tiers; the sensitivity statements in sec:cross_convergence and sec:iterative_errors; the Conclusions.
 - COMSOL cavity sequence with the parabolic inflow: Table tab:published (the in-text \hl markers remain at the places that need it).
 - A second solution of the blob in treacle, if obtained: Table tab:suite_tiers, the Conclusions (\hl marker in the blob section).
 

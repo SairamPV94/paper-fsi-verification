@@ -75,7 +75,7 @@ python3 $S/ht_coupled_analysis.py --case g1_tol1e-7=g1_tol1e-7 \
 # g1_sens.csv/json = rows g1, g1_tol1e-7, g1_dthalf of a and b (same header)
 python3 $S/ht_coupled_analysis.py --case g1_long16=g1_long16 --t-end 16 --periods 5 \
     --drift-from 12 --json long16_t16.json --csv long16_t16.csv
-python3 compute_changes.py g1_sens.csv long16_t16.csv ../g123.csv > changes.csv
+python3 compute_changes.py g1_sens.csv long16_t16.csv ../window_12s/g123.csv > changes.csv
 python3 coupling_extremes.py g1_baseline=g1_long16:50:1e-6 g1_tol1e-7=g1_tol1e-7:100:1e-7 \
     g1_dthalf=g1_dthalf:50:1e-6 > coupling.csv
 python3 $S/per_period.py g1_long16=g1_long16 g1_tol1e-7=g1_tol1e-7 g1_dthalf=g1_dthalf > per_period.csv
@@ -83,7 +83,7 @@ python3 restart_overlap.py g1_tol1e-7 g1_long16 > restart_overlap.csv
 python3 repeatability_check.py g1_long16 g1_np24 > repeatability_check.txt
 ```
 
-- The baseline row of `g1_sens.csv` equals the L1 row of `../g123.csv` exactly
+- The baseline row of `g1_sens.csv` equals the L1 row of `../window_12s/g123.csv` exactly
   (`compute_changes.py` checks this).
 - QoIs are as in `../README.md`: the last five full u_y periods before t = 12 s, or before 16 s for
   `long16_t16.csv`.
@@ -172,19 +172,12 @@ python3 repeatability_check.py g1_long16 g1_np24 > repeatability_check.txt
   u_y mean by −0.32 %. The other QoIs change by ≤ 0.05 %.
 - The window before 12 s thus places the L1 lift amplitude 0.4 % below its settled value. This is
   more than its L2→L3 change, although the L2→L3 change itself moves by ≤ 0.08 percentage points
-  with the window (`../window_sensitivity.csv`).
+  with the window (`../window_12s/window_sensitivity.csv`).
 
-## Richardson values withheld (for decision)
+## Use in the paper
 
-- The u_x mean (p = 2.55) and the drag amplitude (p = 2.14) meet the three-level criterion of
-  `sec:convergence_method`. Their orders are also stable over the windows: 2.4–2.75 and 1.9–2.5.
-- On L1 their temporal and iterative changes are at most a seventh of their L2→L3 changes.
-- The paper still gives no Richardson value, and keeps the GCIs as provisional indicators, for
-  two reasons: the checks are on L1 only, and the u_y amplitude has no observed order.
-- If the labels were changed, the values would be (`compute_orders.py` inputs, F_s = 1.25, centred
-  on L3):
-
-  | QoI | Richardson value | GCI |
-  |---|---|---|
-  | u_x mean | −15.234 mm (−0.05 % from L3) | 0.064 % |
-  | drag amplitude | 79.93 N/m (−0.24 % from L3) | 0.30 % |
+The paper takes the FSI2 QoIs over the five periods before t = 16 s on all three levels
+(`../README.md`, L2 and L3 continued to 16 s in `../extension_16s/`). These L1 checks, made over
+the window before 12 s, estimate the temporal and iterative parts of the L2-to-L3 changes: the
+Δt and tolerance changes of the u_x mean and the drag amplitude are at most a seventh of their
+L2-to-L3 changes over the window before 16 s, which supports their conditional Richardson values.

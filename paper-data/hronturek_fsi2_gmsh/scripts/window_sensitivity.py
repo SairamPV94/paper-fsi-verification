@@ -4,7 +4,7 @@
 Uses the per-period definition of ht_coupled_analysis.py (periods between upward
 u_y crossings of the mean, (max+min)/2 and (max-min)/2 per period, averaged).
 All windows of at least --min-periods full periods that start at or after
---t-start and end by t = 12 s are evaluated on every level (same period indices,
+--t-start and end by --t-end (default 12 s) are evaluated on every level (same period indices,
 the levels being in phase to within 0.02 s), and the successive changes and
 observed orders (r = 1.415) are tabulated.
 
