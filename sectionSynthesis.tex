@@ -37,7 +37,7 @@ The observations are specific to this suite and to one code family, and are not 
 		Flexible-bottom cavity & $u_y$ 1.93, 1.98; $F_y$ 2.03, 1.86 (four levels, scaled) & pseudo-time step: $0.18$, $0.03$, $0.001\%$ on L1--L3 & $u_y$ (GCI $0.31\%$) & SD; vs ref.\ (B) \\
 		Beam in cross-flow & $u_x(A)$ 1.64, $F_x$ 1.60 (L2--L4; Appendix~\ref{app:beam}) & $\approx1/240$ of the L3-to-L4 change & -- & SD \\
 		Manufactured FSI & partitioned (Aitken): $\bb{v}_F$ 1.7--2.0, $p_F$ 1.8--2.1, solid and interface 1.9--2.3, traction 1.7--2.1; Robin--Neumann $p_F$ 1.8--2.0; QM: 1.2--2.5 (2.0 with three corrections) & QM with corrections: 1.8--2.3 (solid, traction); fluid down to 0.9 & -- & vs exact; scaled \\
-		Blob in treacle & 2.00 & 2.13, 2.21 (interface 2.12, 2.00) & -- & SD; Richardson \\
+		Blob in treacle & $u_x$ 2.00 (steady), 2.07 ($t = 1\,\mathrm{s}$); steady $u_y$ 1.40, 1.14 & 2.13, 2.21 (interface 2.12, 2.00) & steady $u_y$ & SD; vs ref.\ (C) \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -132,7 +132,7 @@ The Robin--Neumann iterations converged without relaxation or quasi-Newton accel
 
 Of the ten problems without an exact reference, five have a category-B reference, independent of solids4foam and with its own convergence evidence at the resolution used: Turek--Hron FSI1 (Featflow~\citep{FeatflowFSI}; SU2--CalculiX), FSI3~\citep{Failer2020}, the collapsible channel (oomph-lib), the Mok lid-driven cavity (Kratos) and the flexible-bottom cavity (SU2--CalculiX and FEniCSx).
 Only two of these, the Featflow FSI1 table and the sequence of~\citet{Failer2020}, are published values; the other three references were computed for this study.
-The independent references of FSI2 and of the 3-D pressure-pulse tube are not converged at the resolution used, that of the beam in cross-flow is published to three digits for an inflow that had to be corrected, and the Hessenthaler flap and the blob in treacle have second solutions only from the same code lineage or not converged (Table~\ref{tab:published}).
+The independent references of FSI2 and of the 3-D pressure-pulse tube are not converged at the resolution used, that of the beam in cross-flow is published to three digits for an inflow that had to be corrected, the Hessenthaler flap has second solutions only from the same code lineage, and the two independent solutions of the blob in treacle are not shown to be in their asymptotic range (Table~\ref{tab:published}).
 This is a statement about the specific values used, not about the quality of the FSI benchmark literature in general.
 
 \begin{table}[htbp]
@@ -151,7 +151,7 @@ This is a statement about the specific values used, not about the quality of the
 		Collapsible channel & Published problem (pre-stressed, massless wall) unsuitable for continuum/partitioned comparison & Modified problem and regenerated reference used \\
 		Beam in cross-flow & Quoted values are rounded extrapolations of \citet{Richter2012}, often cited to a later paper; the printed inflow peak ($0.3\,\mathrm{m/s}$) is inconsistent with the stated mean and $Re$, and the author confirms $0.2\,\mathrm{m/s}$ & The printed inflow gives $1.8$ times the reference values; with $0.2\,\mathrm{m/s}$, L4 is within $0.1$--$0.2\%$ and an independent Kratos solution within $0.5\%$ (Appendix~\ref{app:beam}) \\
 		Flexible-bottom cavity & Same-lineage, from the figure; forces per $0.05\,\mathrm{m}$ depth; published and ANSYS displacements $4.3\%$ and $5.4\%$ larger than the St Venant--Kirchhoff limit & Forces agree to $0.02$--$0.3\%$; two independent St Venant--Kirchhoff solutions agree to $0.016\%$ ($u_y$) and $0.003\%$ ($F_y$) \hl{[pending: COMSOL sequence with the parabolic inflow]} \\
-		Blob in treacle & Preprint figures only, with a small-strain solid; first-order time, coarse steady mesh & Redefined with a finite-strain solid, so the published values are not used; a small-strain solid integrating over the undeformed surface received $12\%$ less $x$-force than the fluid exerted \\
+		Blob in treacle & Preprint figures only, with a small-strain solid; first-order time, coarse steady mesh & Redefined with a finite-strain solid, so the published values are not used; a small-strain solid integrating over the undeformed surface received $12\%$ less $x$-force than the fluid exerted; independent Kratos and FEniCSx solutions of the redefined case, neither shown to be asymptotic, have $u_x$ limits within $0.2\%$ of ours \\
 		\bottomrule
 	\end{tabular}
 \end{table}
@@ -232,7 +232,7 @@ We therefore propose a tiered suite (Table~\ref{tab:suite_tiers}), with membersh
 		3dTube & D & 3-D wave propagation with added mass; time-discretisation sensitivity of the QoI definitions; cross-platform and toolchain checks & four levels, pre-asymptotic to L3; wall QoIs change by at most $0.11\%$ from L3 to L4, without a stable order; averaged $c_p$ last change $0.22\%$; an axisymmetric model on the same levels agrees to $0.02\%$ on L4; wall-law effect quantified \\
 		beamInCrossFlow & C & 3-D steady external flow; displacement and force convergence & four levels, corrected inflow; orders rising to 1.6, not shown to stabilise (Appendix~\ref{app:beam}) \\
 		Hessenthaler & D & realistic 3-D geometry, large deformation; steady-state iterative error; validation data kept separate & three fluid levels, not shown to be asymptotic (mesh sensitivity only) \\
-		blobInTreacle & D & temporal and spatial order in viscous large-deformation flow; interface force balance & four levels and four time steps at near-nominal orders; independent second implementation converging at first order \\
+		blobInTreacle & C & temporal and spatial order in viscous large-deformation flow; interface force balance & four levels and four time steps at near-nominal orders; two independent solutions, not shown to be asymptotic; Kratos within $0.17\%$ in $u_x$ \\
 		\bottomrule
 		\multicolumn{4}{p{14.2cm}}{$^\dagger$ Section~\ref{sec:mms_fsi}; case files in \texttt{paper-data/mms\_fsi/}; solids4foam tutorial \texttt{manufacturedSolutionFSI} in \texttt{tutorials/fluidSolidInteraction/} (\texttt{development}, merge commit \texttt{e3c04c15b}).}
 	\end{tabular}
@@ -248,7 +248,7 @@ The requirement is not a fixed matrix of studies but the principle of Section~\r
 \emph{Extended suite.}\label{sec:extended_suite}
 The extended suite does not establish formal order, which the core suite does more cheaply and reliably, but tests whether that accuracy carries over to three dimensions, complex geometry, large mesh motion and slowly converging QoIs.
 Turek--Hron FSI2 and FSI3 belong here despite being two-dimensional, since their slowest QoIs need resolutions well beyond the core suite and the Featflow FSI3 table carries a $3$--$5\%$ uncertainty in $u_x$ and the force amplitudes.
-The beam in cross-flow converges monotonically on four levels and agrees with its published reference within the stated $1\%$, but its observed order has not been shown to stabilise, and it remains category C. The Hessenthaler flap is listed with a statement of its mesh sensitivity, since its fluid-mesh sequence is not shown to be in the asymptotic range.
+The beam in cross-flow converges monotonically on four levels and agrees with its published reference within the stated $1\%$, but its observed order has not been shown to stabilise, and it remains category C. The blob in treacle has two independent solutions, Kratos and FEniCSx, whose $u_x$ limits lie within $0.17\%$ and $0.05\%$ of ours, but neither is shown to be in its asymptotic range and the outlet difference between Kratos and solids4foam is not quantified, so it is category C. The Hessenthaler flap is listed with a statement of its mesh sensitivity, since its fluid-mesh sequence is not shown to be in the asymptotic range.
 Published values should be quoted with their source and reference category, and agreement with them should not be presented as verification without self-convergence evidence.
 The 3-D pressure-pulse tube changes by at most $0.11\%$ in its wall QoIs from its third to its fourth level ($8.2\times10^{6}$ fluid cells), but it has no independent converged reference and remains category D.
 
