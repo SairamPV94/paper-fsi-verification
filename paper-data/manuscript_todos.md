@@ -170,7 +170,6 @@ Checks:
 When each of these arrives, recheck the abstract, highlights, contribution list, Section 6 and the Conclusions against Section 5 and the appendices:
 
 - COMSOL cavity sequence with the parabolic inflow: Table tab:published (the in-text \hl markers remain at the places that need it).
-- A second solution of the blob in treacle, if obtained: Table tab:suite_tiers, the Conclusions (\hl marker in the blob section).
 
 ## Outside the paper (moved from the tube todo, 4 Dec 2026)
 

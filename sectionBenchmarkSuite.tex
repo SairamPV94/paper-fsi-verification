@@ -40,9 +40,9 @@ Appendix~\ref{app:reference_values} collects the recommended reference values of
 		cavityFlexibleBottom & 2-D & steady & large & B & 4 & scaled & QM$^\ddagger$ \\
 		Turek--Hron FSI2 & 2-D & self-excited & large & C & 3 & scaled; 2 (L1) & tolerance sweep (1x, 2x); tolerance pair (L1) \\
 		beamInCrossFlow & 3-D & steady & small & C & 4 & -- & tolerance sweep \\
+		blobInTreacle & 2-D & trans.\,$\to$\,steady & large & C & 4 & 4 & none \\
 		3dTube & 3-D & transient pulse & small & D & 4; 4 (axisym.) & scaled & IQN-ILS/RN \\
 		Hessenthaler & 3-D & steady (Phase I) & large & D & 3 (fluid) & -- & IQN-ILS/QM$^\ddagger$ \\
-		blobInTreacle & 2-D & trans.\,$\to$\,steady & large & D & 4 & 4 & none \\
 		\bottomrule
 		\multicolumn{8}{l}{$^\S$ Section~\ref{sec:mms_fsi}.} \\
 		\multicolumn{8}{l}{$^\ddagger$ Quasi-monolithic (QM) solutions of the companion paper~\citep{CardiffBatistic2026QM} on the same meshes (same lineage).}
@@ -829,7 +829,7 @@ The integrated force is insensitive to the constitutive law of the plate, wherea
 \subsection{Partly quantified references (category C)}\label{sec:partly_quantified_refs}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The references of the two problems below are published values whose own discretisation error is only partly quantified.
+The references of the three problems below are values whose own discretisation error is only partly quantified: published values for Turek--Hron FSI2 and the beam in cross-flow, and two solutions computed for this study for the blob in treacle.
 
 %%-------------------------------------------------------------------
 \subsubsection{Turek--Hron FSI2}\label{sec:fsi2}
@@ -938,11 +938,68 @@ The case is category C, and not B, because neither our sequence nor the Kratos s
 A published definition can contain an error that a convergence study compared with the reference values exposes: the printed inflow gives $1.8$ times the reference values on every level, and the three statements of the inflow in the sources are mutually inconsistent.
 Agreement within the stated $1\%$ is reached on the finest level, but the observed order has not been shown to stabilise, and the case remains category C.
 
+%%-------------------------------------------------------------------
+\subsubsection{Blob in treacle}\label{sec:blob}
+%%-------------------------------------------------------------------
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[scale=1]{figures/blobInTreacle-geometry}
+	\caption{Blob in treacle: elastic half-cylinder in a viscous channel flow; geometry and monitoring (top) point.}
+	\label{fig:blob_geom}
+\end{figure}
+
+\paragraph{What it tests.}
+An elastic half-cylinder in a highly viscous channel flow (Fig.~\ref{fig:blob_geom}), referred to here as ``blob in treacle'', a name introduced with the case in solids4foam, not used by Liu et al., and proposed by~\citet{Liu2014} to measure the temporal order of a coupled scheme, is strongly damped and undergoes large deformation; it tests the temporal order and the interface force balance of a finite-strain solid at a density ratio of one.
+
+\paragraph{Problem.}
+An elastic half-cylinder of radius $0.5\,\mathrm{m}$, centred at $(1.5, -0.5)\,\mathrm{m}$, is fixed at its base to the floor of the channel $[0, 6.5]\times[-0.5, 1]\,\mathrm{m}$.
+The inlet velocity is $u_x = g(t)\,(1 + 2y)(1 - y)\,\mathrm{m/s}$, with $y$ in metres and $g(t) = [1 - \cos(\pi t/2\,\mathrm{s})]/2$ for $t \le 2\,\mathrm{s}$ and $g = 1$ afterwards; the outlet is traction free and the walls no-slip.
+The fluid has $\rho_F = 1\,\mathrm{kg/m^3}$ and $\nu_F = 1\,\mathrm{m^2/s}$, and the solid $\rho_S = 1\,\mathrm{kg/m^3}$.
+The published definition uses a small-strain solid, which integrates the fluid traction over its undeformed surface and here receives about $12\%$ less $x$-force than the fluid exerts; we therefore use a total Lagrangian neo-Hookean solid with the Lam\'e constants of~\citet{Liu2014}, $\lambda = 500\,\mathrm{Pa}$ and $\mu = 50\,\mathrm{Pa}$, with which the interface forces balance to about $10^{-6}$. A St Venant--Kirchhoff solid is not used, as it softens in compression and collapses at $t \approx 1.8\,\mathrm{s}$.
+The QoI is the horizontal displacement $u_x$ of the top point of the half-cylinder, at $t = 1\,\mathrm{s}$ and at the steady state; its steady vertical displacement $u_y$ is also reported.
+
+\paragraph{Reference.}
+The case is redefined, so the published values do not apply.
+Two solutions computed for this study with codes that share no code with solids4foam are used instead (Appendix~\ref{app:independent}).
+The first was computed by a co-author with Kratos Multiphysics~10.3~\citep{Dadvand2010} (\texttt{paper-data/kratos\_blob\_in\_treacle/}): a two-dimensional ALE fluid with equal-order bilinear quadrilaterals and quasi-static variational multiscale stabilisation, mesh motion by structural similarity, a total Lagrangian solid of trilinear hexahedra one element thick with $u_z = 0$ and the neo-Hookean law of Equation~\eqref{eqn:neo_hookean} (exactly plane strain), BDF2 at $\Delta t = 0.01\,\mathrm{s}$, and Dirichlet--Neumann coupling with MVQN, converged in every step to an interface residual of $10^{-10}\,\mathrm{m}$.
+Its meshes have the block topology and cell counts of L1--L4, with a fifth level, L5 (30\,720 fluid cells).
+Its outlet imposes $p = 0$ with the natural velocity condition, where solids4foam imposes a zero velocity gradient with $p = 0$, the model-form difference of the Mok lid-driven cavity (Section~\ref{sec:mok}); its effect was not computed for this case.
+The contributor inadvertently saw the published displacement and our steady $u_x$ (L4 and extrapolated) before any run, but did not tune any setting to match those values.
+Its top-point $u_x$ rises monotonically with refinement, with changes that decrease from L1 at $t = 1\,\mathrm{s}$ and from L2 at the steady state; from L3--L5 the observed orders are $0.84$ (steady) and $1.26$ ($t = 1\,\mathrm{s}$), with Richardson values at these orders of $0.1404819\,\mathrm{m}$ and $0.0610772\,\mathrm{m}$ (provisional GCIs $0.37\%$ and $0.09\%$); its steady $u_y$ converges at $0.57$, with a Richardson value of $-0.0138962\,\mathrm{m}$.
+These orders are not stable from L2--L4 to L3--L5, so the Kratos Richardson values are provisional in the sense of Section~\ref{sec:convergence_method}.
+On L4, its time-step study converges at second order, and $\Delta t = 0.01\,\mathrm{s}$ contributes about $2\times10^{-6}\,\mathrm{m}$ to $u_x$ at $t = 1\,\mathrm{s}$.
+The second is a monolithic ALE finite element implementation by co-authors in FEniCSx (quadratic velocity and displacement, linear pressure, on quadrilateral meshes with the block topology and cell counts of L1--L4; BDF2; \texttt{paper-data/fenicsx\_blobintreacle\_neohookean/}), whose top-point $u_x$ converges at an observed order of $1.04$.
+A FEniCSx implementation of the published small-strain definition (\texttt{paper-data/fenicsx\_blobintreacle/}) audits its interface force transfer and gives the force deficit quoted under Problem.
+Both independent solutions converge monotonically, but neither is shown to be in its asymptotic range, so their limits are provisional, and the outlet difference between Kratos and solids4foam is not quantified; hence, this reference is categorised as C (partly quantified), and the primary evidence is self-convergence.
+
+\paragraph{Numerical model.}
+The baseline fluid and solid meshes (480 and 120 cells) are the level L2 of a four-level study, L1--L4 (120 to 7\,680 fluid cells, both meshes refined together); the coupling is IQN-ILS with an interface predictor.
+
+\paragraph{Results.}
+At $t = 1\,\mathrm{s}$ on L2, $\Delta t = 0.25$ to $0.03125\,\mathrm{s}$ gives top-point $u_x = 0.0590302$, $0.0595007$, $0.0596084$ and $0.0596316\,\mathrm{m}$, with observed orders 2.13 and 2.21 ($u_x$) and 2.12 and 2.00 (interface position); below $\Delta t = 0.03125\,\mathrm{s}$ the changes ($\approx10^{-5}\,\mathrm{m}$) reach the coupling and solver tolerances.
+L1--L4 give steady $u_x = 0.124852$, $0.135581$, $0.139075$ and $0.139948\,\mathrm{m}$, converging at an observed order of 2.00 to $0.14024\,\mathrm{m}$; L2 is $3.3\%$ and L4 $0.2\%$ below this value.
+Their steady $u_y = -0.012477$, $-0.013376$, $-0.013717$ and $-0.013872\,\mathrm{m}$ converge at observed orders of $1.40$ and $1.14$, not shown to be in the asymptotic range, so $u_y$ is not extrapolated.
+At $t = 1\,\mathrm{s}$, with $\Delta t = 0.01\,\mathrm{s}$ on L1--L3 and $0.005\,\mathrm{s}$ on L4, as the L4 coupling stagnates at $0.01\,\mathrm{s}$, L1--L4 give $u_x = 0.0561683$, $0.0596430$, $0.0607222$ and $0.0609784\,\mathrm{m}$, at observed orders of $1.69$ and $2.07$, with a Richardson value of $0.0610581\,\mathrm{m}$; the L2 time study puts the time error at $\Delta t = 0.01\,\mathrm{s}$ at about $10^{-6}\,\mathrm{m}$, below $0.5\%$ of the change from L3 to L4.
+These values are collected in Table~\ref{tab:refvals_other} (Appendix~\ref{app:reference_values}).
+
+\paragraph{Independent numerical comparisons.}
+Kratos and solids4foam agree most closely in $u_x$.
+On L4, the Kratos $u_x$ is $0.014\%$ below ours at $t = 1\,\mathrm{s}$ ($0.0609696$ against $0.0609784\,\mathrm{m}$) and $0.14\%$ below ours at the steady state ($0.1397466$ against $0.139948\,\mathrm{m}$).
+Its L5 values are $0.04\%$ ($t = 1\,\mathrm{s}$) and $0.12\%$ (steady) below our Richardson values, and its provisional Richardson values are $0.03\%$ and $0.17\%$ above them.
+Its steady $u_y$ is $2.2\%$ smaller in magnitude than ours on L4, and its provisional Richardson value is $0.18\%$ larger in magnitude than our L4 value, whose last change is $1.1\%$.
+On the coarser levels the two codes differ more: on L2, by $1.4\%$ at $t = 1\,\mathrm{s}$ and $2.0\%$ at the steady state.
+The FEniCSx implementation converges to limits within $0.05$--$0.19\%$ of ours for the top-point displacement, the interface forces and the pressure drop.
+
+\paragraph{Lessons.}
+A published definition with a small-strain solid at large deformation does not balance the interface forces, so the case is redefined here with a finite-strain solid.
+No coupling study exists, and the temporal-order evidence partly overlaps with that of the ring added-mass problem and the collapsible channel.
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Unquantified references (category D)}\label{sec:unquantified_refs}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-For the three problems below no independent reference with quantified error exists: the published values are digitised from figures and unconverged in time, the problem has been redefined, or the only second solutions share the code lineage. The evidence is therefore self-convergence, with independent or same-lineage solutions as consistency checks, and for the Hessenthaler flap a separate comparison with measurements, which, as noted, is evidence of validation, not of verification.
+For the two problems below no independent reference with quantified error exists: the published values are digitised from figures and unconverged in time, or the only second solutions share the code lineage. The evidence is therefore self-convergence, with independent or same-lineage solutions as consistency checks, and for the Hessenthaler flap a separate comparison with measurements, which, as noted, is evidence of validation, not of verification.
 
 %%-------------------------------------------------------------------
 \subsubsection{Three-dimensional pressure-pulse tube}\label{sec:3dtube}
@@ -1178,47 +1235,3 @@ The remaining tip discrepancy on L3, $2\%$ of the measured value, is about twice
 \paragraph{Lessons.}
 For a complex three-dimensional geometry, three affordable non-nested meshes, of which the finest takes about two days of a 48-core node per run (Table~\ref{tab:cost}, Appendix~\ref{app:provenance}), give a mesh sensitivity, not an error estimate, and a validation statement made on one mesh would credit the model with an accuracy that belongs to the discretisation error.
 A steady state exposes the limits of a coupling test: a purely relative residual measure cannot be met once the step is converged to round-off (Appendix~\ref{app:lessons}).
-
-%%-------------------------------------------------------------------
-\subsubsection{Blob in treacle}\label{sec:blob}
-%%-------------------------------------------------------------------
-
-\hl{[pending: second independent solution]}
-
-\begin{figure}[htbp]
-	\centering
-	\includegraphics[scale=1]{figures/blobInTreacle-geometry}
-	\caption{Blob in treacle: elastic half-cylinder in a viscous channel flow; geometry and monitoring (top) point.}
-	\label{fig:blob_geom}
-\end{figure}
-
-\paragraph{What it tests.}
-An elastic half-cylinder in a highly viscous channel flow (Fig.~\ref{fig:blob_geom}), referred to here as ``blob in treacle'', a name introduced with the case in solids4foam, not used by Liu et al., and proposed by~\citet{Liu2014} to measure the temporal order of a coupled scheme, is strongly damped and undergoes large deformation; it tests the temporal order and the interface force balance of a finite-strain solid at a density ratio of one.
-
-\paragraph{Problem.}
-An elastic half-cylinder of radius $0.5\,\mathrm{m}$, centred at $(1.5, -0.5)\,\mathrm{m}$, is fixed at its base to the floor of the channel $[0, 6.5]\times[-0.5, 1]\,\mathrm{m}$.
-The inlet velocity is $u_x = g(t)\,(1 + 2y)(1 - y)\,\mathrm{m/s}$, with $y$ in metres and $g(t) = [1 - \cos(\pi t/2\,\mathrm{s})]/2$ for $t \le 2\,\mathrm{s}$ and $g = 1$ afterwards; the outlet is traction free and the walls no-slip.
-The fluid has $\rho_F = 1\,\mathrm{kg/m^3}$ and $\nu_F = 1\,\mathrm{m^2/s}$, and the solid $\rho_S = 1\,\mathrm{kg/m^3}$.
-The published definition uses a small-strain solid, which integrates the fluid traction over its undeformed surface and here receives about $12\%$ less $x$-force than the fluid exerts; we therefore use a total Lagrangian neo-Hookean solid with the Lam\'e constants of~\citet{Liu2014}, $\lambda = 500\,\mathrm{Pa}$ and $\mu = 50\,\mathrm{Pa}$, with which the interface forces balance to about $10^{-6}$. A St Venant--Kirchhoff solid is not used, as it softens in compression and collapses at $t \approx 1.8\,\mathrm{s}$.
-The QoI is the horizontal displacement $u_x$ of the top point of the half-cylinder, at $t = 1\,\mathrm{s}$ and at the steady state.
-
-\paragraph{Reference.}
-The case is redefined, so the published values do not apply.
-A second implementation by co-authors (monolithic ALE finite elements, FEniCSx; quadratic velocity and displacement, linear pressure, on quadrilateral meshes with the block topology and cell counts of L1--L4; BDF2; Appendix~\ref{app:independent}, \texttt{paper-data/fenicsx\_blobintreacle\_neohookean/}) shares no code with solids4foam, but its top-point displacement converges at only about first order (observed order $1.04$), so it is a consistency check rather than a converged reference; hence, this reference is categorised as D (unquantified), and the evidence is self-convergence.
-In a solid-only calculation of the half-cylinder, the FEniCSx top-point displacement also converges at about first order or below, which points to the solid discretisation or the fixed base, not the coupling, as the source; the cause is not established.
-A FEniCSx implementation of the published small-strain definition (\texttt{paper-data/fenicsx\_blobintreacle/}) audits its interface force transfer and gives the force deficit quoted under Problem.
-
-\paragraph{Numerical model.}
-The baseline fluid and solid meshes (480 and 120 cells) are the level L2 of a four-level study, L1--L4 (120 to 7\,680 fluid cells, both meshes refined together); the coupling is IQN-ILS with an interface predictor.
-
-\paragraph{Results.}
-At $t = 1\,\mathrm{s}$ on L2, $\Delta t = 0.25$ to $0.03125\,\mathrm{s}$ gives top-point $u_x = 0.0590302$, $0.0595007$, $0.0596084$ and $0.0596316\,\mathrm{m}$, with observed orders 2.13 and 2.21 ($u_x$) and 2.12 and 2.00 (interface position); below $\Delta t = 0.03125\,\mathrm{s}$ the changes ($\approx10^{-5}\,\mathrm{m}$) reach the coupling and solver tolerances.
-L1--L4 give steady $u_x = 0.124852$, $0.135581$, $0.139075$ and $0.139948\,\mathrm{m}$, converging at an observed order of 2.00 to $0.14024\,\mathrm{m}$; L2 is $3.3\%$ and L4 $0.2\%$ below this value.
-These values are collected in Table~\ref{tab:refvals_other} (Appendix~\ref{app:reference_values}).
-
-\paragraph{Independent numerical comparisons.}
-The FEniCSx implementation converges to limits within $0.05$--$0.19\%$ of ours for the top-point displacement, the interface forces and the pressure drop.
-
-\paragraph{Lessons.}
-A published definition with a small-strain solid at large deformation does not balance the interface forces, so the case is redefined here with a finite-strain solid.
-No coupling study exists, and the temporal-order evidence partly overlaps with that of the ring added-mass problem and the collapsible channel.
