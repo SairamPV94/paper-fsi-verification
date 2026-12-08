@@ -45,7 +45,7 @@ ap.add_argument("--outerTol", default="1e-7", help="partitioned FSI outer tolera
 ap.add_argument("--wallP", default="fixedGradient",
                 help="QM bottom-wall p BC: fixedGradient (momentum balance) or zeroGradient")
 ap.add_argument("--solidStab", default="0.1")
-ap.add_argument("--variant", default="full", choices=["full", "flat", "mu10"],
+ap.add_argument("--variant", default="full", choices=["full", "flat", "mu10", "sin4"],
                 help="manufactured solution variant (flat: flat interface, orthogonal ALE mesh)")
 ap.add_argument("--uCorrected", action="store_true",
                 help="QM: fixedValueCorrected U (boundary non-orthogonal correction of snGrad) on interface and wall")
@@ -73,6 +73,17 @@ ap.add_argument("--outlet", default="neumannU", choices=["neumannU", "dirichletU
 ap.add_argument("--ddtPhiCoeff", default=None, help="pimpleFluid: ddt scheme 'backward <ddtPhiCoeff>'")
 ap.add_argument("--pimpleGrad", default="Gauss linear", help="pimpleFluid: gradSchemes default")
 ap.add_argument("--ddtCorr", default=None, choices=["yes", "no"], help="pimpleFluid: PIMPLE ddtCorr")
+ap.add_argument("--pimpleExtra", default="", help="pimpleFluid: extra PIMPLE dict entries")
+ap.add_argument("--nOuter", default="1", help="pimpleFluid: nOuterCorrectors")
+ap.add_argument("--exactOldTime", action="store_true",
+                help="displacement solid: D_0, D_0_0, D_0_0_0 from the exact solution at -dt, -2dt, -3dt")
+ap.add_argument("--nOuterCorr", default="200", help="partitioned: maximum FSI outer correctors")
+ap.add_argument("--fluidTol", default="1e-12", help="pimpleFluid: absolute solver tolerance")
+ap.add_argument("--solidSnesRtol", default="1e-12", help="displacement solid: snes_rtol")
+ap.add_argument("--solidSnesAtol", default="1e-14", help="displacement solid: snes_atol")
+ap.add_argument("--solidKspRtol", default="1e-8", help="displacement solid: ksp_rtol")
+ap.add_argument("--robinPTol", default="1e-6", help="Robin-Neumann: robinPressureTolerance")
+ap.add_argument("--robinFTol", default="1e-5", help="Robin-Neumann: robinFluxTolerance")
 ap.add_argument("--fsiExtra", default="", help="partitioned: extra entries for the coupling coeffs")
 ap.add_argument("--solidModel", default="velocity", choices=["velocity", "totalDisp"],
                 help="solid-only mode: velocity (QM solid) or totalDisp (displacement-form TL solid)")
@@ -114,30 +125,31 @@ solvers
     {{
         solver          PCG;
         preconditioner  DIC;
-        tolerance       1e-12;
+        tolerance       {a.fluidTol};
         relTol          0;
     }}
     "(cellMotionU|cellDisplacement)(Final)?"
     {{
         solver          PCG;
         preconditioner  DIC;
-        tolerance       1e-12;
+        tolerance       {a.fluidTol};
         relTol          0;
     }}
     "U|UFinal"
     {{
         solver          PBiCGStab;
         preconditioner  DILU;
-        tolerance       1e-12;
+        tolerance       {a.fluidTol};
         relTol          0;
     }}
 }}
 PIMPLE
 {{
     momentumPredictor   on;
-    nOuterCorrectors    1;
+    nOuterCorrectors    {a.nOuter};
     nCorrectors         4;
     nNonOrthogonalCorrectors 1;{DDTCORR}
+    {a.pimpleExtra}
 }}
 """
 
@@ -172,6 +184,35 @@ code
     }
     this->operator==(disp);
 #};""" % os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "derive", "generated_flat"))
+
+
+
+def writeExactOldTime(prefix):
+    """Old-time solid displacements D_0, D_0_0, D_0_0_0 at t = -dt, -2dt, -3dt
+    from the exact solution (smooth continuation to t < 0), at the cell centres
+    and boundary face centres of the uniform solid reference mesh."""
+    import subprocess
+    exe = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                       {"flat": "evalExactFlat", "sin4": "evalExactSin4"}.get(a.variant, "evalExact"))
+    dx, dy = 2.0/nx, 0.5/nys
+    cells = [((i + 0.5)*dx, 1 + (j + 0.5)*dy) for j in range(nys) for i in range(nx)]
+    faces = {"interface": [((i + 0.5)*dx, 1.0) for i in range(nx)],
+             "top": [((i + 0.5)*dx, 1.5) for i in range(nx)],
+             "left": [(0.0, 1 + (j + 0.5)*dy) for j in range(nys)],
+             "right": [(2.0, 1 + (j + 0.5)*dy) for j in range(nys)]}
+    def ev(pts, t):
+        inp = "".join(f"solid {X:.17g} {Y:.17g} {t:.17g}\n" for X, Y in pts)
+        out = subprocess.run([exe], input=inp, capture_output=True, text=True, check=True).stdout
+        return [tuple(map(float, l.split()[:2])) for l in out.strip().splitlines()]
+    def lst(v):
+        return "nonuniform List<vector> %d\n(\n%s\n)" % (len(v), "\n".join(f"({d[0]:.15g} {d[1]:.15g} 0)" for d in v))
+    for k, name in ((1, "D_0"), (2, "D_0_0"), (3, "D_0_0_0")):
+        t = -k*a.dt
+        body = "dimensions [0 1 0 0 0 0 0];\ninternalField %s;\nboundaryField\n{\n" % lst(ev(cells, t))
+        for pn, pts in faces.items():
+            body += "    %s\n    {\n        type calculated;\n        value %s;\n    }\n" % (pn, lst(ev(pts, t)))
+        body += "    frontAndBack { type empty; }\n}\n"
+        w(prefix + name, body, "volVectorField", name)
 
 QM = a.coupling == "qm"
 nx, nyf, nys = a.nx, a.nx // 2, a.nx // 4
@@ -237,7 +278,7 @@ if a.coupling == "solid":
     # Solid only: the velocity solid of the QM coupling with the exact interface
     # traction (mmsFsiSolidTraction)
     import shutil
-    LIBS = {"full": "mmsFsi", "flat": "mmsFsiFlat", "mu10": "mmsFsiMu10"}[a.variant]
+    LIBS = {"full": "mmsFsi", "flat": "mmsFsiFlat", "mu10": "mmsFsiMu10", "sin4": "mmsFsiSin4"}[a.variant]
     os.rename(os.path.join(a.dir, "system/solid/blockMeshDict"), os.path.join(a.dir, "system/blockMeshDict"))
     shutil.rmtree(os.path.join(a.dir, "system/fluid")); shutil.rmtree(os.path.join(a.dir, "system/solid"))
     w("constant/physicsProperties", "type solid;\n")
@@ -335,6 +376,8 @@ solvers
     if a.solidModel == "velocity":
         fieldS("0/U", "volVectorField", "[0 1 -1 0 0 0 0]", "uniform (0 0 0)", {
             "interface": "type zeroGradient;", "top": fv0, "left": sideU, "right": sideU})
+    if a.exactOldTime:
+        writeExactOldTime("0/")
     RUNS = "solids4Foam > log.solids4Foam 2>&1\n"
     if a.np > 1:
         w("system/decomposeParDict", f"""
@@ -356,9 +399,9 @@ if a.coupling == "fluid":
     # Fluid only: newtonIcoFluid on the fluid mesh, with the exact interface
     # motion and velocity prescribed (no solid)
     import shutil
-    LIBF = {"full": "mmsFsi", "flat": "mmsFsiFlat", "mu10": "mmsFsiMu10"}[a.variant]
+    LIBF = {"full": "mmsFsi", "flat": "mmsFsiFlat", "mu10": "mmsFsiMu10", "sin4": "mmsFsiSin4"}[a.variant]
     GEN = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "derive",
-                          {"full": "generated", "flat": "generated_flat", "mu10": "generated_mu10"}[a.variant]))
+                          {"full": "generated", "flat": "generated_flat", "mu10": "generated_mu10", "sin4": "generated_sin4"}[a.variant]))
     os.rename(os.path.join(a.dir, "system/fluid/blockMeshDict"), os.path.join(a.dir, "system/blockMeshDict"))
     shutil.rmtree(os.path.join(a.dir, "system/fluid")); shutil.rmtree(os.path.join(a.dir, "system/solid"))
     w("constant/physicsProperties", "type fluid;\n")
@@ -630,7 +673,7 @@ else:
     extra = {
         "IQNILS": "relaxationFactor %s;\n    couplingReuse 0;\n    relMinSignificant 1e-2;\n    qrSolveTolerance 1e-3;\n    reorthogonalizeCouplingColumns yes;\n    predictSolid no;\n" % a.relax,
         "Aitken": "relaxationFactor %s;\n" % a.relax,
-        "fixedRelaxation": "relaxationFactor 1;\n    predictSolid yes;\n    robinPressureTolerance 1e-6;\n    robinFluxTolerance 1e-5;\n",
+        "fixedRelaxation": "relaxationFactor 1;\n    predictSolid yes;\n    robinPressureTolerance %s;\n    robinFluxTolerance %s;\n" % (a.robinPTol, a.robinFTol),
     }[coupling]
     w("constant/fsiProperties", f"""
 fluidSolidInterface {coupling};
@@ -640,7 +683,7 @@ fluidSolidInterface {coupling};
     fluidPatch interface;
     {extra}
     outerCorrTolerance {a.outerTol};
-    nOuterCorr 200;
+    nOuterCorr {a.nOuterCorr};
     interfaceTransferMethod directMap;
     coupled yes;
     predictor yes;
@@ -655,7 +698,7 @@ pimpleFluidCoeffs {}
     w("constant/solid/solidProperties", f"""
 solidModel      nonLinearGeometryTotalLagrangianTotalDisplacement;
 nonLinearGeometryTotalLagrangianTotalDisplacementCoeffs
-{{
+{{{SSG}
     solutionAlgorithm    PETScSNES;
     predictor            yes;
     stabilisation
@@ -673,7 +716,7 @@ nonLinearGeometryTotalLagrangianTotalDisplacementCoeffs
 # system
 # ---------------------------------------------------------------------------
 wi = a.writeInterval if a.writeInterval else a.end
-LIB = {"full": "mmsFsi", "flat": "mmsFsiFlat", "mu10": "mmsFsiMu10"}[a.variant]
+LIB = {"full": "mmsFsi", "flat": "mmsFsiFlat", "mu10": "mmsFsiMu10", "sin4": "mmsFsiSin4"}[a.variant]
 w("system/controlDict", f"""
 application     solids4Foam;
 libs            ({LIB});
@@ -809,19 +852,19 @@ solvers
         {
             snes_type newtonls;
             snes_linesearch_type basic;
-            snes_rtol "1e-12";
-            snes_atol "1e-14";
+            snes_rtol "SNESRTOL";
+            snes_atol "SNESATOL";
             snes_stol "0";
             snes_max_it "50";
             snes_mf_operator;
             ksp_type lgmres;
             ksp_gmres_restart "100";
-            ksp_rtol "1e-8";
+            ksp_rtol "KSPRTOL";
             pc_type lu;
         }
     }
 }
-""")
+""".replace("SNESRTOL", a.solidSnesRtol).replace("SNESATOL", a.solidSnesAtol).replace("KSPRTOL", a.solidKspRtol).replace("pc_type lu;", "pc_type lu;" if a.np == 1 else "pc_type redundant;\n            redundant_pc_type lu;"))
 
 w("system/fluid/fvSolution", PIMPLE_SOLUTION)
 
@@ -893,6 +936,8 @@ if QM:
     field("0/solid/U", "volVectorField", "[0 1 -1 0 0 0 0]", V0, {
         "interface": "type zeroGradient;", "top": fv0, "left": sideU, "right": sideU})
 
+if a.exactOldTime:
+    writeExactOldTime("0/solid/")
 if a.np > 1:
     for reg in ("", "fluid/", "solid/"):
         w(f"system/{reg}decomposeParDict", f"""

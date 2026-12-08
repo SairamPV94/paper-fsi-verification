@@ -44,6 +44,10 @@ parser.add_argument("--mu-f", default="1/100", help="fluid dynamic viscosity (ra
 parser.add_argument("--variant", default="full", choices=["full", "flat"],
                     help="full: tilting, travelling, stretching interface; "
                          "flat: the interface stays flat and moves only vertically (orthogonal ALE mesh)")
+parser.add_argument("--ramp", default="cos", choices=["cos", "sin4"],
+                    help="time factor: cos, r(t) = (1 - cos wt)/2 (non-zero initial acceleration); "
+                         "sin4, r(t) = sin^4(wt/2) = ((1 - cos wt)/2)^2, whose first three "
+                         "derivatives vanish at t = 0 (zero initial velocity and acceleration)")
 args = parser.parse_args()
 
 R = sp.Rational
@@ -86,6 +90,11 @@ s_ = sp.symbols("s", real=True)
 # Smooth start: r(0) = r'(0) = 0, so u = du/dt = v = 0 and p = 0 at t = 0.
 r1 = (1 - sp.cos(om * t)) / 2
 r2 = sp.sin(om * t) ** 2                     # tangential stretch: twice the frequency
+if args.ramp == "sin4":
+    # Smooth start: r and its first three derivatives vanish at t = 0, so the initial
+    # velocity AND acceleration are zero; no exact negative-time history needed.
+    r1 = sp.sin(om * t / 2) ** 4             # = ((1 - cos wt)/2)^2
+    r2 = sp.sin(om * t) ** 4
 
 # ---------------------------------------------------------------------------
 # 1. Solid displacement and interface motion
@@ -388,6 +397,15 @@ for e in [*Ue, *Ute, *v, p]:
     mi = max(mi, abs(ev(e, d0)))
 report("zero initial state u = u_t = v = p = 0 at t = 0", mi < 1e-30, f"max {float(mi):.1e}")
 
+# (d2) initial acceleration: u_tt, v_t and p_t at t = 0 (zero only for --ramp sin4)
+ma = se.Integer(0)
+for e in [*[se.diff(Ute[i], ts) for i in range(2)], *[se.diff(v[i], ts) for i in range(2)], se.diff(p, ts)]:
+    ma = max(ma, abs(ev(e, d0)))
+if args.ramp == "sin4":
+    report("zero initial acceleration u_tt = v_t = p_t = 0 at t = 0", ma < 1e-30, f"max {float(ma):.1e}")
+else:
+    print(f"  initial acceleration max |u_tt, v_t, p_t| at t = 0: {float(ma):.3e} (non-zero by design)")
+
 # (e) Ue, sigma_s consistency: the solid law in the derivation is the
 #     solids4foam neoHookeanElastic / StVenantKirchhoffElastic formula
 print("checks done", flush=True)
@@ -425,7 +443,7 @@ if not args.no_codegen:
                                      ("sigma", [sig_s[0][0], sig_s[0][1], sig_s[0][2], sig_s[1][1], sig_s[1][2], sig_s[2][2]])]),
         ("interface", ["X", "t"], [("x", [xG_e, yG_e]), ("traction", tSs_e), ("n", nS_e)]),
     ]
-    codegen.write_header(os.path.join(outdir, "mmsFsiExact.H"), funcs, P, args.law, tick, args.variant)
+    codegen.write_header(os.path.join(outdir, "mmsFsiExact.H"), funcs, P, args.law, tick, args.variant + ("" if args.ramp == "cos" else ", ramp " + args.ramp))
     tick("code generated")
 
 nfail = sum(1 for r in results if not r[1])

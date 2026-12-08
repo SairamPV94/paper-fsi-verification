@@ -2,143 +2,95 @@
 \subsubsection{Manufactured solution for transient ALE FSI with a finite-strain solid}\label{sec:mms_fsi}
 %%-------------------------------------------------------------------
 % Source: paper-data/mms_fsi/ (README.md there gives the provenance of every
-% number in this subsection).
+% number in this subsection; the runs are in study_2026-12/).
 
-The case set-up, the derivation and the generated code are in \texttt{paper-data/mms\_fsi/} (Appendix~\ref{app:mms}), and the case, with its verification driver, is the solids4foam tutorial \texttt{tutorials/fluidSolidInteraction/manufacturedSolutionFSI}.
-
-\paragraph{What it tests.}
-The ring and the Womersley tube are linear: their interfaces move by $\approx5\times10^{-4}$ of the radius, the fluid mesh barely deforms and the solid is small-strain, so they cannot test the mesh motion, the moving-boundary treatment or a finite-strain solid against an exact solution.
-The analytic FSI solutions of \citet{Hessenthaler2020}, a different work from the flap benchmark of Section~\ref{sec:hessenthaler}, are restricted to shear motions, in which the interface does not move normal to itself and the fluid domain does not deform.
-We therefore use a manufactured solution~\citep{Roache2002}: a closed-form field for a channel with a compliant, finite-strain wall, which satisfies the fluid and solid momentum equations with added body forces and satisfies the kinematic and dynamic interface conditions exactly.
-No interface source is needed, so the interface transfer, the mesh motion and the coupling of the code are tested as they are used in every other case.
-
-Manufactured solutions for ALE FSI with a large-displacement St Venant--Kirchhoff solid were constructed by \citet{Etienne2012} (see also \citet{Tremblay2006}), steady and transient, and applied to a monolithic finite element code.
-They satisfy traction continuity without an interface source by making the fluid pressure and viscosity manufactured functions along the interface, whose points move only vertically.
-The same construction was used to verify a hybridisable discontinuous Galerkin fluid coupled to a continuous Galerkin solid~\citep{LaSpina2020}, and \citet{Yu2015} extended the approach to spring-mounted rigid bodies in two- and three-dimensional flow.
-\citet{Fisch2014} applied manufactured solutions to a partitioned environment with a cell-centred finite volume fluid and a geometrically nonlinear membrane, with a source term in the interface traction balance.
+\paragraph{Problem and purpose.}
+The ring and the Womersley tube are linear, with interface motions of $\approx5\times10^{-4}$ of the radius, and the analytic FSI solutions of \citet{Hessenthaler2020} (a different work from the flap benchmark of Section~\ref{sec:hessenthaler}) are restricted to shear motions, in which the fluid domain does not deform; none of them tests the mesh motion, the moving-boundary treatment or a finite-strain solid against an exact solution.
+We therefore use a manufactured solution~\citep{Roache2002}: a closed-form field for a channel with a compliant, finite-strain wall that satisfies the momentum equations with added body forces and both interface conditions exactly, so that the interface transfer, the mesh motion and the coupling are tested as they are used in every other case.
+The manufactured solutions of \citet{Etienne2012} (see also \citet{Tremblay2006}), for a large-displacement St Venant--Kirchhoff solid, close the traction balance by making the fluid pressure and viscosity manufactured functions along an interface whose points move only vertically; the construction was also used by \citet{LaSpina2020} and extended to rigid bodies by \citet{Yu2015}, and \citet{Fisch2014} used a source term in the interface traction balance with a nonlinear membrane.
 The present solution keeps the fluid viscosity constant, lets the interface slide tangentially as well as move normal to itself, and closes the shear traction through the flow field (Appendix~\ref{app:mms}); to our knowledge it is the first such solution with a finite-strain continuum solid applied to a cell-centred finite volume code.
-It is exact; hence, this reference is categorised as A, but it is not a physical problem, and it serves code verification only.
 
-Two variants are used.
-In the \emph{full} variant the interface moves normal and tangential to itself and tilts, so the fluid cells next to it become non-orthogonal to it; in the \emph{flat} variant the interface stays flat and moves only vertically, so the fluid mesh stays orthogonal at the interface.
-Comparing the two separates the effect of boundary non-orthogonality from the rest of the discretisation.
-
-\paragraph{Problem.}
-The fluid occupies $0<x<L$, $0<y<h(x,t)$, and the solid, in its reference configuration, $0<X<L$, $H<Y<H+T$, with $L = 2$, $H = 1$ and $T = 0.5$ in consistent units (Appendix~\ref{app:mms}, Table~\ref{tab:mms_params}).
-The fluid ($\rho_F = 1$, $\mu_F = 0.01$) has an inlet at $x = 0$, an outlet at $x = L$ and a no-slip wall at $y = 0$.
-The solid follows the compressible neo-Hookean law of Section~\ref{sec:solid_model} (Equation~\eqref{eqn:neo_hookean}) in plane strain ($E_S = 10$, $\nu_S = 0.3$, $\rho_S = 1$).
-Its lower face $Y = H$ is the interface, its top face $Y = H + T$ is clamped, and its left and right faces, $X = 0$ and $X = L$, are clamped in the full variant and carry the exact displacement in the flat variant.
+The fluid ($\rho_F = 1$, $\mu_F = 0.01$) occupies $0<x<L$, $0<y<h(x,t)$, with an inlet at $x = 0$, an outlet at $x = L$ and a no-slip wall at $y = 0$; the solid occupies $0<X<L$, $H<Y<H+T$ in its reference configuration, with $L = 2$, $H = 1$ and $T = 0.5$ in consistent units (Table~\ref{tab:mms_params}, Fig.~\ref{fig:mms_fsi_case}).
+The solid follows the compressible neo-Hookean law~\eqref{eqn:neo_hookean} in plane strain ($E_S = 10$, $\nu_S = 0.3$, $\rho_S = 1$); its lower face is the interface and its other faces are clamped.
 The density ratio is one, so added mass is strong.
-The motion has period one and starts from rest, with zero fields and an undeformed mesh.
-In the full variant the interface rises and falls by up to $0.13H$ as a pulsing, travelling wave, which tilts it by up to $14^\circ$, and slides tangentially with a stretch of up to $10\%$; the solid reaches Green--Lagrange strains of $0.26$, rotations of $0.23\,\mathrm{rad}$ and $0.69 \le J \le 1.09$.
-The fluid carries a pulsatile through-flow with a travelling vortex train, with a peak speed of about $2.1$ and a Reynolds number of about 200 based on the channel height.
-Figure~\ref{fig:mms_fsi_case} shows the exact solution of the full variant at four times of the simulated interval, $0 < t \le 0.4$, the interface motion over one period, and the interface of the flat variant, which rises and falls uniformly.
-The manufactured sources are of the size of the physical terms (fluid $|\bb{b}_F| \approx 10$ against $|\partial\bb{v}_F/\partial t| \approx 9$ and $|\bb{\nabla}p_F| \approx 8$), and the errors are measured at $t = 0.2$ and $0.4$.
+The motion has period one and is multiplied by the time factor $r(t) = \sin^4(\omega t/2)$, $\omega = 2\pi$, which vanishes with its first three derivatives at $t = 0$: the solution starts from rest with zero velocity and acceleration, and the solvers start from zero fields on an undeformed mesh with their normal start-up.
+Up to $t = 0.4$, where the runs end, the interface rises by up to $0.11H$ as a pulsing, travelling wave, tilts by up to $12^\circ$ and slides tangentially with a stretch of up to $10\%$; the solid reaches Green--Lagrange strains of $0.24$, and the fluid carries a pulsatile through-flow with a travelling vortex at a peak speed of $2.3$, a Reynolds number of about $230$ based on the channel height.
+The QoIs are the L2 norms at $t = 0.4$ of the errors of the fluid velocity and pressure, the solid displacement and velocity, the interface displacement and the traction applied to the solid; maximum norms and the fluid pressure on the interface are diagnostics.
 
 \begin{figure}[htbp]
 	\centering
 	% Source: paper-data/mms_fsi/figure/mms_fsi_case_figure.py with the exact
-	% evaluators case/evalExact and case/evalExactFlat (closed-form solution;
-	% no run data; see paper-data/mms_fsi/README.md).
+	% evaluator case/src/evalExact.C built against derive/generated_sin4
+	% (closed-form solution; no run data; see paper-data/mms_fsi/README.md).
 	\includegraphics{figures/mms_fsi_case}
-	\caption{Manufactured FSI solution: the exact solution in the current configuration, with the deformation drawn to scale. (a--d) Full variant at $t = 0.1$, $0.2$, $0.3$ and $0.4$; the runs end at $t = 0.4$. Fluid: speed $|\bb{v}_F|$, with instantaneous streamlines (contours of the stream function at equal increments, plus one closed contour around the recirculation) and arrows of the flow direction. Solid: Frobenius norm of the Green--Lagrange strain $\bb{E}$, with the deformed images of the material lines $X = \mathrm{const}$ and $Y = \mathrm{const}$ (spacings $0.25$ and $0.125$); the solid is clamped on its top face and on its left and right faces. Black dashed line: undeformed interface, $y = H$. (e) Interface displacement $\eta = h(x,t) - H$ of the full variant over one period; the white line marks the end of the runs and the ticks the times of (a--d). (f) Interface displacement of the full (solid lines) and flat (dashed lines) variants at $t = 0.2$ and $0.4$, with the vertical scale enlarged. Nondimensional units.}
+	\caption{Manufactured FSI solution: the exact solution in the current configuration, with the deformation drawn to scale. (a--d) $t = 0.1$, $0.2$, $0.3$ and $0.4$; the runs end at $t = 0.4$. Fluid: speed $|\bb{v}_F|$, with instantaneous streamlines (contours of the stream function at equal increments, plus one closed contour around the recirculation) and arrows of the flow direction. Solid: Frobenius norm of the Green--Lagrange strain $\bb{E}$, with the deformed images of the material lines $X = \mathrm{const}$ and $Y = \mathrm{const}$ (spacings $0.25$ and $0.125$). Black dashed line: undeformed interface, $y = H$. (e) Interface displacement $\eta = h(x,t) - H$ over one period; the white line marks the end of the runs and the ticks the times of (a--d). (f) The time factors of the normal motion, $r$, and of the tangential stretch, $r_2$ (Appendix~\ref{app:mms}). Nondimensional units.}
 	\label{fig:mms_fsi_case}
 \end{figure}
 
-\paragraph{Construction.}
-The solution is built from the solid to the fluid (Appendix~\ref{app:mms}).
-The solid displacement is chosen first, in closed form, and its value on the interface prescribes the interface motion.
-The fluid velocity is the curl of a stream function, so it is divergence-free on the deforming channel and equals the interface velocity on the interface.
-A stream-function term that changes only the shear rate on the interface, and the interface pressure, are then chosen so that the fluid traction equals the solid traction exactly.
-The fluid and solid body forces follow from the residuals of the momentum equations and are given in Appendix~\ref{app:mms}.
-The construction and the generated evaluation code were checked symbolically and numerically (Appendix~\ref{app:mms}).
+\paragraph{Reference solution.}
+The reference is exact, so it is categorised as A; it is not a physical problem and serves code verification only.
+It is built from the solid to the fluid (Appendix~\ref{app:mms}): the closed-form solid displacement prescribes the interface motion, the fluid velocity is the curl of a stream function that matches the interface velocity, a stream-function term and the interface pressure make the fluid traction equal to the solid traction, and the body forces, of the size of the physical terms, are the residuals of the momentum equations.
+The derivation, the generated evaluation code, the case generator and all run data are in \texttt{paper-data/mms\_fsi/}.
+Twelve properties of the construction, including the interface conditions and the zero initial velocity and acceleration, are checked symbolically or at $40$ digits, and the generated evaluation code is checked independently of the symbolic pipeline (Appendix~\ref{app:mms}).
 The solution was developed with substantial assistance from an AI coding assistant under the authors' direction, as stated in the declaration of generative AI at the end of the paper.
+The errors are measured directly against the exact fields, as volume-weighted L2 norms at the cell centres (Appendix~\ref{app:mms}); the outlet fixes the pressure level, so the pressure error is not corrected by its mean.
 
-\paragraph{Numerical model.}
-The fluid uses Gauss linear gradients, two outer correctors with four pressure correctors and one non-orthogonal corrector, and linear-solver tolerances of $10^{-12}$; the time-derivative correction of the momentum-interpolated face flux is switched off, and at the outlet, where the velocity gradient and the pressure are prescribed, the face flux is built from the boundary velocity rather than from the velocity of the adjacent cell.
-The solid is the total Lagrangian formulation with the standard variant (stabilisation factor $0.1$), with the deformed area of its traction boundary evaluated from a surface gradient over the boundary face; its old-time displacements at $t = -\Delta t$, $-2\Delta t$ and $-3\Delta t$ are set to the exact solution, continued smoothly to $t < 0$, so that the start-up from rest is second order.
-Appendix~\ref{app:lessons} gives the reasons for these settings.
-The fluid mesh moves by a displacement Laplacian with quadratic inverse-distance diffusivity, which moves the cells next to the tilting interface almost vertically, so in the full variant they become non-orthogonal to the interface by up to $13^\circ$.
-Two couplings are compared: Dirichlet--Neumann with Aitken relaxation, with the moving-wall velocity and a flux-consistent pressure gradient on the interface, and Robin--Neumann, whose Robin condition includes the viscous and body-force terms of the normal momentum balance~\eqref{eq:interface_pressure}.
-The coupling tolerance is $10^{-6}$ with the either-measure test and at most 200 iterations per step; the two couplings give solid displacements that agree to about $2\%$ on every level, so the iterative error does not determine the orders.
-IQN-ILS did not complete the case, because its least-squares update inverted the solid cells next to the interface (Appendix~\ref{app:lessons}).
-The boundary data are exact (Table~\ref{tab:mms_bc}), and the body forces are applied explicitly, the fluid force at the current cell centres at the new time level and the solid force at the reference cell centres.
-The fluid meshes have $n \times n/2$ and the solid meshes $n \times n/4$ square cells, with $n = 16$, $32$, $64$ and $128$ faces on the interface, and $\Delta t = 0.32/n$ ($0.02$ to $0.0025$), i.e.\ space and time are refined together.
-The errors are volume-weighted root-mean-square (L2) norms of the pointwise error at the cell centres (Appendix~\ref{app:mms}); the pressure level is fixed by the outlet, so the pressure error is not corrected by its mean.
-The quasi-monolithic coupling of the companion paper~\citep{CardiffBatistic2026QM}, run on the same meshes with the same mesh motion and time steps, is a same-lineage cross-check, not an independent reference.
+\paragraph{Verification results.}
+The fluid uses central schemes, two outer correctors with four pressure correctors per coupling iteration, and linear-solver tolerances of $10^{-12}$; at the outlet, where the velocity gradient and the pressure are prescribed, the face flux is built from the boundary velocity (flux-consistent outlet).
+The total Lagrangian solid takes the deformed area of its traction boundary from a surface gradient over the boundary face, and its Newton absolute tolerance is $10^{-13}$, the round-off floor of its residual.
+The fluid mesh moves by a displacement Laplacian, so the interface cells become non-orthogonal to the tilting interface by up to $13^\circ$.
+Dirichlet--Neumann coupling with Aitken relaxation and Robin--Neumann coupling with the full interface pressure condition~\eqref{eq:interface_pressure} are compared, with the all-measure test at tolerance $10^{-6}$ and at most 1000 iterations per step; IQN-ILS did not complete the case (Appendix~\ref{app:lessons}).
+The fluid meshes have $n \times n/2$ and the solid meshes $n \times n/4$ square cells, with $n = 16$, $32$, $64$ and $128$ faces on the interface.
+Space and time are verified separately (Fig.~\ref{fig:mms_fsi_convergence}, Table~\ref{tab:mms_fsi}).
+\begin{itemize}
+	\item \emph{Space.} At fixed time steps, with the remaining temporal error removed by Richardson extrapolation from $\Delta t = 1.25\times10^{-3}$ and $6.25\times10^{-4}$, every QoI converges at second order with both couplings; between $n = 64$ and $128$ the orders are $1.86$--$2.25$, and the interface displacement, not extrapolated, converges at $1.98$.
+	Halving $\Delta t$ on $n = 128$ changes the errors by at most $8\%$, so the extrapolation moves the orders by less than $0.1$.
+	\item \emph{Time.} On $n = 128$, differences of the solutions with $\Delta t = 0.02$ to $1.25\times10^{-3}$, in which the spatial error cancels, converge at orders $1.92$--$1.99$ for the solid displacement, solid velocity and interface traction on the two smallest pairs, with both couplings, and the fluid velocity and pressure at $1.8$ on the middle pairs and $1.5$--$1.8$ on the smallest.
+	There the fluid differences approach a floor that decreases with the mesh size (on $n = 64$ the fluid orders on the smallest pair are $0.8$--$1.1$); the same floor appears in fluid-alone runs with the exact interface motion, independently of the outlet velocity condition, the number of outer correctors and the face-flux time-derivative correction; it is localised in the outlet cell column and the first cell row at the wall, and its cause has not been identified (solids4foam issue \#ISSUE).
+	\item \emph{Combined refinement.} With $\Delta t = 0.32/n$ ($0.02$ to $0.0025$), as in conventional benchmark studies, the orders on the finest pair are $1.8$--$2.1$ for every QoI (Table~\ref{tab:mms_fsi}). They mix the two errors: on $n = 128$ the temporal error, estimated from the differences, is $20$--$60\%$ of the total.
+	\item \emph{Iterative error.} With the either-measure test the Aitken coupling accepted steps whose relative residual was up to $5\times10^{-5}$, and the $n = 128$ errors changed by up to $4.8\%$ (interface traction); Robin--Neumann, whose pressure and flux criteria already enforce both measures, is identical with either test. Tightening the tolerance to $10^{-7}$ changes the $n = 128$ errors by at most $0.33\%$ with both couplings, and repeating the Aitken runs on a second machine changes them by up to $1.6\%$ (pressure, $n = 128$), against level-to-level changes of $72$--$77\%$, so the iterative error does not affect the orders.
+	\item \emph{Slowest QoIs.} The maximum norm of the pressure and the pressure on the interface faces converge at only about first order between $n = 64$ and $128$ ($1.07$ and $1.02$ at $\Delta t = 1.25\times10^{-3}$).
+\end{itemize}
 
-\paragraph{Results.}
 \begin{table}[htbp]
 	\centering
 	\footnotesize
-	\setlength{\tabcolsep}{4pt}
-	\caption{Manufactured FSI solution, full variant, partitioned couplings with the case settings of the numerical model above: L2 errors at $t = 0.4$ and observed orders between successive levels, with $\Delta t \propto h$ ($\Delta t = 0.32/n$). $\bb{v}_F$, $p_F$: fluid velocity and pressure; $\bb{D}_S$: solid displacement; $\bb{D}_S^\Gamma$: interface displacement; $\bb{t}^\Gamma$: traction applied to the solid. Peak exact values: $|\bb{v}_F| \approx 2.1$, $|p_F| \approx 3.0$, $|\bb{D}_S| \approx 0.12$, $|\bb{t}^\Gamma| \approx 3.0$. Robin--Neumann with the full interface pressure condition~\eqref{eq:interface_pressure}. Source: \texttt{paper-data/mms\_fsi/results/partitioned\_final/} (Robin--Neumann: \texttt{robin\_full\_visc\_*}).}
+	\setlength{\tabcolsep}{3.5pt}
+	\caption{Manufactured FSI solution: L2 errors at $t = 0.4$ and observed orders. Space: errors with the temporal error extrapolated out ($\Delta t = 1.25\times10^{-3}$ and $6.25\times10^{-4}$), orders between $n = 16$, $32$, $64$ and $128$. Time: differences of successive solutions on $n = 128$, orders between $\Delta t = 0.02$, $0.01$, $0.005$, $0.0025$ and $0.00125$. Combined: $\Delta t = 0.32/n$, finest pair. A: Aitken; RN: Robin--Neumann. Peak exact values at $t = 0.4$: $|\bb{v}_F| \approx 2.3$, $|p_F| \approx 2.6$, $|\bb{D}_S| \approx 0.11$, $|\dot{\bb{D}}_S| \approx 0.42$, $|\bb{t}^\Gamma| \approx 2.6$. Source: \texttt{paper-data/mms\_fsi/study\_2026-12/}.}
 	\label{tab:mms_fsi}
-	\begin{tabular}{llrrrrl}
+	\begin{tabular}{lllllll}
 		\toprule
-		 & & \multicolumn{4}{c}{L2 error at $n =$} & \\
-		\cmidrule(lr){3-6}
-		Coupling & Quantity & 16 & 32 & 64 & 128 & Orders \\
+		& \multicolumn{3}{c}{Space} & \multicolumn{2}{c}{Time, $n = 128$} & Combined \\
+		\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}
+		Quantity & Error, $n = 128$ (A) & Orders (A) & Orders (RN) & Orders (A) & Orders (RN) & A / RN \\
 		\midrule
-		Aitken & $\bb{v}_F$ & $3.27\times10^{-2}$ & $1.00\times10^{-2}$ & $2.81\times10^{-3}$ & $7.24\times10^{-4}$ & 1.71, 1.83, 1.96 \\
-		 & $p_F$ & $6.04\times10^{-2}$ & $1.71\times10^{-2}$ & $4.13\times10^{-3}$ & $1.12\times10^{-3}$ & 1.82, 2.05, 1.89 \\
-		 & $\bb{D}_S$ & $3.72\times10^{-3}$ & $7.59\times10^{-4}$ & $1.65\times10^{-4}$ & $3.83\times10^{-5}$ & 2.29, 2.20, 2.11 \\
-		 & $\bb{D}_S^\Gamma$ & $5.05\times10^{-3}$ & $1.35\times10^{-3}$ & $3.28\times10^{-4}$ & $8.09\times10^{-5}$ & 1.90, 2.04, 2.02 \\
-		 & $\bb{t}^\Gamma$ & $7.15\times10^{-2}$ & $2.15\times10^{-2}$ & $4.88\times10^{-3}$ & $1.34\times10^{-3}$ & 1.73, 2.14, 1.87 \\
-		\midrule
-		Robin--Neumann & $\bb{v}_F$ & $3.42\times10^{-2}$ & $1.07\times10^{-2}$ & $3.00\times10^{-3}$ & $7.61\times10^{-4}$ & 1.68, 1.83, 1.98 \\
-		 & $p_F$ & $5.93\times10^{-2}$ & $1.70\times10^{-2}$ & $4.37\times10^{-3}$ & $1.29\times10^{-3}$ & 1.81, 1.96, 1.76 \\
-		 & $\bb{D}_S$ & $3.76\times10^{-3}$ & $7.81\times10^{-4}$ & $1.71\times10^{-4}$ & $3.94\times10^{-5}$ & 2.27, 2.19, 2.12 \\
-		 & $\bb{D}_S^\Gamma$ & $5.16\times10^{-3}$ & $1.40\times10^{-3}$ & $3.46\times10^{-4}$ & $8.53\times10^{-5}$ & 1.88, 2.02, 2.02 \\
-		 & $\bb{t}^\Gamma$ & $8.82\times10^{-2}$ & $2.49\times10^{-2}$ & $5.22\times10^{-3}$ & $1.37\times10^{-3}$ & 1.83, 2.25, 1.92 \\
+		$\bb{v}_F$ & $5.24\times10^{-4}$ & 1.63, 1.72, 1.90 & 1.65, 1.74, 1.92 & 1.81, 1.83, 1.81 & 1.81, 1.83, 1.59 & 1.91 / 1.93 \\
+		$p_F$ & $1.12\times10^{-3}$ & 2.03, 1.83, 1.86 & 1.92, 1.80, 1.88 & 1.74, 1.85, 1.54 & 1.76, 1.82, 1.70 & 1.85 / 1.79 \\
+		$\bb{D}_S$ & $2.24\times10^{-5}$ & 2.33, 2.34, 2.25 & 2.33, 2.34, 2.24 & 1.90, 1.96, 1.98 & 1.90, 1.96, 1.98 & 2.10 / 2.11 \\
+		$\dot{\bb{D}}_S$ & $1.47\times10^{-4}$ & 2.81, 2.32, 2.10 & 2.76, 2.29, 2.08 & 1.89, 1.99, 1.99 & 1.88, 1.99, 1.99 & 2.07 / 2.07 \\
+		$\bb{t}^\Gamma$ & $9.14\times10^{-4}$ & 2.13, 2.08, 1.93 & 2.15, 2.22, 2.00 & 2.07, 1.98, 1.99 & 2.06, 1.98, 1.92 & 1.90 / 1.99 \\
 		\bottomrule
 	\end{tabular}
 \end{table}
-With both partitioned couplings the solid and interface displacements converge at orders $1.9$--$2.3$ on every pair of levels and the interface traction at $1.7$--$2.3$ (Table~\ref{tab:mms_fsi}).
-With Aitken relaxation the fluid velocity converges at $1.71$, $1.83$ and $1.96$ and the pressure at $1.82$, $2.05$ and $1.89$, and at $t = 0.2$ the L2 orders of all five quantities lie between $1.56$ and $2.18$; the finest-level errors exceed those of the quasi-monolithic coupling (Table~\ref{tab:mms_fsi_corr}) by $4$--$33\%$.
-With Robin--Neumann coupling the fluid velocity converges at $1.68$, $1.83$ and $1.98$ and the pressure at $1.81$, $1.96$ and $1.76$, and at $t = 0.2$ the L2 orders of all five quantities lie between $1.58$ and $2.24$.
-The maximum norm of the pressure converges irregularly ($1.32$, $1.35$ and $0.66$ at $t = 0.4$).
-With the acceleration-only Robin condition, which omits the viscous and body-force terms, the pressure converged at only $1.61$, $1.77$ and $1.66$, its finest-level error was twice as large ($2.45\times10^{-3}$), and its maximum norm converged at about first order ($6.1\times10^{-2}$ on $n = 64$, against $2.1\times10^{-2}$ with the full condition); the full condition also lowers the finest-level velocity error by $30\%$ (from $1.09\times10^{-3}$) and changes the solid and interface errors by up to $20\%$ in either direction, and their orders by at most $0.15$ (Appendix~\ref{app:lessons}).
-With Aitken relaxation the fluid pressure on the interface faces, which is not in the table, converges at only $1.69$, $1.60$ and $1.28$ at $t = 0.4$; in fluid-alone runs the largest pressure error lies in the interface cells near the outlet end ($x \approx 1.85$--$1.9$), and its cause has not been identified.
-The maximum norms of the fluid fields also converge more slowly than the L2 norms (Aitken pressure $1.77$, $1.44$ and $1.25$).
-On the flat variant, computed on $n = 16$ to $64$ with the same interface conditions, the solid and interface displacements converge at orders $1.9$--$2.35$ with both couplings and the fluid velocity and pressure at $1.7$--$1.75$ on the finer pair, and on $n = 64$ the errors of the two couplings agree to within $3\%$; the interface traction ($1.4$--$1.6$, $1.40$ on the finest pair with both couplings) is affected by the non-orthogonal interface cells at the inlet and outlet ends of that mesh (Appendix~\ref{app:mms}). With the acceleration-only Robin condition the Robin--Neumann velocity and pressure errors on $n = 64$ were $2.2$ and $2.4$ times as large ($7.4\times10^{-3}$ and $1.35\times10^{-2}$).
-These orders were reached only after fluid-only and solid-only runs against the exact fields had located four first-order errors in the field solvers and their set-up, not in the coupling, and the settings above had removed them (Appendix~\ref{app:lessons}): before, the fluid pressure converged at orders $0.9$--$1.2$ and the solid displacement at first order at $t = 0.2$.
-Aitken needs $22$, $36$, $56$ and $59$ coupling iterations per step on the four levels of the full variant, and Robin--Neumann $14$, $31$, $51$ and $21$.
 
-The quasi-monolithic coupling, with a near-wall reconstruction of the fluid that is shared by the momentum residual and the traction, a surface-gradient evaluation of the deformed traction area of the solid, and a momentum-interpolation coefficient that does not depend on $\Delta t$, converges at second order in space in every quantity of the full variant, and at second order in time in the solid displacement and the interface traction (Table~\ref{tab:mms_fsi_corr}).
-On the smallest steps the temporal orders of the fluid pressure and velocity fall to $1.6$ and $0.9$; the velocity differences there are $2$--$4\times10^{-4}$, a few per cent of the spatial error on this mesh.
-On the flat variant the same holds except for the interface traction, whose order on the finest pair is $1.4$--$1.7$; its largest errors lie in the interface cells at the inlet and outlet ends, where the flat-variant mesh is non-orthogonal ($|\bb{k}|/(\hat{\bb{n}}\cdot\bb{d}) \approx 0.15$, Appendix~\ref{app:mms}), a property of that mesh rather than of the interface treatment.
-Without these three treatments the quasi-monolithic interface traction is first order on the full variant (Appendix~\ref{app:lessons}).
-The finest-level error norms are collected in Table~\ref{tab:refvals_mms} (Appendix~\ref{app:reference_values}).
-
-\begin{table}[htbp]
+\begin{figure}[htbp]
 	\centering
-	\footnotesize
-	\setlength{\tabcolsep}{4pt}
-	\caption{Manufactured FSI solution, full variant, quasi-monolithic coupling with a near-wall reconstruction of the fluid, a surface-gradient traction area of the solid and a momentum-interpolation coefficient independent of $\Delta t$: L2 errors on $n = 128$ at $t = 0.4$ and observed orders. Combined: $\Delta t = 0.32/n$, $n = 16$ to $128$ (without the three treatments in brackets, from Table~\ref{tab:mms_fsi_qm}); spatial: $\Delta t = 6.25\times10^{-4}$; temporal: successive differences on $n = 32$, last three pairs of $\Delta t = 0.04$ to $0.00125$. Source: \texttt{paper-data/mms\_fsi/results/}.}
-	\label{tab:mms_fsi_corr}
-	\begin{tabular}{lllll}
-		\toprule
-		Quantity & L2 error, $n = 128$ & Orders, combined & Orders, spatial & Orders, temporal \\
-		\midrule
-		$\bb{v}_F$ & $6.71\times10^{-4}$ ($7.66\times10^{-4}$) & 2.21, 2.04, 1.97 & 2.22, 2.03, 2.01 & 1.81, 1.39, 0.92 \\
-		$p_F$ & $8.40\times10^{-4}$ ($1.06\times10^{-3}$) & 2.01, 1.96, 1.98 & 2.10, 1.96, 1.94 & 2.21, 2.14, 1.63 \\
-		$\bb{D}_S$ & $3.69\times10^{-5}$ ($7.09\times10^{-5}$) & 2.31, 2.23, 2.13 & 2.38, 2.30, 2.18 & 1.83, 1.95, 2.00 \\
-		$\bb{D}_S^\Gamma$ & $7.33\times10^{-5}$ ($1.45\times10^{-4}$) & 1.82, 2.00, 2.01 & 1.84, 2.01, 2.00 & -- \\
-		$\bb{t}^\Gamma$ & $1.21\times10^{-3}$ ($5.78\times10^{-3}$) & 1.63, 1.82, 1.99 & 1.63, 1.80, 1.92 & 2.23, 2.31, 2.06 \\
-		\bottomrule
-	\end{tabular}
-\end{table}
+	% Source: paper-data/mms_fsi/study_2026-12/scripts/figure_sin4.py with
+	% study_2026-12/results/{errors,tdiff,sextrap}.csv.
+	\includegraphics{figures/mms_convergence}
+	\caption{Manufactured FSI solution: convergence with the normal start-up. (a) Space: L2 errors at $t = 0.4$ with the temporal error removed by Richardson extrapolation ($\Delta t = 1.25\times10^{-3}$, $6.25\times10^{-4}$). (b) Time: differences of successive solutions on $n = 128$, in which the spatial error cancels; crosses: fluid velocity and pressure with the face-flux time-derivative correction (ddtCorr) on. Filled: Aitken; open: Robin--Neumann. (c) Combined refinement ($\Delta t = 0.32/n$, Aitken): error with one setting changed, relative to the final configuration.}
+	\label{fig:mms_fsi_convergence}
+\end{figure}
 
-\paragraph{Independent numerical comparisons.}
-None; the reference is exact, and the quasi-monolithic coupling above is a same-lineage cross-check.
+The solver settings fall into three classes (Fig.~\ref{fig:mms_fsi_convergence}c).
+The flux-consistent outlet and the surface-gradient traction area are general corrections of $O(h)$ boundary errors, recommended for every calculation: without the first the pressure error on $n = 128$ is $2.4$ times larger and converges at $1.2$, and without the second the solid velocity and interface traction errors are $2.0$ and $2.7$ times larger and converge at $1.3$ and $1.2$ ($n = 64$ to $128$).
+The number of outer correctors is a legitimate option of the benchmark: one instead of two leaves the errors on $n \le 64$ within $0.3\%$, but raises the fluid velocity error on $n = 128$ by $16\%$ (order $1.7$), so two are recommended.
+Switching off the time-derivative correction of the momentum-interpolated face flux (ddtCorr) is a verification-specific setting: with the default, which ordinary calculations keep, the $n = 128$ errors change by at most $6.5\%$, the temporal orders on $n = 128$ are $1.8$--$1.9$ for the fluid and $1.96$--$2.01$ for the solid and the traction on the two smallest pairs (Fig.~\ref{fig:mms_fsi_convergence}b), and the combined orders on the finest pair are $1.7$--$2.1$, so the default configuration is also second order in space and time on this problem.
+A quasi-monolithic coupling is applied to this solution in the companion paper~\citep{CardiffBatistic2026QM}.
 
-\paragraph{Lessons.}
-The exact finite-deformation solution exposed errors in the outlet flux and interface conditions of the fluid and in the start-up and traction boundary of the solid that neither the linear exact problems nor the physical benchmarks of the suite exposed (Appendix~\ref{app:lessons}); fluid-only and solid-only runs against the exact fields were the quickest way to attribute them.
-The pair of variants isolates the effect of boundary non-orthogonality, and a boundary correction that vanishes on the OpenFOAM releases used here was found this way (Appendix~\ref{app:lessons}).
-The interface traction is dominated by pressure (viscous-to-pressure ratio $\approx0.03$), so the viscous traction path is tested only weakly; a second parameter set with a larger viscosity would test it more strongly.
-The partitioned studies refine space and time together, so their orders combine spatial and temporal errors.
-The sources are evaluated at cell centres and compared with cell values, which introduces $O(h^2)$ differences that do not affect the orders.
-The case is two-dimensional with a compressible solid; a three-dimensional variant and an incompressible solid, which would need a mixed formulation, are possible extensions.
-
-
+\paragraph{Key findings.}
+With the normal start-up and both partitioned couplings, every field converges at second order separately in space and in time against an exact solution with a finite-strain solid and a moving, tilting and sliding interface, and so does the default fluid configuration.
+These orders were reached only after fluid-only and solid-only runs against the exact fields had located four first-order errors, in the outlet face flux, the Robin interface pressure condition, the solid start-up and the deformed traction area, which neither the linear exact problems nor the physical benchmarks of the suite had exposed (Appendix~\ref{app:lessons}).
+Refining space and time together also gives orders close to two, but they mix the two errors, and only the separate temporal study exposes the fluid temporal floor.
+The either-measure coupling test accepted unconverged steps; here this changed the errors by a few per cent only, but an order of accuracy is credible only with the all-measure test and a tolerance study.
+The interface traction is dominated by pressure (viscous-to-pressure ratio $\approx0.03$), so the viscous traction path is tested only weakly, and the case is two-dimensional with a compressible solid.

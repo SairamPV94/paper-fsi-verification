@@ -12,6 +12,7 @@
 cd "${0%/*}" || exit 1
 [ -n "$1" ] && source "$1" > /dev/null
 libs="mmsFsi mmsFsiFlat"
+[ -d ../../derive/generated_sin4 ] && libs="$libs mmsFsiSin4"
 [ -d ../../derive/generated_mu10 ] && libs="$libs mmsFsiMu10"
 for d in $libs
 do

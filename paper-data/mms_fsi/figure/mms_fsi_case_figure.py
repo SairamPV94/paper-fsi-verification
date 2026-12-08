@@ -14,22 +14,22 @@ Each snapshot shows, in the current configuration,
   - the undeformed interface Y = H as a dashed line.
 Bottom left: the interface displacement eta = h(x, t) - H of the full
 variant over [0, tmax], with the end of the runs and the snapshot times
-marked. Bottom right: eta(x) of the full and flat variants at the --compare
-times.
+marked. Bottom right: the time factors r(t) = sin^4(wt/2) and
+r_2(t) = sin^4(wt) of the smooth-start (sin4) time factor.
 
 All fields are evaluated from the closed-form solution with the case's exact
-evaluator (case/src/evalExact.C compiled against derive/generated or
-derive/generated_flat), which reads lines
+evaluator (case/src/evalExact.C compiled against derive/generated_sin4, the
+variant of the paper; derive/generated gives the non-rest variant), which
+reads lines
   fluid x y t      -> Ux Uy p fx fy dpdx dpdy gradU(4)
   solid X Y t      -> Dx Dy Ux Uy bx by
   interface X t    -> x y tx ty nx ny
 from standard input.
 
 Usage:
-  mms_fsi_case_figure.py EVAL_FULL EVAL_FLAT OUT.pdf [--times T1 T2 T3 T4]
-      [--compare T ...] [--tmax 1] [--trun 0.4] [--dpsi 0.06] [--width W]
-      [--png OUT.png]
-  EVAL_FULL, EVAL_FLAT: the exact evaluators of the full and flat variants.
+  mms_fsi_case_figure.py EVAL OUT.pdf [--times T1 T2 T3 T4]
+      [--tmax 1] [--trun 0.4] [--dpsi 0.06] [--width W] [--png OUT.png]
+  EVAL: the exact evaluator (evalExactSin4 for the paper's figure).
 Prints the peak speed, the strain, J and the interface height of each
 snapshot, as a check against the values quoted in the paper."""
 import argparse
@@ -248,13 +248,10 @@ def label_boundaries(ax):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("eval_full", help="exact evaluator, full variant")
-    ap.add_argument("eval_flat", help="exact evaluator, flat variant")
+    ap.add_argument("eval_full", help="exact evaluator of the variant shown")
     ap.add_argument("out", help="output PDF")
     ap.add_argument("--times", type=float, nargs=4, default=[0.1, 0.2, 0.3, 0.4],
                     help="the four snapshot times (default 0.1 0.2 0.3 0.4)")
-    ap.add_argument("--compare", type=float, nargs="+", default=[0.2, 0.4],
-                    help="times of the full/flat interface comparison (default 0.2 0.4)")
     ap.add_argument("--tmax", type=float, default=1.0,
                     help="end time of the space-time panel (default 1, one period)")
     ap.add_argument("--trun", type=float, default=0.4,
@@ -266,8 +263,6 @@ def main():
                     help="figure width in inches (default: the paper's text width, 427 pt)")
     a = ap.parse_args()
     cols = ["#0072B2", "#D55E00", "#009E73", "#CC79A7"]   # Okabe-Ito
-    if len(a.compare) > len(cols):
-        ap.error(f"--compare takes at most {len(cols)} times")
 
     # fields of the snapshots; common colour scales from the plotted grids
     flu = [fluid_fields(a.eval_full, t) for t in a.times]
@@ -342,7 +337,7 @@ def main():
     axe.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     axe.xaxis.set_major_formatter(FormatStrFormatter("%g"))
     axe.yaxis.set_major_formatter(FormatStrFormatter("%g"))
-    axe.set_title(r"(e) $\eta = h(x, t) - H$, full variant", fontsize=8, loc="left",
+    axe.set_title(r"(e) $\eta = h(x, t) - H$", fontsize=8, loc="left",
                   pad=3)
     pa = axe.get_position()
     cax_h = fig.add_axes([pa.x1 + 0.012, pa.y0, 0.017, pa.height])
@@ -351,30 +346,28 @@ def main():
     cb.ax.set_title(r"$\eta$", fontsize=8, pad=3)
     cax_h.tick_params(labelsize=7)
 
-    # (f) full and flat interfaces, vertical scale enlarged
+    # (f) the time factors of the motion: both start from rest with zero
+    # velocity and acceleration
     axf = fig.add_axes([0.665, bot, 0.98 - 0.665, top - bot])
-    for c, t in zip(cols, a.compare):
-        for exe, ls, nm in ((a.eval_full, "-", "full"), (a.eval_flat, "--", "flat")):
-            xi, yi = interface(exe, t)
-            axf.plot(xi, yi - H, color=c, ls=ls, lw=1.0)
-            if nm == "full":
-                k = np.argmax(yi)
-                axf.text(xi[k], yi[k] - H + 0.006, f"$t = {t:g}$", color=c,
-                         fontsize=7, ha="center", va="bottom")
-    axf.plot([], [], color="0.3", ls="-", lw=1.0, label="full")
-    axf.plot([], [], color="0.3", ls="--", lw=1.0, label="flat")
-    axf.legend(loc="upper left", fontsize=7, frameon=False, handlelength=2.0,
+    tt = np.linspace(0.0, a.tmax, 401)
+    w = 2.0 * np.pi
+    axf.plot(tt, np.sin(w * tt / 2) ** 4, color=cols[0], lw=1.0,
+             label=r"$r = \sin^4(\omega t/2)$")
+    axf.plot(tt, np.sin(w * tt) ** 4, color=cols[1], lw=1.0, ls="--",
+             label=r"$r_2 = \sin^4\omega t$")
+    axf.axvline(a.trun, color="0.5", lw=0.6)
+    axf.text(a.trun - 0.015, 1.13, "end of runs", color="0.4", fontsize=7,
+             ha="right", va="center")
+    axf.legend(loc="upper right", fontsize=7, frameon=False, handlelength=2.0,
                borderaxespad=0.2, labelspacing=0.2)
-    axf.set_xlim(0, L)
-    axf.set_ylim(-0.005, 0.16)
-    axf.set_xticks([0, 0.5, 1, 1.5, 2])
-    axf.set_yticks([0, 0.05, 0.1, 0.15])
+    axf.set_xlim(0, a.tmax)
+    axf.set_ylim(-0.02, 1.25)
+    axf.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    axf.set_yticks([0, 0.5, 1])
     axf.xaxis.set_major_formatter(FormatStrFormatter("%g"))
     axf.yaxis.set_major_formatter(FormatStrFormatter("%g"))
-    axf.set_xlabel("$x$", labelpad=1)
-    axf.set_ylabel(r"$\eta$", labelpad=1)
-    axf.set_title("(f) full and flat variants", fontsize=8, loc="left",
-                  pad=3)
+    axf.set_xlabel("$t$", labelpad=1)
+    axf.set_title("(f) time factors", fontsize=8, loc="left", pad=3)
 
     print("  t   max|v|  max|E|  minJ   maxJ   max eta  min eta")
     for t, f, s_ in zip(a.times, flu, sol):
