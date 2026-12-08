@@ -116,7 +116,7 @@ textheight=24cm, % llncs has 19.3cm
 
 \begin{document}
 
-\title[Verification benchmarks for fluid--solid interaction]{Benchmark problems are not benchmark solutions: an open verification suite for continuum fluid--solid interaction with quantified numerical uncertainty}
+\title[Verification benchmarks for fluid--solid interaction]{Benchmark problems are not benchmark solutions: an open verification suite for continuum fluid--solid interaction}
 
 \author*[1]{\fnm{Philip} \sur{Cardiff}}\email{philip.cardiff@ucd.ie}
 %\author*[1,2,3]{\fnm{Philip} \sur{Cardiff}}\email{philip.cardiff@ucd.ie}
@@ -147,16 +147,18 @@ textheight=24cm, % llncs has 19.3cm
 
 
 \abstract{
-Many benchmark problems exist for fluid--solid interaction (FSI), but few come with a benchmark solution of established numerical uncertainty, and agreement with a published value is often taken as evidence of correctness.
-This paper assembles an open, executable verification suite for continuum FSI in which every reference is classified by quality (exact, independently converged, partly quantified or unquantified) and the spatial, temporal and iterative errors are assessed separately.
-The suite comprises two analytical problems, an added-mass ring and a thick-walled Womersley tube; a new closed-form manufactured solution for transient arbitrary Lagrangian--Eulerian FSI with a finite-strain solid and exact traction continuity at constant viscosity; and widely used problems (Turek--Hron, a three-dimensional pressure-pulse tube, a collapsible channel, a lid-driven cavity), several with independent solutions from other codes.
-Against the exact and independent references, a nominally second-order partitioned finite volume code converges at close to second order for most quantities, but not all: the manufactured solution exposed first-order errors in the outlet flux of the fluid and in the start-up and traction area of the solid that the linear exact problems cannot, and with them removed, and with the full normal momentum balance in the interface pressure condition, the code converges at close to second order against it; the Turek--Hron FSI3 displacements are not yet in the asymptotic range.
-Published references disagree for identifiable reasons: much of a 20--25\% discrepancy in the pressure-pulse tube is reproduced by first-order time integration, the printed inflow of a three-dimensional beam benchmark is inconsistent with its reference values, and the frequently quoted FSI3 values differ from the detailed reference tables by up to 18\%.
-A common coupling convergence test can accept unconverged steps.
-The cases, drivers and machine-readable references are released.
+Benchmark problems are used to demonstrate the accuracy of fluid--solid interaction (FSI) codes, but few come with a benchmark solution whose own numerical error is known, and agreement with a published value is often taken as evidence of correctness.
+This paper distinguishes benchmark problems, published values and trustworthy verification references, and presents an open, executable verification suite of thirteen continuum FSI problems.
+Each reference is classified, per quantity of interest, by its suitability as a verification reference (exact, independently converged, partly quantified, or no qualified independent reference), its independence is recorded separately, and spatial, temporal and iterative errors are assessed separately where the evidence allows.
+The suite comprises analytical problems, a new closed-form manufactured solution for transient arbitrary Lagrangian--Eulerian FSI with a finite-strain continuum solid, and widely used problems, several with new independent references.
+Applied to a partitioned finite volume code, the suite shows that published values are often less reliable than assumed: frequently quoted Turek--Hron FSI3 values differ from the detailed reference tables by up to 18\%, a printed beam-benchmark inflow is inconsistent with its reference values, and first-order time integration reproduces much of a 20--25\% discrepancy between published pressure-pulse tube solutions.
+Coarse-mesh agreement with an FSI3 reference deteriorates under refinement, and a common coupling test accepts unconverged steps.
+The manufactured solution exposed first-order field-solver errors that published comparisons had not revealed.
+Credible verification requires convergence evidence and control of each error source, not agreement alone.
+All cases, verification drivers and machine-readable references are openly released.
 }
 
-\keywords{Fluid--solid interaction, Code verification, Benchmark, Reference solution, Numerical uncertainty, Partitioned coupling, Finite volume method, solids4foam, OpenFOAM}
+\keywords{Fluid--solid interaction, Code verification, Benchmark, Reference solution, Numerical uncertainty, Manufactured solution, Finite volume method}
 
 \maketitle
 
@@ -192,28 +194,37 @@ The cases, drivers and machine-readable references are released.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusions} \label{sec:conclusion}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Draft of 2026-11-02; numbers repeated from Sections benchmark_suite and
-% synthesis; the bullets follow the order of Section synthesis.
-An open, executable verification suite for continuum FSI has been assembled, with each reference classified by its quality and the spatial, temporal and iterative errors studied separately for a partitioned finite volume code.
-The main conclusions are:
-\begin{itemize}
-	\item \textbf{Where the reference is exact or independent, the code converges as designed.} In the ring added-mass problem and the Womersley tube most quantities converge at observed orders close to two; the frequency error of the ring at a practical resolution ($-0.13\%$) is the BDF2 phase error, and the finest amplitudes and profile of the Womersley tube lie within $0.12\%$ of the exact solution ($0.2\%$ for the attenuation; wall-displacement phase within $1.2\times10^{-3}\,\mathrm{rad}$); in the collapsible channel the difference from oomph-lib extrapolated to zero mesh size falls at orders 1.6--2.5 to $0.33\%$ of the peak; the $0.5\%$ floor seen against oomph-lib at its tutorial resolution is that reference's own first-order spatial error.
-	\item \textbf{At finite deformation, an exact reference exposed errors that the linear exact problems could not.} The reference is a closed-form manufactured solution for transient ALE FSI with a finite-strain neo-Hookean solid, normal and tangential interface motion and exact traction continuity at constant fluid viscosity. It needs neither an interface source nor a manufactured material field and is, to our knowledge, the first such solution applied to a cell-centred finite volume code. The partitioned fluid pressure first converged at first order and the solid displacement lost its order; fluid-only and solid-only runs traced this to the field solvers and their set-up, not to the coupling. Four errors were found: an outlet face flux built from the cell rather than the boundary velocity, which gives an $O(h^2/\Delta t)$ pressure error, the lagged convection of a single outer corrector in fluid-alone runs, a first-order start-up of the displacement-form solid from rest under a non-zero acceleration, and an $O(h)$ error in the deformed traction area. With these removed, both partitioned couplings converge at close to second order from $n = 16$ to $128$ (with Aitken relaxation, fluid velocity and pressure at $1.7$--$2.1$, solid and interface displacements and interface traction at $1.7$--$2.3$); the Robin--Neumann pressure reached $1.76$--$1.96$ only once its interface pressure condition included the viscous and body-force normal terms of the momentum balance, which halved its finest-level error. A quasi-monolithic coupling, close to second order with an orthogonal interface mesh, falls to about first order in the interface traction when the interface tilts, since its boundary pressure omits the non-orthogonal term; with three corrections it converges at second order in space, and in time in the solid displacement and the interface traction.
-	\item \textbf{Two levels are not enough.} Further levels changed conclusions drawn from fewer: the FSI3 displacements agree with an independent reference to $0.3\%$ on the coarsest of three levels, but with refinement they move away from it, to $2\%$ in $u_x$ on $3.9\times10^5$ fluid cells, while their changes shrink at observed orders of three and above, so they are not resolved to the level of their difference from the reference; the peak displacement of the 3-D pressure-pulse tube is not monotone on three levels, and only a fourth, with $8.2\times10^{6}$ fluid cells, shows its change falling to $0.07\%$.
-	\item \textbf{The iterative error must be measured, not assumed.} A coupling test that takes the smaller of two residual measures accepted unconverged steps in every benchmark audited, and in a quasi-steady case produced a drift larger than the spatial differences under study, which a steadiness check on the QoI did not detect; requiring every residual measure to meet the tolerance removes it, provided the field solvers themselves converge in each step.
-	\item \textbf{The quality of the reference, not the popularity of the problem, sets what can be verified.} Of the ten problems without an exact reference, five have a reference that is both independent and backed by its own convergence evidence (category B), and only two of these are published values; the two published sets of FSI3 values differ by $18\%$ in one QoI.
-	\item \textbf{Verification exposed defects that agreement with a reference did not.} Defects in the boundary treatment, the field algebra, the interface transfer, the coupling test and the field solvers of solids4foam were all found by convergence, cross-platform, residual or component-isolation checks, none by comparison with a published value (Section~\ref{sec:defects}; Appendix~\ref{app:lessons}).
-	\item \textbf{A tiered suite makes such evidence routine.} The three exact problems and the inexpensive category-B problems form a core suite whose routine subset runs in hours on a workstation; the three-dimensional and self-excited problems, whose finest levels cost up to $\approx2.4\times10^{4}$ core-hours, form an extended suite that tests whether the accuracy carries over (Section~\ref{sec:recommended_suite}).
-\end{itemize}
+% Numbers repeated from Sections benchmark_suite and synthesis; update them
+% there first.
+A benchmark problem is not a benchmark solution.
+An open, executable verification suite of thirteen continuum FSI problems has been assembled in which each reference is classified by its suitability as a verification reference, its independence is recorded, and the errors of reference and solution are assessed separately where the evidence allows.
+Applied to a partitioned finite volume code, it supports six principal findings.
 
-Several directions remain:
-\begin{enumerate}
-	\item \textbf{Independent converged references where none exists}, above all for the 3-D pressure-pulse tube, whose independent Kratos solution with the St Venant--Kirchhoff wall of the references has one level, and the Hessenthaler flap, which has none; they need their own mesh and time studies, as the Kratos solution of the Mok lid-driven cavity has. For the tube, four three-dimensional levels and an axisymmetric model on the same levels place the remaining mesh sensitivity of the wall QoIs at about $0.1\%$ (Section~\ref{sec:3dtube}), but they are computed with the same code and are not an independent reference.
-	\item \textbf{Further levels and separate error checks where the evidence stops at three levels}: time-step and coupling-tolerance checks on the finer levels and a fourth level for Turek--Hron FSI2 and FSI3, and a fourth fluid level for the Hessenthaler flap.
-	\item \textbf{Completion of the remaining evidence}: the beam in cross-flow (a fifth mesh, L5) and the blob in treacle (an independent solution shown to be in its asymptotic range; the Kratos and FEniCSx solutions are not).
-	\item \textbf{Wider coverage}: compressible and non-Newtonian fluids, contact and free surfaces, and immersed-boundary approaches, which the present cases can already verify; the companion paper~\citep{CardiffBatistic2026QM} applies the same suite to a quasi-monolithic coupling.
-	\item \textbf{Higher-order discretisation}, for which the exact references of the suite can measure orders above two. A high-order solid was used here, but the overall procedure, with the fluid and the coupling, remains second order, so what is proposed is higher order in the fluid, the solid and the coupling together.
-\end{enumerate}
+\paragraph{Published values are often less reliable than assumed.}
+The frequently quoted Turek--Hron FSI3 values differ from the detailed reference tables, which supersede them, by up to $18\%$ in one QoI; the printed inflow of a three-dimensional beam benchmark is inconsistent with its reference values, as its author has confirmed; and first-order time integration reproduces much of a 20--25\% discrepancy between published solutions of the three-dimensional pressure-pulse tube.
+Of the ten problems without an exact reference, five have an independently converged reference, and only two of these are published values.
+
+\paragraph{Agreement on coarse meshes can mislead.}
+The FSI3 displacements agree with an independent reference to $0.3\%$ on the coarsest of three levels, but move away from it under refinement, to $2\%$ in $u_x$ on $3.9\times10^5$ fluid cells, while their changes shrink at observed orders of three and above; they are not resolved to the level of their difference from the reference.
+The peak displacement of the three-dimensional tube is not monotone on three levels, and only a fourth, with $8.2\times10^{6}$ fluid cells, shows its change falling to $0.07\%$.
+
+\paragraph{An exact solution at finite deformation exposes errors that comparisons cannot.}
+The manufactured solution, with a finite-strain continuum solid, normal and tangential interface motion and constant fluid viscosity, revealed an $O(h^2/\Delta t)$ error in the outlet face flux of the fluid and first-order errors in the start-up and the deformed traction area of the solid, none of which the linear exact problems or the published comparisons had shown.
+Fluid-only and solid-only calculations traced them to the field solvers rather than to the coupling; with them removed, both partitioned couplings converge at close to second order under combined space--time refinement.
+
+\paragraph{Where the reference is exact or independently converged, the code converges as designed.}
+The ring frequency error at a practical resolution is the phase error of the second-order time integration, the finest Womersley amplitudes lie within $0.12\%$ of the exact solution, and the extrapolated flexible-bottom cavity solution agrees with two independent limits to within $0.016\%$ in the displacement and $0.003\%$ in the force, well inside its own discretisation uncertainty.
+
+\paragraph{The iterative error must be measured, not assumed.}
+A coupling test that accepts a step when either of two residual measures meets the tolerance accepted unconverged steps in every audited benchmark, and in a quasi-steady case produced a drift larger than the spatial differences under study that a steadiness check did not detect.
+Requiring every measure to meet the tolerance, with tolerance sweeps at fixed discretisation, controls it.
+
+\paragraph{An open, tiered suite makes rigorous verification routine.}
+The exact and inexpensive independently converged problems form a core suite whose routine subset runs in hours on a workstation; the three-dimensional and self-excited problems, whose finest levels cost up to $\approx2.4\times10^{4}$ core-hours, form an extended suite.
+With machine-readable references and solver-independent problem definitions, the suite can be applied to any FSI method.
+
+Its limits are stated with each case: the Turek--Hron FSI2 and FSI3 sequences are not shown to be asymptotic, and the three-dimensional tube and the Hessenthaler flap still lack a qualified independent reference.
+A credible verification claim for an FSI code therefore states the reference and its category, shows convergence with control of the spatial, temporal and iterative errors, and does not rest on agreement with a published value alone.
 
 
 
