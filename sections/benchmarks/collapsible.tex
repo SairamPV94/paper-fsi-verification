@@ -1,0 +1,71 @@
+%%-------------------------------------------------------------------
+\subsubsection{Collapsible channel}\label{sec:collapsible}
+%%-------------------------------------------------------------------
+
+\paragraph{What it tests.}
+A thin, very light elastic wall in a channel combines strong added mass, bending-dominated large deformation and fluid-mesh motion, where partitioned methods are least robust~\citep{Jensen2003, Heil2004, Heil2008}.
+
+\paragraph{Problem.}
+An elastic section of the upper wall ($h/L = 0.005$; St Venant--Kirchhoff continuum) collapses under a ramped external pressure by $\approx21\%$ of the channel height and then performs a damped oscillation (analysed to $t = 1.5\,\mathrm{s}$).
+The channel has height $a = 1\,\mathrm{m}$ (Fig.~\ref{fig:geometry_panel}d); the elastic section, $5 < x < 15\,\mathrm{m}$ of the upper wall, has thickness $h = 0.05\,\mathrm{m}$ and length $L = 10\,\mathrm{m}$, is clamped at both ends to rigid sections of length $5\,\mathrm{m}$ upstream and $10\,\mathrm{m}$ downstream, and has $E_S = 455\,\mathrm{MPa}$ and $\nu_S = 0.3$ (plane-strain modulus $500\,\mathrm{MPa}$).
+The fluid ($\rho_F = 1\,\mathrm{kg/m^3}$, $\nu_F = 0.02\,\mathrm{m^2/s}$) is driven by the inlet pressure that sustains a Poiseuille flow of mean velocity $1\,\mathrm{m/s}$, with $p = 0$ at the outlet and parallel flow at both ends; it starts as that Poiseuille flow, with the wall flat, and the external pressure on the wall rises as $p_\mathrm{ext}(t) = 100\,[1 - \cos(\pi t/0.25\,\mathrm{s})]\,\mathrm{Pa}$ to $200\,\mathrm{Pa}$ at $t = 0.25\,\mathrm{s}$.
+The QoI is the vertical displacement of the wall midpoint, $x = 10\,\mathrm{m}$.
+The Reynolds number is $Re = 50$, based on the channel height and the mean inflow velocity; time is scaled on the advection time, so the Strouhal number is one and the Womersley parameter $Re\,St$, the product that multiplies the time derivative in the non-dimensional momentum equation, is also $50$.
+In the problem of \citet{Jensen2003}, as implemented in the oomph-lib tutorial~\citep{Heil2006}, the wall is a massless Kirchhoff--Love beam of thickness $h/a = 1/100$ with an axial pre-stress of $10^3$ times its effective modulus, and the external pressure is applied impulsively.
+Four changes make the problem well posed for a continuum solid and for partitioned coupling.
+The pre-stress is removed, as a continuum cannot carry the corresponding pre-strain, so the wall deforms in combined bending and stretching rather than as a tensioned membrane.
+The wall is thickened to $h/a = 1/20$, the value of \citet{Heil2008}, with the external pressure scaled accordingly.
+The wall is clamped at both ends, as a continuum fixed on its end faces is, and the external pressure is ramped over $0.25\,\mathrm{s}$, which removes the impulsive start that limits the temporal convergence of second-order schemes.
+The wall is given the density of the fluid, $\rho_S = \rho_F$, without which the partitioned coupling fails at small time steps and on fine fluid meshes; this regularising density shifts the response by $0.28\%$ of the peak.
+The published values are therefore purposely not reproduced; the reference below is computed for the modified problem.
+
+\paragraph{Reference.}
+The reference is computed with oomph-lib~\citep{Heil2006}, an independent monolithic Newton finite element code; the oomph-lib histories used here are in \texttt{paper-data/collapsible\_mesh\_study/}.
+The baseline reference is computed at oomph-lib's tutorial resolution ($100\times16$ fluid and 40 beam elements) and Richardson-extrapolated in time (correction $0.06\%$ of the peak displacement; two fluid element types differ by $<0.001\%$). A spatial study with the oomph-lib meshes refined two, three and four times at $\Delta t = 0.00625\,\mathrm{s}$ shows that oomph-lib converges at first order in space on this problem (observed orders 1.24 and 1.07 in the wall-midpoint history), so the tutorial-resolution error is $0.53\%$ of the peak, about twice the $0.28\%$ difference between its first two levels. The fluid-mesh study below is therefore compared with oomph-lib extrapolated to zero mesh size from its three- and four-fold refined meshes; extrapolations from the two- and three-fold and from the three- and four-fold meshes agree to $0.004\%$.
+oomph-lib represents the wall as a geometrically nonlinear Kirchhoff--Love \emph{beam}, whereas the solids4foam finite volume solver used here resolves it as a two-dimensional continuum.
+This model-form difference is explicitly identified and of order $h/L$. It is $0.05\%$ of the peak for the static deflection.
+For the first trough it is estimated by an open-loop replay: the fluid load recorded at every step of one coupled run is applied as a prescribed load, without feedback from the wall motion to the fluid, to the continuum wall alone and to the beam alone.
+The two first troughs then differ by about $0.06\%$ of the reference peak displacement ($0.057\%$ at the wall midpoint with 320 beam elements), and the beam trough still deepens at about first order under refinement, so the difference is a lower estimate, not a bound (computed with the FEniCSx implementation below; \texttt{paper-data/fenicsx\_collapsiblechannel/}).
+It is small relative to the history differences of interest ($0.33\%$ on the finest fluid level, L4, below); hence, this reference is categorised as B (independently converged). It exceeds, however, the L4 first-trough difference ($0.02\%$), so a difference below the reference uncertainty plus this contribution, about $0.06\%$ in the first trough, cannot be attributed to either code.
+
+\paragraph{Numerical model.}
+The fluid and solid meshes are generated with \texttt{blockMesh}.
+The fluid levels L1--L4 have 3\,200, 12\,800, 28\,800 and 51\,200 cells (refinement ratios 2, 1.5 and 1.33); the wall has $160\times8$ cells with the high-order solid unless stated.
+The baseline coupling is Robin--Neumann at $\Delta t = 0.00625\,\mathrm{s}$, with IQN-ILS in a comparison; the Robin condition is the acceleration-only form and the IQN-ILS interface has a zero normal pressure gradient (Section~\ref{sec:coupling_algorithms}). On the mesh of the distributed case, adding the viscous term changes the wall-midpoint history by $0.8\%$ of the peak with Robin--Neumann, and by $0.1\%$ with IQN-ILS and the acceleration condition.
+
+\paragraph{Results.}
+The QoI is the wall-midpoint vertical displacement history, with the first trough as scalar summary.
+
+\begin{figure}[htbp]
+	\centering
+	% Source: paper-data/figure_scripts/collapsible_mesh_figure.py on
+	% paper-data/collapsible_mesh_study/ (rerun on a421f063d/v2512, MeluXina,
+	% which reproduces the v2412 errors 4.65/1.43/0.53/0.50% against the tutorial
+	% reference) with oomph_extrapolated_dt160.csv as REF_CSV, UNCERTAINTY 0.05,
+	% LABEL "model form" (see that directory's README).
+	\includegraphics{figures/verification/collapsibleChannel_mesh_study}
+	\caption{Collapsible channel, fluid-mesh study (solid mesh $160\times8$, high-order solid, $\Delta t = 0.00625\,\mathrm{s}$, Robin--Neumann coupling): (a) wall-midpoint vertical displacement on fluid levels L1--L4 and the oomph-lib solution at the same time step; (b, c) the first trough and the second peak, shaded in (a); (d) maximum difference from oomph-lib, as a percentage of the reference peak, with the static model-form difference ($0.05\%$) shaded. The oomph-lib solution is extrapolated to zero mesh size from its three- and four-fold refined meshes. The levels have 3\,200, 12\,800, 28\,800 and 51\,200 fluid cells (refinement ratios 2, 1.5 and 1.33).}
+	\label{fig:collapsible_mesh}
+\end{figure}
+
+\begin{itemize}
+	\item \emph{Solid.} In a static wall test the cubic high-order solid is within $0.25\%$ of oomph-lib on all solid meshes and converges to the $0.05\%$ model-form difference; the linear-reconstruction solid has errors from $-16.7\%$ to $-0.22\%$. In the coupled problem on the baseline mesh the solid contributes $0.44\%$ (cubic) against $17.4\%$ (linear).
+	\item \emph{Fluid mesh.} On L1--L4 (fixed $\Delta t = 0.00625\,\mathrm{s}$, compared with oomph-lib at the same $\Delta t$, extrapolated to zero mesh size) the maximum difference falls from $4.81\%$ to $1.59\%$, $0.68\%$ and $0.33\%$ of the peak, at orders 1.6, 2.1 and 2.5 (Fig.~\ref{fig:collapsible_mesh}); the L4 first trough, $-0.21610\,\mathrm{m}$, is within $0.02\%$ of the peak of oomph-lib's, $-0.21615\,\mathrm{m}$. Against oomph-lib at its tutorial resolution the same differences stall at $0.53\%$ and $0.50\%$: that apparent floor is the reference's own spatial error ($0.53\%$), not a property of the solids4foam solution.
+	\item \emph{Time.} On L1, successive differences of $4.56\%$, $1.33\%$ and $0.34\%$ give orders 1.8 and 2.0 (oomph-lib itself: 1.8 and 1.9).
+	\item \emph{Coupling.} IQN-ILS and Robin--Neumann agree to $0.08$--$0.23\%$ of the peak, but this gap does \emph{not} decrease with mesh refinement; with the all-measure coupling test IQN-ILS does not converge on L3, whereas the Robin--Neumann results change by only $0.002\%$ of the peak between tolerances of $10^{-4}$ and $10^{-5}$ (Section~\ref{sec:iterative_errors}). In a wall-density sweep ($\rho_S/\rho_F = 0$--3) IQN-ILS fails to complete for part of the range, whereas Robin--Neumann completes for all $\rho_S/\rho_F \geq 1$.
+\end{itemize}
+The troughs and peaks on L4 and in the extrapolated oomph-lib solution are collected in Table~\ref{tab:refvals_collapsible} (Appendix~\ref{app:reference_values}).
+
+\paragraph{Independent numerical comparisons.}
+A separate monolithic ALE finite element implementation (FEniCSx; quadratic velocity and displacement, linear pressure, on triangles; a total Lagrangian St Venant--Kirchhoff wall loaded by the fluid traction on the current interface area; BDF2), written and run by the authors of this paper and sharing no code with solids4foam or oomph-lib, solves the same modified problem with a continuum wall on three meshes and four time steps (Appendix~\ref{app:independent}; \texttt{paper-data/fenicsx\_collapsiblechannel/}).
+On its finest mesh its first trough lies within $0.02\%$ of the peak of the extrapolated oomph-lib value and within $0.001\%$ of L4, and its wall-midpoint history within $0.075\%$ of the peak of the extrapolated oomph-lib history.
+Against oomph-lib at its tutorial resolution it shows the same $0.5\%$ floor, consistent with that floor being the reference's own spatial error, and at equal time steps its changes of the first trough between successive steps agree with oomph-lib's to $0.003$--$0.014\%$ of the peak.
+It thus confirms, with a second continuum discretisation, that the remaining differences from oomph-lib are of the size of the model-form difference and the reference uncertainty; its open-loop replay gives the model-form estimate quoted under Reference.
+
+\paragraph{Lessons.}
+This is the strongest independent-code comparison in the suite.
+For a thin bending-dominated wall the solid discretisation can dominate the FSI error.
+Once the fluid discretisation error falls to a few tenths of a per cent of the peak, it is of the same size as the spatial error of a reference computed at a published tutorial resolution ($0.53\%$), the difference between the two couplings ($0.08$--$0.23\%$) and the model-form difference ($\approx0.06\%$ in the first trough), so closer agreement requires all of them to be reduced.
+The temporal error on the finer fluid meshes is not measured.
+
+
