@@ -3,9 +3,9 @@
 An independent-code solution of the blob in treacle of `sec:blob` for issue #50. Kratos shares no code
 with solids4foam. This folder holds the input generator, the run driver, every run's history with its
 coupling record, the linear-solver checks, the failed first attempt with the FSIApplication, the tables
-and the figures. No `.tex` file is changed. The runs were set up without the solids4foam or paper results
-for the neo-Hookean case, apart from the slip described under Limitations, and this folder reports Kratos
-values only.
+and the figures, and since 8 December an outlet check and the order diagnostics. No `.tex` file is
+changed. The runs were set up without the solids4foam or paper results for the neo-Hookean case, apart
+from the slip described under Limitations, and this folder reports Kratos values only.
 
 **Main results.**
 
@@ -19,11 +19,15 @@ values only.
   (16.2492 and 16.2481 N/m).
 - **Space order.** u_x(A) converges monotonically from below at both times, but at an observed order of
   0.6 to 1.3 rather than 2, so the sequence is not shown to be asymptotic and the Richardson values are
-  conditional.
+  conditional. The order diagnostics trace this to the clamped corners of the solid and to the pressure
+  of the Q1/Q1 fluid (Order diagnostics).
+- **Outlet.** With u_y = 0 added at the outlet, the nearest Kratos comes to a zero normal gradient of the
+  velocity, the steady F_y at factor 4 changes by −0.34 N/m (−1.3%), u_y(A) by 1.4% and u_x(A) by −0.13%
+  (Outlet check).
 - **Time step.** At factor 4 the Δt study is second order (observed order 1.96 for u_x(A) at t = 1 s on
   the finest triple). The error of Δt = 0.01 s in u_x(A) at t = 1 s is about 2e-6 m, a thirtieth of the
   change from factor 4 to factor 8.
-- **Coupling.** Every step of all eight runs converged to an RMS interface residual of 1e-10 m, with 2.6
+- **Coupling.** Every step of the eight runs converged to an RMS interface residual of 1e-10 m, with 2.6
   (factor 0.5) to 4.8 (factor 8) coupling iterations per step on average.
 
 ## Code and platform
@@ -49,8 +53,9 @@ values only.
   with the Simo–Taylor volumetric term (the paper's law), λ = 500 Pa and μ = 50 Pa (E = 145.45 Pa,
   ν = 0.4545).
 - **Boundary conditions.** Inlet u_x = g(t)(1 + 2y)(1 − y) with g = (1 − cos(πt/2 s))/2 for t ≤ 2 s and
-  1 after (peak 1.125 m/s at y = 0.25 m). Outlet p = 0 with natural velocity. Floor, top and interface
-  no-slip. The fluid mesh is fixed on the whole outer boundary and moves inside by structural similarity.
+  1 after (peak 1.125 m/s at y = 0.25 m). Outlet p = 0 with the velocity free, so the natural condition
+  of the weak form, zero traction with the symmetric viscous stress, holds there (see Outlet check).
+  Floor, top and interface no-slip. The fluid mesh is fixed on the whole outer boundary and moves inside by structural similarity.
 - **Mesh.** The block topology, curved edges and gradings of the tutorial's `blockMeshDict`s, with every
   block count multiplied by the factor f. The block interiors are filled by transfinite interpolation,
   so interior nodes need not coincide with blockMesh's. Factors 0.5 to 4 have the cell counts of
@@ -120,9 +125,9 @@ values only.
   wall condition is not registered. The FSIApplication also needs the same `domain_size` for the fluid
   and the solid, so a 2-D fluid with the 3-D solid is not possible there. Hence the CoSimulationApplication.
 - **Inputs.** On the workstation the current `blob_case.py` regenerates the meshes and input files of all
-  eight runs with the same sha256 as their `inputs.sha256`. Only `case.json` differs, by the output path
-  and, for the runs set up before the solver options existed, by the keys `fluid_solver` and
-  `structure_solver`.
+  nine runs with the same sha256 as their `inputs.sha256`. Only `case.json` differs, by the output path
+  and, for the runs set up before the solver and outlet options existed, by the keys `fluid_solver`,
+  `structure_solver` and `outlet`.
 
 ## Results
 
@@ -157,6 +162,77 @@ values of every quantity from each triple of levels and the Δt study at t = 1 a
 The flow ramps up over the first 2 s. u_y(A) and Fr_y undershoot slightly at the end of the ramp. By
 t = 4 s u(A) and Fr are within 2.5e-5 (relative) of their final values.
 
+## Outlet check
+
+Asked for on #50 after the comparison with solids4foam, whose outlet has p = 0 with a zero normal
+gradient of the velocity. Kratos's QSVMS fluid has no such outlet, because its natural outlet condition
+is zero traction with the symmetric viscous stress, which differs by μ(∇u)ᵀn. The run
+`f4_dt0.01_bdf2_outlet_uy0` (`blob_case.py --factor 4 --outlet uy0`) therefore fixes u_y = 0 at the
+outlet as well as p = 0, and is otherwise the packaged factor-4 run. Full tables are in
+`diagnostics/summary.md`.
+
+| Factor 4 | Traction-free outlet | u_y = 0 outlet | Change |
+|---|---|---|---|
+| u_x(A), t = 1 s (m) | 0.0609696 | 0.0609357 | −0.056% |
+| u_x(A), steady (m) | 0.1397466 | 0.1395692 | −0.13% |
+| u_y(A), steady (m) | −0.0135717 | −0.0137610 | +1.39% in magnitude |
+| Fr, steady (N/m) | (16.2611, −25.6435) | (16.2494, −25.9799) | (−0.07%, +1.31% in magnitude) |
+| Ff, steady (N/m) | (16.2020, −25.3221) | (16.1903, −25.6544) | (−0.07%, +1.31% in magnitude) |
+
+- Every step converged (4.08 coupling iterations per step on average, at most 12), with the same
+  plane-strain, load and steady-state checks as the other runs.
+- With the fluid alone (rigid half cylinder, steady state), the u_y = 0 outlet changes the velocity by
+  at most 3e-8 m/s and raises the pressure upstream by a constant, 0.15 Pa at factor 0.5, 0.28 Pa at
+  factor 1 and 0.33 to 0.34 Pa from factor 2 to 16. Ff_y changes by minus that times the 1 m base of
+  the half cylinder, and F_x by less than 2e-6 N/m. The coupled change of F_y at factor 4 is within about
+  2% of the fluid-alone one.
+- Since the shift hardly depends on the mesh from factor 2 on, the Richardson F_y from factors 2 to 8
+  with this outlet would be about −25.70 N/m, against −25.37 N/m with the traction-free outlet.
+
+## Order diagnostics
+
+To find the cause of the low space order, the solid and the fluid were run alone on the same mesh
+family, with the same elements, law and fluid settings (`scripts/blob_diag.py`, tables in
+`diagnostics/summary.md`).
+
+- **Solid alone.** Static, total Lagrangian, a dead load on the arc applied in 10 load steps, factors
+  0.5 to 32, in three cases. The clamped base under a uniform shear (10, 0) Pa, like the drag. The clamped
+  base under a pressure 10 sin²θ Pa, θ measured about the centre from the floor, which vanishes at the
+  corners. A roller base (u_y = 0, with u_x = 0 at its centre) under the same pressure, whose mirror image
+  in the floor is a whole disc under a smooth load, so it has no corner.
+- **Fluid alone.** The rigid half cylinder with the inflow at g = 1, to the steady state with BDF2 and
+  Δt = 10 s, factors 0.5 to 16. With `dynamic_tau = 0` the steady state does not depend on Δt, and at
+  factor 1 Δt = 1 s gives the same values to 3e-14. Point B = (1.5, 0.2) m is a fluid node at every level.
+- **Theory.** Near a clamped–free right-angled corner in plane strain the displacement goes as r^λ, with
+  λ = 0.6191 at ν = 0.4545 (Williams 1952), so a point displacement is expected to converge at about
+  2λ = 1.24 under uniform refinement.
+
+Observed orders, each from a value and the two coarser ones, coarse to fine:
+
+| Case | Quantity | Factors (0.5, 1, 2) to (8, 16, 32) or (4, 8, 16) |
+|---|---|---|
+| Solid, roller base, pressure | u_y(A) | 1.61, 1.87, 1.96, 1.99, 2.00 |
+| Solid, clamped base, pressure | u_y(A) | 1.48, 1.59, 1.55, 1.45, 1.35 |
+| Solid, clamped base, shear | u_x(A) | 0.83, 0.89, 0.89, 0.84, 0.71 |
+| Solid, clamped base, shear | u_y(A) | 0.65, 0.67, 0.69, 0.67, 0.59 |
+| Fluid | u_x(B), u_y(B) | 1.57, 1.74, 1.87, 1.94 and 2.23, 2.07, 2.06, 2.04 |
+| Fluid | p(A) | 2.26, 1.49, 1.06, 1.09 |
+| Fluid | Ff_x, Ff_y | 1.18, 1.21, 1.15, 1.09 and 2.31, 1.55, 1.10, 1.12 |
+| Fluid | Fr_y | 0.43, 0.90, 0.98, 0.99 |
+
+- Without a corner singularity the solid is second order, so the elements, the law and the load
+  transfer are not the cause.
+- With the clamped base the order falls, towards 2λ = 1.24 when the load vanishes at the corners and to
+  about 0.85, and 0.71 on the finest triple, under the shear, which does not. That is below the
+  linear-elastic estimate. The coupled u_x(A) has order 0.84 on factors 2 to 8, as under the shear.
+- In the fluid the velocity is second order, but the pressure and the interface forces are about first
+  order. A likely cause is that on bilinear elements the residual in the QSVMS stabilisation lacks the
+  viscous term, which matters at ν = 1. This was not tested further. Fr_y and Ff_y approach the same
+  value from opposite sides (Richardson −24.247 N/m for both from factors 4 to 16).
+
+So the order of about 1 comes from the clamped corners of the solid and from the pressure in the fluid,
+not from the coupling.
+
 ## Runs
 
 | Run | Factor | Δt (s) | Steps | Last t (s) | Coupling iterations, mean / max | Fluid and mesh solver | Threads | Wall time (h) |
@@ -169,10 +245,12 @@ t = 4 s u(A) and Fr are within 2.5e-5 (relative) of their final values.
 | `f4_dt0.02_bdf2_t2` | 4 | 0.02 | 100 | 2 | 7.15 / 12 | AMGCL | 2 | 0.57 |
 | `f4_dt0.005_bdf2_t2` | 4 | 0.005 | 401 | 2.005 | 4.54 / 9 | AMGCL | 2 | 0.97 |
 | `f4_dt0.0025_bdf2_t2` | 4 | 0.0025 | 801 | 2.0025 | 3.45 / 8 | AMGCL | 2 | 1.15 |
+| `f4_dt0.01_bdf2_outlet_uy0` | 4 | 0.01 | 1001 | 10.01 | 4.08 / 12 | AMGCL | 2 | 1.99 |
 | `_crashed/f8_dt0.01_bdf2_amgcl` | 8 | 0.01 | 0 | – | stalled in the first step | AMGCL | 4 | – |
 
 The runs ran on 29 and 30 November 2026, mostly at the same time (12 or more threads on the 10 cores),
-so their wall times overstate the cost. No run reported a fluid, solid or coupling non-convergence, and only the
+so their wall times overstate the cost. The outlet run ran on 7 December next to the fluid-alone outlet
+runs (2 threads), and the 35 diagnostic runs in `diagnostics/` on 7 December (two 2-thread chains). No run reported a fluid, solid or coupling non-convergence, and only the
 stalled factor-8 attempts reported AMGCL warnings. Smoke tests and short trials are not included; their
 notes stay on the workstation and are available on request.
 
@@ -184,7 +262,11 @@ notes stay on the workstation and are available on request.
 | `scripts/MainKratos_blob.py` | Runs a case with the ramped inlet and the BDF1 first step, checks the interface numbering, and writes `history.csv` and `run_info.json` |
 | `scripts/blob_qoi.py` | `results/summary.md` and `results/values.csv` |
 | `scripts/plot_blob.py` | The figures (needs matplotlib) |
+| `scripts/blob_diag.py` | The solid-alone and fluid-alone runs of the order diagnostics (needs `blob_case.py` and `MainKratos_blob.py` beside it) |
+| `scripts/diag_summary.py` | `diagnostics/summary.md` |
 | `runs/<name>/` | `history.csv`, `case.json`, the `ProjectParameters*.json`, materials files and `force_faces.json` that ran, `inputs.sha256` (including the meshes and `MainKratos_blob.py`), `run_info.json`, `log.txt.gz` |
+| `diagnostics/runs/`, `diagnostics/runs_outlet/`, `diagnostics/checks/` | The diagnostic runs: `case.json`, the `ProjectParameters*.json` and materials files, `history.csv`, `result.json`, `inputs.sha256` (including the meshes), `log.txt.gz` |
+| `diagnostics/summary.md` | The order tables, the outlet tables and the Δt check of the fluid steady state |
 | `runs/_crashed/` | The stalled AMGCL run at factor 8 (inputs without meshes, log, no steps) |
 | `checks/` | The linear-solver checks at factors 4 and 8 (inputs without meshes, histories, logs) |
 | `attempts/fsiapplication/` | The FSIApplication versions of the two scripts and the log of their failed start |
@@ -206,19 +288,33 @@ take `--factor 4 --dt 0.02 --end-time 2` (and 0.005, 0.0025). The remaining opti
 and on the workstation the files listed in each run's `inputs.sha256` come out with the same
 checksums (see Checks).
 
+The outlet run takes `--factor 4 --outlet uy0`. A diagnostic run, for example:
+
+```bash
+python scripts/blob_diag.py solid myruns/solid_clamped_shear_f4 --factor 4 --base clamped --load shear
+python scripts/blob_diag.py fluid myruns/fluid_f4 --factor 4
+```
+
+The solid cases also take `--base roller` and `--load pressure`, and the fluid case `--outlet uy0`.
+Each case.json records the options.
+
 The tables and figures:
 
 ```bash
 python scripts/blob_qoi.py --runs runs --out results/summary.md --csv results/values.csv
 python scripts/plot_blob.py --runs runs --out figures
+python scripts/diag_summary.py --diag diagnostics --runs runs --out diagnostics/summary.md
 ```
 
 ## Limitations
 
 - **Space order.** The observed order of u_x(A) is about 1 (0.6 to 1.3), not the 2 expected of Q1
   elements, and it differs between the triples. The sequence is therefore not shown to be asymptotic and
-  the Richardson values are conditional. The cause was not investigated. Candidates are the corners
-  where the half cylinder meets the floor and the QSVMS stabilisation.
+  the Richardson values are conditional. The order diagnostics trace it to the clamped corners of the
+  solid and to the first-order pressure of the fluid, so a finer mesh family would not by itself recover
+  order 2.
+- **Outlet.** The packaged runs use Kratos's traction-free outlet, which is not solids4foam's zero
+  normal gradient. The outlet check quantifies the difference at factor 4 only.
 - **Force estimates.** Fr and Ff differ by 0.6% in y at factor 8 (steady), so the force is a spread
   rather than a value at that level.
 - **End time.** The CoSimulation loop runs while `time < end_time`, and floating-point drift adds one
@@ -233,4 +329,6 @@ python scripts/plot_blob.py --runs runs --out figures
   0.139948 m (level 4) and 0.14024 m (extrapolated). After that only set-up text was read, with
   searches that print no content. The definition, the meshes and the solver settings come from the
   paper, the tutorial's set-up and Kratos's defaults, and the only change after a run started was the
-  direct solver at factor 8, forced by the stalls above.
+  direct solver at factor 8, forced by the stalls above. The order diagnostics were run on 7 December
+  before any further results were seen. Later that day the solids4foam values were posted on #50 with a
+  comparison, and the outlet check was made after that, at that request. Neither changed a packaged run.
