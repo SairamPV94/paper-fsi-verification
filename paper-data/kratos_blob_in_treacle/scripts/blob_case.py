@@ -361,6 +361,15 @@ def linear_solver(args, block_size):
     return params
 
 
+def outlet_velocity(args, fl):
+    """--outlet uy0: u_y = 0 at the outlet as well as p = 0, the nearest Kratos's QSVMS fluid comes to
+    solids4foam's p = 0 with a zero normal gradient of the velocity. The default ("traction") leaves the
+    velocity free, so the outlet condition is the natural one, zero viscous traction."""
+    if getattr(args, "outlet", "traction") == "traction":
+        return []
+    return [vector_process(f"{fl}.Outlet", "VELOCITY", [False, True, False], [None, 0.0, None])]
+
+
 def fluid_parameters(args, vtk_steps):
     fl = "FluidModelPart"
     return {
@@ -398,6 +407,7 @@ def fluid_parameters(args, vtk_steps):
                  "Parameters": {"model_part_name": f"{fl}.Outlet", "variable_name": "PRESSURE",
                                 "constrained": True, "value": 0.0, "hydrostatic_outlet": False, "h_top": 0.0}},
                 vector_process(f"{fl}.NoSlip", "VELOCITY", [True, True, False], [0.0, 0.0, None]),
+                *outlet_velocity(args, fl),
                 # Interface: velocity fixed (the ALE solver copies MESH_VELOCITY into it before each fluid
                 # solve), mesh displacement fixed (set from the solid by the coupling)
                 vector_process(f"{fl}.FluidInterface", "VELOCITY", [True, True, False], [0.0, 0.0, None]),
@@ -531,6 +541,8 @@ def main():
     ap.add_argument("--fluid-echo", type=int, default=0)
     ap.add_argument("--cosim-echo", type=int, default=1)
     ap.add_argument("--vtk-every", type=float, default=1.0)
+    ap.add_argument("--outlet", choices=("traction", "uy0"), default="traction",
+                    help="traction: p = 0, velocity free; uy0: p = 0 and u_y = 0")
     args = ap.parse_args()
     if os.path.exists(args.out):
         raise SystemExit(f"{args.out} exists, refusing to overwrite")

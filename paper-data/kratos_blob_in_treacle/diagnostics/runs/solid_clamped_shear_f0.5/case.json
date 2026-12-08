@@ -1,0 +1,18 @@
+{
+  "mode": "solid",
+  "out": "runs/solid_clamped_shear_f0.5",
+  "factor": 0.5,
+  "base": "clamped",
+  "load": "shear",
+  "magnitude": 10.0,
+  "steps": 10,
+  "dt": 10.0,
+  "end_time": 300.0,
+  "solid_nodes": 82,
+  "solid_hexes": 30,
+  "solid_area": 0.38822856772944814,
+  "interface_nodes": 13,
+  "node_a": 4,
+  "node_a_z1": 45,
+  "generator": "blob_diag.py"
+}

@@ -1,0 +1,18 @@
+{
+  "mode": "solid",
+  "out": "runs/solid_roller_pressure_f8",
+  "factor": 8.0,
+  "base": "roller",
+  "load": "pressure",
+  "magnitude": 10.0,
+  "steps": 10,
+  "dt": 10.0,
+  "end_time": 300.0,
+  "solid_nodes": 15682,
+  "solid_hexes": 7680,
+  "solid_area": 0.3926815590404657,
+  "interface_nodes": 193,
+  "node_a": 49,
+  "node_a_z1": 7890,
+  "generator": "blob_diag.py"
+}
