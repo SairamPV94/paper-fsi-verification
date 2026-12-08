@@ -62,17 +62,18 @@ For the manufactured solution the exact fields are given in closed form in Appen
 \begin{table}[htbp]
 	\centering
 	\small
-	\caption{Manufactured solution, full variant: L2 error norms at $t = 0.4$ on $n = 128$ ($\Delta t = 0.0025$), with the error definition of Appendix~\ref{app:mms}. The partitioned values are those of Table~\ref{tab:mms_fsi} (Robin--Neumann with the full interface pressure condition~\eqref{eq:interface_pressure}) and the quasi-monolithic values those of Table~\ref{tab:mms_fsi_corr}.}
+	\caption{Manufactured solution: L2 error norms at $t = 0.4$ on $n = 128$ with $\Delta t = 0.0025$ (the finest level of the combined refinement of Table~\ref{tab:mms_fsi}; all-measure coupling test, tolerance $10^{-6}$; normal start-up), with the error definition of Appendix~\ref{app:mms}. Robin--Neumann with the full interface pressure condition~\eqref{eq:interface_pressure}. Source: \texttt{paper-data/mms\_fsi/study\_2026-12/results/errors.csv}.}
 	\label{tab:refvals_mms}
-	\begin{tabular}{lrrr}
+	\begin{tabular}{lrr}
 		\toprule
-		Quantity & Aitken & Robin--Neumann & Quasi-monolithic \\
+		Quantity & Aitken & Robin--Neumann \\
 		\midrule
-		$\bb{v}_F$ & $7.24\times10^{-4}$ & $7.61\times10^{-4}$ & $6.71\times10^{-4}$ \\
-		$p_F$ & $1.12\times10^{-3}$ & $1.29\times10^{-3}$ & $8.40\times10^{-4}$ \\
-		$\bb{D}_S$ & $3.83\times10^{-5}$ & $3.94\times10^{-5}$ & $3.69\times10^{-5}$ \\
-		$\bb{D}_S^\Gamma$ & $8.09\times10^{-5}$ & $8.53\times10^{-5}$ & $7.33\times10^{-5}$ \\
-		$\bb{t}^\Gamma$ & $1.34\times10^{-3}$ & $1.37\times10^{-3}$ & $1.21\times10^{-3}$ \\
+		$\bb{v}_F$ & $5.46\times10^{-4}$ & $5.66\times10^{-4}$ \\
+		$p_F$ & $1.12\times10^{-3}$ & $1.16\times10^{-3}$ \\
+		$\bb{D}_S$ & $3.40\times10^{-5}$ & $3.43\times10^{-5}$ \\
+		$\dot{\bb{D}}_S$ & $1.97\times10^{-4}$ & $2.09\times10^{-4}$ \\
+		$\bb{D}_S^\Gamma$ & $6.46\times10^{-5}$ & $6.64\times10^{-5}$ \\
+		$\bb{t}^\Gamma$ & $1.07\times10^{-3}$ & $1.11\times10^{-3}$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
