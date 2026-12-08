@@ -1,0 +1,78 @@
+%%-------------------------------------------------------------------
+\subsubsection{Flexible-bottom cavity}\label{sec:cavity}
+%%-------------------------------------------------------------------
+
+\todo{Pending contributor (E.~Tandis): the five-level COMSOL sequence in paper-data (\texttt{ComsolResults/} holds a superseded four-level sequence), that sequence with the parabolic inflow, how its $F_y$ is integrated, and the ANSYS element formulation. Evidence: \texttt{paper-data/cavity\_partitioned\_skew/}, \texttt{paper-data/cavity\_su2\_calculix/}, \texttt{paper-data/cavity\_plate\_material\_law\_findings.md}.}
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[scale=1]{figures/cavityFlexibleBottom-geometry}
+	\caption{Channel flow over a cavity with a flexible bottom: geometry and boundary conditions.}
+	\label{fig:cavity_geom_v}
+\end{figure}
+
+\paragraph{What it tests.}
+Steady channel flow over a cavity with a flexible floor~\citep{Tukovic2018}, derived from a fluid benchmark~\citep{Juretic2010}, is the only steady internal-flow problem in the suite, with a large floor deformation ($u_y \approx -0.24\,\mathrm{m}$) that strongly skews the fluid cells next to the clamped ends of the plate.
+
+\paragraph{Problem.}
+A channel of height $1\,\mathrm{m}$ passes over a cavity whose floor is an elastic plate, $4\,\mathrm{m}$ long and $0.4\,\mathrm{m}$ thick, clamped at both ends and traction free underneath (Fig.~\ref{fig:cavity_geom_v}).
+The inflow is a parabolic profile with a peak of $1.5\,\mathrm{m/s}$ (mean $1\,\mathrm{m/s}$) across the inlet, the outlet has $p = 0$ and a zero normal gradient of the velocity, and the other walls are no-slip; the fluid has $\rho_F = 1\,\mathrm{kg/m^3}$ and $\nu_F = 0.01\,\mathrm{m^2/s}$, so $Re = 100$, based on the channel height and the mean inlet velocity.
+The plate is St Venant--Kirchhoff ($E_S = 500\,\mathrm{Pa}$, $\nu_S = 0.4$, $\rho_S = 1000\,\mathrm{kg/m^3}$) in plane strain.
+The QoIs are the steady vertical displacement $u_y$ of point A, at mid-span on the top (wetted) surface of the plate, and the steady vertical force $F_y$ on the plate, per metre depth.
+The through-thickness position of the monitoring point changes $u_y$ measurably: the mid-thickness value differs from the top-surface value by $0.5\%$, and the value at the nearest node on the plate underside is $1.2\%$ smaller in magnitude on the finest mesh, so point A is specified here as the point on the top surface, as in~\citet{Tukovic2018}.
+
+\paragraph{Reference.}
+The published values of~\citet{Tukovic2018} come from an earlier version of the same code family and are read from a figure (category D).
+The reference taken here is instead formed by two solutions computed for this study with codes that share no component with solids4foam, each with a convergence sequence of its own (Table~\ref{tab:cavity_refs}).
+The first is a partitioned solution with the vertex-based finite volume solver of SU2~\citep{Economon2016,Economon2020} for the fluid, CalculiX~\citep{Dhondt2004} for the plate (C3D8I hexahedra with geometric nonlinearity, which is exactly St Venant--Kirchhoff) and preCICE with IQN-ILS for the coupling, computed blind by a co-author, before any reference value or solids4foam result was consulted (\texttt{paper-data/cavity\_su2\_calculix/}).
+It uses the fluid mesh of the case refined by factors 1, 2, 4, 8 and 16 ($\Delta x = 0.1$ to $0.00625\,\mathrm{m}$; 1\,688 to 432\,128 fluid cells), with the plate refined with it, and reaches the steady state by coupled steps whose size changes the steady values by less than $2\times10^{-5}$ relative.
+Its $F_y$ converges at an observed order of about three ($2.94$, $3.08$ and $3.07$ over the three successive triples) to $-5.257784\,\mathrm{N/m}$ (GCI $0.001\%$), and its $u_y$, which is not monotone on the three coarsest levels, at $1.14$ on the three finest, to $-0.240559\,\mathrm{m}$ (GCI $0.046\%$).
+The second is a monolithic ALE finite element solution, written and run by co-authors in FEniCSx (quadratic velocity and displacement, linear pressure, on triangles; a total Lagrangian plate loaded by the fluid traction on the current interface area; the steady state reached by backward Euler steps in pseudo-time; Appendix~\ref{app:independent}, \texttt{paper-data/fenicsx\_cavityflexiblebottom/}), on four levels with the spacings of the solids4foam meshes; its limits are $-0.240544\,\mathrm{m}$ (order $1.28$) and $-5.257801\,\mathrm{N/m}$ (order $2.18$).
+The two independent limits agree to $0.006\%$ in $u_y$ and $0.0003\%$ in $F_y$; hence, this reference is categorised as B (independently converged), with uncertainties of about $0.05\%$ in $u_y$, from the GCIs of both sequences, and $0.001\%$ in $F_y$, the GCI of the SU2--CalculiX sequence.
+
+\paragraph{Numerical model.}
+Four uniformly refined levels, L1--L4 ($\Delta x = 0.1$, $0.05$, $0.025$ and $0.0125\,\mathrm{m}$), are computed with solids4foam (partitioned, Aitken relaxation, all-measure coupling test on every level), with the pseudo-time step halved with the mesh spacing ($\Delta t = 0.5$ to $0.0625\,\mathrm{s}$), at most 20 coupling iterations per step (40 on L4) and fluid linear-solver tolerances of $10^{-6}$ ($10^{-8}$ on L4).
+The face flux in the continuity equation is interpolated with skew correction, since the fluid cells near the clamped ends of the plate are strongly skewed by the deformation.
+
+\paragraph{Results.}
+The steady top-surface $u_y$ at point A is $-0.2048$, $-0.2313$, $-0.2382$ and $-0.2400\,\mathrm{m}$ on L1--L4, converging monotonically at observed orders $1.93$ and $1.98$; the extrapolated value ($p = 2$) is $-0.2406\,\mathrm{m}$ (GCI $0.31\%$). The interface force is $F_y = -5.1607$, $-5.2333$, $-5.2512$ and $-5.2561\,\mathrm{N/m}$, with observed orders $2.03$ and $1.86$ and an extrapolated value of $-5.2579\,\mathrm{N/m}$ from the three finest levels (GCI $0.045\%$).
+The steady state depends weakly on the pseudo-time step through the pressure--velocity coupling, and this dependence vanishes rapidly under refinement: reducing $\Delta t$ to $0.0625\,\mathrm{s}$ changes $F_y$ by $0.18\%$ on L1, $0.03\%$ on L2 and $0.001\%$ on L3. With $\Delta t = 0.0625\,\mathrm{s}$ on the three finest levels, the extrapolated values are $-0.2406\,\mathrm{m}$ and $-5.2578\,\mathrm{N/m}$, within $0.003\%$ of those above.
+Our extrapolated limits, $-0.240583\,\mathrm{m}$ and $-5.257947\,\mathrm{N/m}$, agree with the SU2--CalculiX limits to $0.010\%$ ($u_y$) and $0.003\%$ ($F_y$), and with the FEniCSx limits to $0.016\%$ and $0.003\%$, well within our GCIs ($0.31\%$ and $0.045\%$).
+The finest-level and extrapolated values are collected in Table~\ref{tab:refvals_other} (Appendix~\ref{app:reference_values}).
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\setlength{\tabcolsep}{4pt}
+	\caption{Flexible-bottom cavity: limits of $u_y$ at point A (top surface) and of $F_y$ (per unit depth) of the St Venant--Kirchhoff, plane-strain solutions, with their observed orders on the finest three levels. Relation: to solids4foam. Sources: \texttt{paper-data/cavity\_partitioned\_skew/} (solids4foam partitioned; its \texttt{comparison.csv} lists the others), \texttt{paper-data/cavity\_monolithic\_618/}, \texttt{paper-data/fenicsx\_cavityflexiblebottom/}; SU2--CalculiX and COMSOL: see the text.}
+	\label{tab:cavity_refs}
+	\begin{tabular}{llrrrr}
+		\toprule
+		Solution & Relation & $u_y$ (m) & Order & $F_y$ (N/m) & Order \\
+		\midrule
+		solids4foam, partitioned & -- & $-0.240583$ & 1.98 & $-5.257947$ & 1.86 \\
+		SU2--CalculiX, partitioned & independent & $-0.240559$ & 1.14 & $-5.257784$ & 3.07 \\
+		FEniCSx, monolithic & independent & $-0.240544$ & 1.28 & $-5.257801$ & 2.18 \\
+		solids4foam, quasi-monolithic & same code & $-0.240580$ & 2.00 & $-5.257741$ & 2.08 \\
+		COMSOL & independent & $\approx-0.2456$ & $\approx1$ & $\approx-5.37$ & $\approx1$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Independent numerical comparisons.}
+Besides the two solutions that form the reference, the quasi-monolithic solution of the companion paper~\citep{CardiffBatistic2026QM}, which shares the code and the meshes and is therefore a same-lineage check, agrees with ours to $0.001\%$ in $u_y$ and $0.004\%$ in $F_y$.
+A COMSOL solution computed by a co-author (two-dimensional finite elements), on the four mesh spacings above and a fifth at $\Delta x = 0.00625\,\mathrm{m}$, gives $u_y = -0.23621$, $-0.24064$, $-0.24306$, $-0.24429$ and $-0.24492\,\mathrm{m}$ and $F_y = -5.108$, $-5.227$, $-5.295$, $-5.331$ and $-5.349\,\mathrm{N/m}$ \hl{[pending: COMSOL sequence in paper-data; how its $F_y$ is integrated]}.
+Both sequences converge monotonically at about first order (observed orders $0.87$--$0.98$ for $u_y$ and $0.81$--$1.00$ for $F_y$), towards about $-0.2456\,\mathrm{m}$ and $-5.37\,\mathrm{N/m}$, about $2\%$ larger in magnitude than the four solutions above.
+The offset is not the element order (quadratic plate elements throughout; with quadratic instead of linear fluid elements $u_y$ still tends to about $-0.2445\,\mathrm{m}$) nor the solver tolerance; that sequence used a uniform inflow of the same mean instead of the parabolic one, which may account for it \hl{[pending: COMSOL sequence with the parabolic inflow]}.
+
+The published values of~\citet{Tukovic2018} (read from the vector paths of its figure; per $0.05\,\mathrm{m}$ depth, as confirmed by its first author) and an ANSYS solution computed by a co-author (a three-dimensional slab with symmetry planes) agree with our extrapolated $F_y$ to $0.02\%$ ($-5.257\,\mathrm{N/m}$) and $0.3\%$, but their displacements are $4.3\%$ and $5.4\%$ larger in magnitude.
+ANSYS used a linear elastic material with geometric nonlinearity, which there is, to our knowledge, a logarithmic-strain (Hencky-type) law; a plate-only calculation under the same load gives $1.057$ times the St Venant--Kirchhoff displacement with a Hencky law, against $1.054$ for ANSYS ($-0.2536\,\mathrm{m}$, extrapolated at an observed order of $0.9$).
+The code of~\citet{Tukovic2018} as released at the time of that publication, a same-lineage code from which solids4foam descends\footnote{The foam-extend-4.0 fluid--solid interaction toolkit, \url{https://openfoamwiki.net/images/d/d6/Fsi_40.tar.gz}; build notes, case generator and results in \texttt{paper-data/cavity\_tukovic\_fsi40/}.}, has no hyperelastic law (Ž.~Tuković, private communication), and its finite-strain plate is St Venant--Kirchhoff.
+Rebuilt and run on the present case on our three coarsest meshes, it converges to our limits ($-0.2406\,\mathrm{m}$ and $-5.259\,\mathrm{N/m}$; $0.01\%$ and $0.03\%$), while the published displacement, $0.8\%$ above it on the coarsest mesh, moves to $4.2\%$ above under refinement; its other plate options (small strain, $+22\%$; plane stress, $+12\%$) do not give the published $+4.3\%$ either.
+The published displacement is therefore not reproduced by any plate formulation available in that code, and its source could not be identified.
+Agreement in the integrated interface force therefore does not establish that a reference solved the same structural problem.
+
+\paragraph{Lessons.}
+A small GCI from one code does not establish that its limit is correct: with a plain linear interpolation of the continuity flux on the deformed mesh, four levels give a falsely tight force limit, $0.05\%$ from the independent solutions, which only those solutions expose (Appendix~\ref{app:lessons}).
+The integrated force is insensitive to the constitutive law of the plate, whereas the displacement distinguishes laws that differ by a few per cent at these strains, so a comparison should report both.
+

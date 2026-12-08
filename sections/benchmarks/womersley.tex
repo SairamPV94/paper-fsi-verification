@@ -1,0 +1,81 @@
+%%-------------------------------------------------------------------
+\subsubsection{Pulsatile compliant tube}\label{sec:womersley}
+%%-------------------------------------------------------------------
+
+\paragraph{What it tests.}
+Pressure-wave propagation in a compliant vessel combines added mass, viscous attenuation and wall compliance, with separate amplitude and phase quantities.
+Womersley's analysis~\citep{Womersley1955, Womersley1957} has been used to verify FSI codes~\citep{Filonova2020, Hessenthaler2020}, usually in a thin-wall, long-wave form.
+Here the reference is instead the exact linear solution for a thick wall, with neither approximation.
+This matters: for the wall of this case the thin-wall wave speed is $4.7\%$ higher than the exact one, so a thin-wall reference would have hidden every discretisation error studied here.
+The truncated tube also tests the treatment of open ends.
+
+\paragraph{Problem.}
+A harmonic wave travels along an axisymmetric elastic tube (Fig.~\ref{fig:geometry_panel}c) of inner radius $R = 1\,\mathrm{m}$, wall thickness $h = 0.1\,\mathrm{m}$ and length $L = 15\,\mathrm{m}$, with a linear-elastic wall ($E_S = 20\,\mathrm{kPa}$, $\nu_S = 0.3$, $\rho_S = 1000\,\mathrm{kg/m^3}$) and a fluid of $\rho_F = 1000\,\mathrm{kg/m^3}$ and $\mu_F = 5\,\mathrm{Pa\,s}$, forced at $f = 0.02\,\mathrm{Hz}$ with a pressure amplitude of $1\,\mathrm{Pa}$ on the axis at $x = 0$; the Womersley number is $\alpha = R\sqrt{\omega\rho_F/\mu_F} = 5.01$ and $\rho_S h/(\rho_F R) = 0.1$.
+The outer surface of the wall is traction free; the tube is not tethered, i.e.\ its wall is not restrained axially as in Womersley's tethered-tube model.
+The tube ends carry exact travelling-wave data, so that the wave is not reflected, and the initial fields are exact.
+The amplitudes ($\approx5\times10^{-4}R$) are small enough for linear theory to hold to well below $10^{-3}$.
+
+\paragraph{Reference.}
+The reference is the exact linear solution for a thick linear-elastic cylinder coupled to the full linearised Navier--Stokes equations.
+It is computed by Chebyshev collocation, and solutions with 8 and 24 intervals agree to $\approx10^{-11}$; hence, this reference is categorised as A (exact).
+The complex wave number is $k = 0.143978 - 0.020727\mathrm{i}\,\mathrm{m^{-1}}$, which corresponds to a wave speed of $0.872796\,\mathrm{m/s}$.
+The solution reduces to Womersley's thin-wall equation (Filonova et al., Eq.~41) as $h/R\to0$.
+
+\paragraph{Numerical model.}
+The axisymmetric fluid and solid meshes are one-cell wedges, refined by factors 1, 2 and 4 (L1--L3) at 200 steps per period; 50--400 steps per period are used on L2.
+The solid is the small-strain formulation with the standard variant, and the coupling is Robin--Neumann, with IQN-ILS in a comparison.
+The tube ends carry the exact pressure and the exact normal velocity gradient, and the pressure-equation flux on them is built from the boundary velocity (flux-consistent ends; see \emph{Time} below).
+Each quantity is compared through its first Fourier coefficient at the forcing frequency $\omega$: for a history $f(t_j)$ sampled at the $N$ time steps of periods 5 and 6, $a = (2/N)\sum_j f(t_j)\exp(-\mathrm{i}\omega t_j)$, so that $f \approx \mathrm{Re}[a\exp(\mathrm{i}\omega t)]$, with amplitude $|a|$ and phase $\arg a$.
+The coefficients change by less than $10^{-4}$ from one period to the next.
+The quantities are the axial velocity profile and the flow rate at the section $x = L/2$, and the radial displacement of the inner wall there; the wave speed and the attenuation $\mathrm{Im}(k)$ are obtained from a least-squares fit of $\log\hat{p}(x)$ along the tube at $r = R/2$, where $\hat{p}$ is the Fourier coefficient of the pressure.
+
+\paragraph{Results.}
+Table~\ref{tab:womersley} gives the observed orders and the finest-mesh errors.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\setlength{\tabcolsep}{4pt}
+	\caption{Womersley tube: observed orders from successive differences (three levels) and finest-mesh errors against the exact solution (L3, 200 steps per period). Time orders on L2 from 50/100/200 and 100/200/400 steps per period. The profile mesh order is from its errors on the two finest meshes. Phases in radians. Flux-consistent tube ends.}
+	\label{tab:womersley}
+	\begin{tabular}{lrrr}
+		\toprule
+		Quantity & Mesh order & Time order & Finest-mesh error \\
+		\midrule
+		velocity profile (max.) & 2.04 & -- & $1.20\times10^{-3}$ \\
+		flow-rate amplitude & 2.05 & 2.04, 2.05 & $-3.09\times10^{-4}$ \\
+		flow-rate phase & 1.92 & 1.86, 1.91 & $8.2\times10^{-5}$ \\
+		wall displacement amplitude & 2.01 & 1.96, 1.97 & $-1.76\times10^{-4}$ \\
+		wall displacement phase & 1.40 & 2.14, 2.06 & $-1.15\times10^{-3}$ \\
+		wave speed & 2.02 & 1.94, 1.97 & $1.4\times10^{-5}$ \\
+		attenuation, $\mathrm{Im}(k)$ & -- & 2.10, 2.07 & $-1.96\times10^{-3}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{itemize}
+	\item \emph{Space.} The profile, flow rate, wall-displacement amplitude and wave speed converge at second order (2.01--2.05; flow phase 1.92), the wave speed to $1.4\times10^{-5}$ on the finest mesh. The wall-displacement phase converges more slowly (order 1.40). The attenuation error is $\approx-2\times10^{-3}$ on all three meshes and at every time step, so it no longer depends on the discretisation. It is consistent with the level at which linear theory holds ($\approx10^{-3}$ in $k$): the attenuation is the small imaginary part of $k$, only $14\%$ of $\mathrm{Re}(k)$, so an error that is a fraction $\epsilon$ of $|k|$ is a fraction of about $\epsilon/0.14 \approx 7\epsilon$ of $\mathrm{Im}(k)$.
+	\item \emph{Time.} Over the steps used, every QoI converges at second order (1.91--2.07 from 100/200/400 steps per period, 1.86--2.14 from 50/100/200), in both the 5--6 and the 11--12 period windows. This requires the flux-consistent end treatment: with the usual mixed velocity condition and fixed pressure, the end flux differs from the boundary-velocity flux by a term proportional to $\Delta t$, and the temporal orders fall towards one (0.75--1.84 on every mesh). The flux-consistent treatment leaves an inconsistency of $O(\Delta t\,h)$, as for a standard fixed-pressure outlet, which does not affect the orders at the steps used here (Appendix~\ref{app:lessons}).
+	\item \emph{Start-up.} The initial fields, including the boundary values of the old-time solid displacements, are exact; the first-period transient is then $0.2$--$0.3\%$ from 100 to 400 steps per period and does not reach the analysed periods 5--6 (effect $<3\times10^{-6}$; period-to-period change $\leq7\times10^{-5}$).
+	\item \emph{Space--time balance.} At 200 steps per period the remaining time error is a tenth or less of the finest-mesh error for the profile, wall phase and attenuation, comparable for the wall amplitude and flow phase, and larger for the wave speed, whose finest-mesh error is only $1.4\times10^{-5}$.
+	\item \emph{Coupling.} IQN-ILS and Robin--Neumann agree to $2.1\times10^{-4}$ or better in every QoI (8.6 against 9.3 coupling iterations per step).
+\end{itemize}
+The exact wave number and our finest-level errors are collected in Table~\ref{tab:refvals_womersley} (Appendix~\ref{app:reference_values}).
+
+% The numbers in Table womersley use the pimpleFluid option
+% fluxConsistentPatches on the tube ends: solids4foam PR #533 (branch
+% womersley-temporal-investigation, a507bfd41, merged as d5801183e),
+% OpenFOAM-v2512, Linux; the table is the output of the full Allverify on
+% that commit. Investigation, data and the original-set-up results:
+% womersleyTube/verification/womersley_temporal_investigation.md (formal
+% order of the end treatment: Section 15 there).
+
+\paragraph{Independent numerical comparisons.}
+None; the reference is exact.
+
+\paragraph{Lessons.}
+This viscous wave-propagation case complements the ring added-mass problem (inviscid, standing mode) with separate amplitude and phase QoIs.
+The reference must be the exact thick-wall solution: the commonly used thin-wall theory differs from it by more than the discretisation errors, so it can confirm neither convergence nor order.
+A truncated-domain benchmark verifies its boundary treatment as much as its interior scheme: with a standard end condition the temporal order is sub-nominal although the coupling is not involved, so a sub-nominal temporal order should be traced, for example with fluid-only runs against the exact solution, before it is attributed to the coupling.
+The attenuation can be verified only to $\approx0.2\%$, the level at which linear theory holds at these amplitudes.
+
