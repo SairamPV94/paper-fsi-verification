@@ -1,0 +1,48 @@
+case,study,run,cost,ranks,platform,notes
+ringAddedMass,baseline,1 run,75 s,1,,
+ringAddedMass,full study,35 runs,30 min,32 concurrent serial,,
+womersleyTube,runs,each,2.5-25 min,1,,
+womersleyTube,full study,,30 min,5,,
+collapsibleChannel,baseline,,10 min,1,,
+collapsibleChannel,finest fluid mesh,,70 min,1,,
+collapsibleChannel,full sweep,,2.5 h,one case per core,,
+TurekHron FSI1,1x to t=30 s,dt 0.00625 s,1754 s,1,,
+TurekHron FSI1,2x,,1.2 h,4,,
+TurekHron FSI1,4x,,5.5 h,16,,
+TurekHron FSI1,8x,,25 h,64,MeluXina,
+TurekHron FSI3,Gmsh L1 t=0-6.2 s,,9.7 h,24,UCD Sonic,
+TurekHron FSI3,Gmsh L2,,25.4 h,32,UCD Sonic,
+TurekHron FSI3,Gmsh L3,,190 h,128,MeluXina,about 16 s per step late in the coupled phase
+TurekHron FSI3,L1 tolerance 1e-7,,12.7 h,24,UCD Sonic,
+TurekHron FSI3,L1 dt halved,,20.8 h,24,UCD Sonic,
+TurekHron FSI3,L1 Robin-Neumann,,13.6 h,24,UCD Sonic,coupled phase 13.2 h against 9.3 h for IQN-ILS
+TurekHron FSI2,Gmsh L1 to t=16 s,,14.2 h,24,UCD Sonic,job 1240153 Xeon Gold 6542Y
+TurekHron FSI2,Gmsh L2 to t=12 s,,27.9 h,32,UCD Sonic,job 1191708; continued 15.0 h (job 1270235)
+TurekHron FSI2,Gmsh L3 to t=12 s,,91.0 h,48,UCD Sonic,job 1192236; continued 94.0 h (job 1270236 Xeon Gold 6252)
+TurekHron FSI2,Gmsh total,,1.06e4 core-h,,UCD Sonic,L3 about 8.9e3 core-h
+TurekHron FSI2,L2 restart check,,4.9 h,32,UCD Sonic,job 1270234
+TurekHron FSI2,L1 original to t=12 s,,9.3 h,24,UCD Sonic,job 1191707
+TurekHron FSI2,L1 tolerance 1e-7,,14.3 h + 1.0 h,24,UCD Sonic,restart at t=11.5 s
+TurekHron FSI2,L1 dt halved,,17.1 h,24,UCD Sonic,jobs 1240151 1256477 1240152
+TurekHron FSI2,uniform 1x tolerance study,,1.1-1.2 h,1,,
+TurekHron FSI2,uniform 2x tolerance study,,4.0-4.1 h,7-8,,
+3dTube StVK,L1,,361 s,4,cluster node,
+3dTube StVK,L2,,1920 s,16,cluster node,
+3dTube StVK,L3,,15249 s,44,cluster node,
+3dTube StVK,L4,,210904 s,46,cluster node,about 2700 core-h in total
+3dTube Hookean,L1,,2511 s,8,macOS workstation,
+3dTube Hookean,L2,,2921 s,8,macOS workstation,
+3dTube Hookean,L3,,25060 s,32,desktop workstation,about 220 core-h
+3dTube,L3 dt halved,,9-10 s per step,44,cluster node,
+3dTube axisymmetric,L1-L4,,23 min; 32 min; 2.9 h; 11.7 h,1; 8; 6; 12,cluster,
+mokLidDrivenCavity,96^2,,3729 s,2,,
+mokLidDrivenCavity,quick run,,7 min,,,
+cavityFlexibleBottom,L1-L4,dt 0.5/0.25/0.125/0.0625 s,22 s; 128 s; 1019 s; 12383 s,1,Mac Studio (shared; upper bounds),13552 s total
+beamInCrossFlow,L4,,45 node-h,128-core nodes,MeluXina,
+beamInCrossFlow,both inflows to L4 with checks,,158 node-h (2.0e4 core-h),,MeluXina,
+blobInTreacle,full study,,40 min,,,
+Hessenthaler,L1 t=0-45 s,,14 h,24,UCD Sonic,
+Hessenthaler,L2,,8-19 h,24,UCD Sonic,
+Hessenthaler,L3 zero gradient,,37 h,48,UCD Sonic,1.8e3 core-h
+Hessenthaler,L3 acceleration,,54 h,48,UCD Sonic,2.6e3 core-h incl. steps at iteration limit
+manufacturedSolutionFSI,,,not recorded,,,to be added

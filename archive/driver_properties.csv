@@ -1,0 +1,11 @@
+case,exit_status,csv,hashes,openfoam_version,fingerprint,commit
+ringAddedMass,yes,yes,yes,yes,yes,no
+womersleyTube,yes,yes,yes,yes,yes,yes
+manufacturedSolutionFSI,yes,yes,no,no,no,no
+collapsibleChannel,yes,yes,yes,yes,yes,no
+TurekHron FSI1-FSI3,yes,yes,no,no,no,no
+3dTube,yes,yes,yes,yes,yes,yes
+mokLidDrivenCavity,yes,yes,yes,no,yes,no
+cavityFlexibleBottom,yes,yes,no,no,no,no
+blobInTreacle,yes,yes,no,no,no,no
+beamInCrossFlow,yes,yes,no,no,no,no
