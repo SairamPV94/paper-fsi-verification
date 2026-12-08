@@ -1,117 +1,93 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Provenance, cost and reproducibility of the results}
+\section{Configuration, provenance and cost of the results}
 \label{app:provenance}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Moved from Section 4.3 (review of Sections 1-4, November 2026).
+% Built from revision_plan.md sections 3 and 4 (coupling and provenance
+% audits, 8 Dec 2026) and the previous tab:provenance / tab:cost /
+% tab:driver_properties (full text in archive/provenance_detail.tex).
+% Machine-readable versions: archive/provenance.csv, archive/cost.csv,
+% archive/driver_properties.csv. Update the \hl entries after the reruns.
 
-Table~\ref{tab:provenance} records, for each result, the solids4foam commit, the OpenFOAM release, the compiler and the platform, and whether the build contains the corrections of the aliasing and interpolation-weight defects (Appendix~\ref{app:lessons}).
-Results computed without these corrections are affected only where an interface is three-dimensional and transferred non-conformally, or where the aliasing defect can occur (\texttt{-O3} builds); this is checked case by case in Section~\ref{sec:benchmark_suite}.
-The GCC~11.5 builds are those of UCD Sonic (GCC 11.5.0, Red Hat 11.5.0-14) and the GCC~11.4 builds those of xenosim (GCC 11.4.0, Ubuntu 11.4.0-1ubuntu1\textasciitilde22.04.3); both compile with the OpenFOAM \texttt{Opt} flags, \texttt{-O3} without \texttt{-march}.
+\newcolumntype{J}[1]{>{\raggedright\arraybackslash}p{#1}}%
+Table~\ref{tab:provenance} gives the configuration of every reported result and classifies it (Cl.) as
+\emph{F}, the final released configuration, recomputed with the tagged solids4foam release;
+\emph{H}, historical but valid, computed with a build that lacks some corrections that are now on by default, with their effect bounded by the check in the table or argued to be small in the section concerned; or
+\emph{D}, a deliberate diagnostic configuration, reported to demonstrate an error or a sensitivity and not as a reference result.
+The interface pressure condition (Section~\ref{sec:coupling_algorithms}) is a zero gradient (zero), the acceleration-only form (acc.), the full form~\eqref{eq:interface_pressure} (full) or a flux-consistent gradient (flux-cons.).
+The coupling is Robin--Neumann (RN), Dirichlet--Neumann with Aitken or IQN-ILS, or the quasi-monolithic coupling of the companion paper (QM), with the either-measure (E) or all-measure (A) test, tolerance $\epsilon$ and iteration limit; ``allow'' marks \texttt{allowUnconvergedCoupling}, with the number of steps at the limit.
+The tolerances are the absolute fluid solver tolerance, or the fixed numbers of outer, pressure and non-orthogonal correctors, and the solid Newton tolerance.
+``Fixes absent'' lists the default-on solids4foam changes not in the build: \#671, a continuity-consistent wall-normal velocity derivative; \#760, the boundary non-orthogonal correction; \#777, the viscous term of the full interface pressure condition.
+The interface-transfer and aliasing corrections (\#546) are in every build where they are relevant, and the deformed-traction-area correction (\#756) is opt-in and used only for the manufactured solution (MMS).
+The builds are G11.5 (GCC 11.5 \texttt{-O3}, Linux, UCD Sonic), G11.4 (GCC 11.4 \texttt{-O3}, Linux), G13.3 (GCC 13.3 \texttt{-O2 -fno-tree-vectorize -march=znver2}, MeluXina) and C (Apple Clang \texttt{-O3}, macOS); \#777b is the branch of solids4foam PR~\#777, $^a$ marks a commit that first recorded the values, an upper bound on that of the run, $^\ell$ the local commit \texttt{64896b0a5}, $^m$ the removal of the gradient mean, and $^c$ a fixed number of outer correctors without residual control.
+``Released set-up'' states how the released tutorial differs from the configuration used; \hl{[PR]} marks a pending tutorial change, \hl{[rerun]} a pending regression or check and \hl{[file]} a data file not yet located.
+No result is yet in class F \hl{[rerun pending: regression of the cheap cases on the release tag]}.
+The per-run provenance (commits, compilers, platforms, jobs), the recorded costs and the reproducibility properties of the verification drivers are archived in machine-readable form (\texttt{provenance.csv}, \texttt{cost.csv} and \texttt{driver\_properties.csv} in the archive record).
+For the results whose commit is marked as an upper bound the working tree of the run was not recorded, and no run logs survive for the ring with the zero-gradient interface condition and for the collapsible channel.
 
-\begin{table}[htbp]
-	\centering
-	\footnotesize
-	\setlength{\tabcolsep}{3pt}
-	\caption{Provenance of the reported results. \#546: whether the build contains the fixes of solids4foam PR~\#546. Sources: \texttt{paper-data/} evidence files and the case READMEs.}
+\begin{sidewaystable}[p]
+	\scriptsize
+	\setlength{\tabcolsep}{2.5pt}
+	\renewcommand{\arraystretch}{1.0}
+	\caption{Configuration and provenance of the reported results; abbreviations are defined in the text of Appendix~\ref{app:provenance}.}
 	\label{tab:provenance}
-	\begin{tabular}{p{3.3cm}p{2.5cm}p{1.5cm}p{2.4cm}p{1.9cm}p{2.1cm}}
+	\begin{tabular}{@{}J{2.3cm}J{0.35cm}J{3.1cm}J{1.3cm}J{3.0cm}J{2.25cm}J{4.2cm}J{2.3cm}@{}}
 		\toprule
-		Case or study & solids4foam & OpenFOAM & Compiler & Platform & \#546 \\
+		Case / sequence & Cl. & solids4foam commit; OpenFOAM; build & Interface $p$ & Coupling; test; $\epsilon$; limit & Fluid / solid tolerance & Fixes absent; covering check & Released set-up \\
 		\midrule
-		ringAddedMass, zero-gradient interface (earlier values quoted in the text) & \texttt{0a3719424}$^a$ & v2412 & GCC 11.4 \texttt{-O3} & Linux & before \\
-		ringAddedMass (Table~\ref{tab:ring}; tolerance sweep) & \texttt{7a2f0a63e} with the interface-pressure branch$^\|$; Robin--Neumann tolerance sweep: \texttt{b9b5e2b9e}$^\|$ & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
-		womersleyTube & \texttt{a507bfd41} (PR \#533); rerun \texttt{b200718f4}$^\dagger$ & v2512 & GCC 11.4 \texttt{-O3} & Linux & before; rerun after \\
-		collapsibleChannel & \texttt{c59dbf84a}$^a$; mesh-study figure \texttt{a421f063d}$^\dagger$ & v2412; v2512 & GCC 11.4 \texttt{-O3}; Clang \texttt{-O3}; GCC 13.3 \texttt{-O2}$^\ddagger$ & Linux; macOS (static study); MeluXina & before; after \\
-		Turek--Hron FSI1 (four levels) & \texttt{a421f063d} & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & after \\
-		Turek--Hron FSI2, Gmsh family L1--L3 (Table~\ref{tab:hronturek_fsi2}) and L1 checks & \texttt{9e6d1bfb2} & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
-		Turek--Hron FSI2, tolerance study (1x, 2x) & \texttt{18a052637}$^a$ & v2412 & Clang \texttt{-O3} & macOS & before \\
-		FSI3, baseline set-up and diagnostics & \texttt{d49552f4c} and diagnostic branches & v2512 & GCC 11.4, \texttt{-O3} & Linux & before; A/B identical \\
-		Turek--Hron FSI3, Gmsh family L1--L2 (Table~\ref{tab:hronturek_gmsh}), L1 tolerance and time-step checks (jobs 1191796, 1192165) and L1 Robin--Neumann run (jobs 1199727, 1202503) & \texttt{9e6d1bfb2} (development \texttt{206437983}, after \#671, merged into the quasi-monolithic branch) & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
-		Turek--Hron FSI3, Gmsh family L3 (Table~\ref{tab:hronturek_gmsh}) & \texttt{9e6d1bfb2} & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & after \\
-		FSI3, uniform block-structured family, 1x--4x (wall-derivative and non-orthogonal-correction checks) & \texttt{206437983} (after \#671) & v2512 & Clang \texttt{-O3} (1x, 2x); GCC 11.5 \texttt{-O3} (4x) & macOS; Linux (UCD Sonic) & after \\
-		FSI3, uniform block-structured family, 8x (Appendix~\ref{app:lessons}; before \#671) & \texttt{30d6e22f3} with PR \#562 & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & before; 2-D argument \\
-		3dTube, St Venant--Kirchhoff wall (Table~\ref{tab:3dtube}), time-step study and axisymmetric sequences & \texttt{206437983} with the meshes of \texttt{9b52c2303} and one local commit not used by the case & v2512 & GCC 11.5, 1--46 ranks & Linux (UCD Sonic) & after \\
-		3dTube, Hookean wall L1--L3 & \texttt{206437983} with the meshes of \texttt{9b52c2303} & v2512 & Clang \texttt{-O3}, 8 ranks (L1--L2); GCC 13.3 \texttt{-O3} (L3) & macOS; Linux (desktop) & after \\
-		mokLidDrivenCavity & \texttt{6e69ddb6c}$^a$; coupling-test study \texttt{a421f063d}$^\dagger$ & v2412; v2512 & Clang \texttt{-O3}; GCC 13.3 \texttt{-O2}$^\ddagger$ & macOS; MeluXina & before; after \\
-		cavityFlexibleBottom & \texttt{206437983} & v2512 & Clang \texttt{-O3} & macOS & after \\
-		blobInTreacle & \texttt{206437983} with PR \#694 (merged as \texttt{1b5ab0963}) & v2512 & GCC 11.4 \texttt{-O3} & Linux (xenosim) & after \\
-		Hessenthaler & \texttt{206437983} with PR \#676 (\texttt{64896b0a5}) & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
-		beamInCrossFlow (Appendix~\ref{app:beam}) & \texttt{aee0c8e35} & v2412 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & before \\
-		Tolerance sweep of the collapsible channel & \texttt{a421f063d} & v2512 & GCC 13.3 \texttt{-O2}$^\ddagger$ & MeluXina & after \\
-		FEBio ring (solids4foam side) & as ringAddedMass (Table~\ref{tab:ring}); definition \texttt{1576edcc} & v2512 & GCC 11.5 \texttt{-O3} & Linux (UCD Sonic) & after \\
-		Manufactured FSI solution, quasi-monolithic & \texttt{4071b431e} ($n \leq 64$); \texttt{677865f55} ($n = 128$) & v2512 & Clang \texttt{-O3} & macOS (arm64) & after \\
-		Manufactured FSI solution, partitioned (Table~\ref{tab:mms_fsi} and the flat variant) & \texttt{7a2f0a63e} with PRs \#756 and \#776; Robin--Neumann: \texttt{e38f3b06f} with the interface-pressure branch$^\|$ & v2512 & Clang \texttt{-O3} & macOS (arm64) & after \\
+		Ring, Table~\ref{tab:ring} & H & \texttt{7a2f0a63e}+\#777b; v2512; G11.5 & full$^m$ & IQN-ILS, RN; E; $10^{-6}$; 100--200 & $10^{-10}$ / $10^{-8}$ & none; flux treatment $2.6\times10^{-6}$ \hl{[file]}; sweep, Table~\ref{tab:tol_sweeps} & interface option \hl{[PR]} \\
+		Ring, zero gradient & D & \texttt{0a3719424}$^a$; v2412; G11.4 & zero & IQN-ILS; E; $10^{-6}$ & -- & shows the $O(h)$ wall-pressure error & as released \\
+		Womersley tube & H & \texttt{a507bfd41}, \texttt{b200718f4}; v2512; G11.4 & RN acc., IQN zero & RN, IQN-ILS; E; $10^{-6}$; 200 & $10^{-12}$ / $10^{-8}$ & \#671 ($\approx10^{-4}$), \#777 \hl{[rerun]} & full form default \\
+		MMS, Aitken & H & \texttt{7a2f0a63e}+\#756, \#776; v2512; C & flux-cons. & Aitken; E; $10^{-6}$; 200 & $10^{-12}$ / $10^{-12}$ & none \hl{[all-measure rerun]} & outlet flux off \hl{[PR]} \\
+		MMS, RN & H & \texttt{e38f3b06f}+\#777b; v2512; C & full & RN; E ($r_1\le5.8\times10^{-7}$); $10^{-6}$; 200 & $10^{-12}$ / $10^{-12}$ & \#756 \hl{[to be confirmed]} & as above \\
+		MMS, QM & H & \texttt{4071b431e}, \texttt{677865f55}; v2512; C & -- & monolithic Newton; rtol $10^{-10}$ & -- & same-lineage check & companion code \\
+		Collapsible channel & H & \texttt{c59dbf84a}$^a$, \texttt{a421f063d}; v2412, v2512; G11.4, C, G13.3 & RN acc., IQN zero & RN, IQN-ILS; E; $10^{-4}$; 200 & $10^{-8}$ / $10^{-9}$ & \#760, \#777 ($0.8\%$ RN, $0.1\%$ IQN \hl{[file]}); RN all-measure sweep \hl{[rerun]} & full form default \\
+		FSI1, four levels & H & \texttt{a421f063d}; v2512; G13.3 & zero & IQN-ILS; A or $\epsilon_\mathrm{abs}=10^{-10}\,$m; $10^{-5}$; 30 & $10^{-9}$ / $10^{-9}$ & \#777 \hl{[rerun]} & strict test absent \\
+		FSI1, cubic solid & H & \texttt{0a51b0f0c} \hl{[build to be confirmed]} & zero & IQN-ILS; E; $10^{-5}$; 30 & $10^{-9}$ / $10^{-9}$ & \#777; 2x within $0.01$ pp of four-level 2x \hl{[rerun]} & as above \\
+		FSI2, Gmsh L1--L3 & H & \texttt{9e6d1bfb2}; v2512; G11.5 & acc. & IQN-ILS; A; $10^{-6}$; 50, allow (L2 11, L3 549) & 3+3 correctors$^c$ / $10^{-9}$ & \#760, \#777 \hl{[L1 rerun]} & Gmsh family absent \\
+		FSI2, uniform & D & \texttt{18a052637}$^a$; v2412; C & zero & IQN-ILS; E; $10^{-5}$--$10^{-7}$; 30 & $10^{-6}$ & shows tolerance dependence & -- \\
+		FSI3, Gmsh L1--L3, L1 checks & H & \texttt{9e6d1bfb2}; v2512; G11.5 (L3: G13.3) & acc. & IQN-ILS (RN check); A; $10^{-6}$; 50, allow (0) & 3/3/1 correctors$^c$ / $10^{-9}$ & \#760 (block mesh $\le0.37\%$), \#777 (L1 $\le0.22\%$ \hl{[file]}) \hl{[L1 rerun]} & as released \\
+		FSI3, uniform, block & D & \texttt{d49552f4c}, \texttt{206437983}, \texttt{30d6e22f3} & zero, acc. & IQN-ILS; E; $10^{-5}$; 30 & -- & mesh-motion and mesh-family diagnostics, A/B tests & -- \\
+		3-D tube & H & \texttt{206437983}; v2512; G11.5 (Hookean: C, GCC 13.3 \texttt{-O3}) & acc. & RN, IQN-ILS; E; $10^{-6}$; 100 (not reached) & rel.\ $10^{-3}$ / $10^{-6}$ & \#760, \#777 ($0.017\%$); all tolerances tightened (Hookean): $\le3\times10^{-6}$ \hl{[rerun]} & full form default \\
+		Mok cavity & H & \texttt{6e69ddb6c}$^a$; v2412; C & zero & IQN-ILS; E; $10^{-5}$; 50 & 4 outer correctors$^c$ / $10^{-10}$ & \#671, \#760, \#777; development rerun $\le0.21\%$ \hl{[all-measure rerun]} & relaxed outer correctors \\
+		Flexible-bottom cavity & H & \texttt{206437983}+skew; v2512; C & zero & Aitken; A; $10^{-5}$; 20 (L4: 40) & $10^{-6}$ (L4: $10^{-8}$) & \#777 \hl{[rerun]} & all-measure test absent \\
+		Blob in treacle & H & \texttt{206437983}+\#694; v2512; G11.4 & zero & IQN-ILS; E; $10^{-6}$; 100 & $10^{-8}$ / $10^{-9}$ & \#760, \#777 ($\nu = 1$) \hl{[rerun]} & as released \\
+		Beam in cross-flow & H & \texttt{aee0c8e35}; v2412; G13.3 & zero & IQN-ILS; A; $10^{-5}$; 30, allow \hl{[count]} & $10^{-10}$ / $10^{-6}$ & \#777 ($+1.7\%$, $+0.35\%$ on two tutorial meshes) \hl{[rerun]} & as released \\
+		Hessenthaler flap & H & \texttt{206437983}+\#676$^\ell$; v2512; G11.5 & acc. (zero) & IQN-ILS; A; $10^{-4}$; 60, allow (L3: 2\,044 acc., 441 zero) & 20 outer correctors$^c$ / $10^{-6}$ & \#760, \#777 \hl{[L1 A/B]} & acceleration option missing \hl{[PR]} \\
 		\bottomrule
-		\multicolumn{6}{p{0.95\linewidth}}{$^\dagger$ Rerun that reproduces the tabulated errors to the digits given. $^a$ Commit that first recorded the values, an upper bound on the commit of the run; all precede PR \#492, and every one of these runs sets the IQN-ILS predictor explicitly or uses Robin--Neumann coupling with a relaxation factor of~1, so the change of the predictor default in PR \#492 does not affect them. $^\|$ \texttt{fix/movingWallPressure-721} (solids4foam PR~\#777): full interface pressure condition~\eqref{eq:interface_pressure}. $^\ddagger$ \texttt{-O2 -fno-tree-vectorize -march=znver2} (v2412 also \texttt{-fno-math-errno}). Clang is Apple Clang (Xcode 27.0). PETSc: 3.24.1 (Linux), 3.22.0 (MeluXina), 3.22.2 (macOS).}
 	\end{tabular}
-\end{table}
-% Provenance compiled 2026-11-02 from paper-data evidence files and the case
-% READMEs, completed 2026-11-03 (paper-data/provenance_audit_2026-11-03.md); ancestry of commits relative to PR #546 (978ffc8dd) checked with
-% git merge-base. 3dTube used the branch commits 635ff464f and 0ff7f462b,
-% the fixes later merged (rebased) as #546.
-% Recovered read-only on 29 November 2026 (paper-data/provenance_audit_2026-11-03.md,
-% section "Addendum, 29 November 2026"): every solids4foam and OpenFOAM v2512 library
-% on UCD Sonic was compiled by GCC 11.5.0 (Red Hat 11.5.0-14) with -O3 and no -march;
-% the blobInTreacle runs (Nov 10 2026, 4 ranks) used a xenosim build of 206437983 with
-% GCC 11.4.0 (Ubuntu) and -O3; the MeluXina build of 9e6d1bfb2 for FSI3 L3 used GCC
-% 13.3.0 with -O2 -fno-tree-vectorize -march=znver2.
-Two items of provenance are not recoverable. For the results marked $^a$ the working tree of the run is not recorded, so the commits given are upper bounds, and no run logs survive for the ring with the zero-gradient interface condition and for the collapsible channel. The exact Apple Clang build of the macOS runs is not stored in the binaries; it is inferred to be that of Xcode~27.0.
+\end{sidewaystable}
 
 \paragraph{Computational cost.}
-Table~\ref{tab:cost} records the cost of the verification studies summarised in Section~\ref{sec:cost}.
-
-\begin{table}[htbp]
-	\centering
-	\footnotesize
-	\setlength{\tabcolsep}{3pt}
-	\caption{Recorded computational cost of the verification studies. Hardware and core counts differ between cases, so the figures indicate orders of magnitude only. $^\S$~Wall-clock times on a machine shared with other jobs (load $\approx14$ on 20 cores), so upper bounds (\texttt{paper-data/cavity\_partitioned\_skew/README.md}).}
-	\label{tab:cost}
-	\begin{tabular}{p{3.0cm}p{10.8cm}}
-		\toprule
-		Case & Recorded cost \\
-		\midrule
-		Ring added-mass problem & baseline case $\approx75$\,s serial; full study (35 runs) $\approx30$\,min with 32 concurrent serial runs \\
-		Womersley tube & runs 2.5--25\,min serial; full study $\approx30$\,min on 5 cores \\
-		Collapsible channel & baseline case $\approx10$\,min; finest fluid mesh 70\,min; full sweep $\approx2.5$\,h (one case per core); serial only \\
-		Turek--Hron FSI1 & to $t = 30\,\mathrm{s}$ at $\Delta t = 0.00625\,\mathrm{s}$: 1x 1\,754\,s serial; 2x 1.2\,h on 4 ranks; 4x 5.5\,h on 16 ranks; 8x $\approx25$\,h on 64 ranks (MeluXina) \\
-		Turek--Hron FSI3 & Gmsh family, $t = 0$--$6.2\,\mathrm{s}$, one node per run: L1 9.7\,h on 24 ranks and L2 25.4\,h on 32 ranks (UCD Sonic); L3 $\approx190$\,h on 128 ranks (MeluXina; $\approx16\,\mathrm{s}$ per step late in the coupled phase); L1 checks on 24 ranks: tolerance $10^{-7}$ 12.7\,h, $\Delta t$ halved 20.8\,h, Robin--Neumann 13.6\,h (coupled phase 13.2\,h, against 9.3\,h for IQN-ILS) \\
-		Turek--Hron FSI2 & Gmsh family to $t = 16\,\mathrm{s}$, one node per run (UCD Sonic): L1 14.2\,h on 24 ranks (job 1240153, Xeon Gold 6542Y); L2 and L3 to $t = 12\,\mathrm{s}$ 27.9\,h on 32 ranks and 91.0\,h on 48 ranks (jobs 1191708 and 1192236, Xeon Gold 6542Y), continued from their last checkpoints in 15.0\,h (job 1270235, Xeon Gold 6542Y) and 94.0\,h (job 1270236, Xeon Gold 6252); $\approx1.06\times10^{4}$ core-hours in total, of which L3 $\approx8.9\times10^{3}$ (L3 $\approx9$ and $17\,\mathrm{s}$ per step after saturation on the two node types); L2 restart check 4.9\,h on 32 ranks (job 1270234, Xeon Gold 6252); L1 checks on 24 ranks: original run to $t = 12\,\mathrm{s}$ 9.3\,h (job 1191707), tolerance $10^{-7}$ 14.3\,h + 1.0\,h (restart at $t = 11.5\,\mathrm{s}$), $\Delta t$ halved 17.1\,h (jobs 1240151 and 1256477, 1240152); uniform family (tolerance study): 1x 1.1--1.2\,h serial, 2x 4.0--4.1\,h on 7--8 ranks \\
-		3-D pressure-pulse tube & St Venant--Kirchhoff wall, one cluster node per level: L1 361\,s on 4 ranks, L2 1\,920\,s on 16, L3 15\,249\,s (4.2\,h) on 44 and L4 210\,904\,s (58.6\,h) on 46 ranks ($\approx2\,700$ core-hours); Hookean wall: L1 2\,511\,s and L2 2\,921\,s on 8 ranks (macOS workstation), L3 25\,060\,s (7.0\,h) on 32 ranks (desktop workstation, $\approx220$ core-hours); L3 with $\Delta t$ halved $\approx9$--$10\,\mathrm{s}$ per step on 44 ranks of one cluster node; axisymmetric L1--L4 23\,min serial, 32\,min on 8 ranks, 2.9\,h on 6 ranks and 11.7\,h on 12 ranks (cluster) \\
-		Mok lid-driven cavity & $96^2$ 3\,729\,s on 2 ranks; quick run $\approx7$\,min \\
-		Flexible-bottom cavity & four levels, serial, Mac Studio: 22\,s, 128\,s, 1\,019\,s and 12\,383\,s at $\Delta t = 0.5$, $0.25$, $0.125$ and $0.0625\,\mathrm{s}$ (L4 with a limit of 40 coupling iterations per step and fluid solver tolerances of $10^{-8}$); $13\,552\,\mathrm{s}$ ($3.8$\,h) in total$^\S$ \\
-		Beam in cross-flow & L4 ($4.2\times10^{6}$ fluid cells) $\approx45$ node-hours on 128-core nodes; both inflows to L4 with checks $158$ node-hours ($2.0\times10^{4}$ core-hours) \\
-		Blob in treacle & full study $\approx40$\,min \\
-		Hessenthaler flap & all-measure test from $t = 0$ to $45\,\mathrm{s}$, single nodes: L1 ($1.2\times10^{5}$ fluid cells) 14\,h and L2 ($3.1\times10^{5}$) 8--19\,h on 24 ranks ($2$--$4.5\times10^{2}$ core-hours); L3 ($8.3\times10^{5}$) on 48 ranks 37\,h with the zero-gradient and 54\,h with the acceleration interface pressure ($1.8$ and $2.6\times10^{3}$ core-hours), including the steps at the iteration limit \\
-		\bottomrule
-	\end{tabular}
-\end{table}
-
-\paragraph{Reproducibility of the drivers.}
-Table~\ref{tab:driver_properties} states which of the properties recommended in Section~\ref{sec:infrastructure} the present drivers implement.
-Every driver exits with a non-zero status when a criterion fails and writes its QoIs to CSV, and every case has a machine-readable reference file that records its source.
-The extraction method is recorded explicitly for the 3-D pressure-pulse tube, the Turek--Hron benchmarks and the beam in cross-flow, and the collapsible channel stores the oomph-lib driver that generates its reference.
-No driver records the compiler or its flags; where they are known, they are given in Table~\ref{tab:provenance}.
+Table~\ref{tab:cost} summarises the cost of the studies (Section~\ref{sec:cost}); hardware and core counts differ between cases, so the figures indicate orders of magnitude only.
 
 \begin{table}[htbp]
 	\centering
 	\footnotesize
 	\setlength{\tabcolsep}{4pt}
-	\caption{Reproducibility properties implemented by the verification driver of each case (solids4foam \texttt{development}, November 2026; manufactured solution: \texttt{development} at \texttt{e3c04c15b}): non-zero exit status on failure (Exit), CSV output, hashes of the case files, the OpenFOAM version, a fingerprint of the solver executable and libraries, and the solids4foam commit. The driver of the Hessenthaler flap is not part of \texttt{development} and is not included.}
-	\label{tab:driver_properties}
-	\begin{tabular}{lcccccc}
+	\caption{Recorded computational cost: finest level and complete study. Details, including the individual checks, in \texttt{cost.csv} of the archive record.}
+	\label{tab:cost}
+	\begin{tabular}{p{3.4cm}p{5.4cm}p{5.2cm}}
 		\toprule
-		Case & Exit & CSV & Hashes & OF version & Fingerprint & Commit \\
+		Case & Finest level & Complete study \\
 		\midrule
-		Ring added-mass problem & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- \\
-		Womersley tube & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
-		Manufactured FSI solution & \checkmark & \checkmark & -- & -- & -- & -- \\
-		Collapsible channel & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- \\
-		Turek--Hron FSI1--FSI3 & \checkmark & \checkmark & -- & -- & -- & -- \\
-		3-D pressure-pulse tube & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
-		Mok lid-driven cavity & \checkmark & \checkmark & \checkmark & -- & \checkmark & -- \\
-		Flexible-bottom cavity & \checkmark & \checkmark & -- & -- & -- & -- \\
-		Blob in treacle & \checkmark & \checkmark & -- & -- & -- & -- \\
-		Beam in cross-flow & \checkmark & \checkmark & -- & -- & -- & -- \\
+		Ring added-mass problem & $\approx75$\,s serial & 35 runs, $\approx30$\,min on 32 cores \\
+		Womersley tube & $\le25$\,min serial & $\approx30$\,min on 5 cores \\
+		Manufactured solution & \hl{[to be added]} & \hl{[to be added]} \\
+		Collapsible channel & 70\,min serial & $\approx2.5$\,h, one case per core \\
+		Turek--Hron FSI1 & 8x: $\approx25$\,h on 64 ranks & $\approx1.7\times10^{3}$ core-hours \\
+		Turek--Hron FSI3 & L3: $\approx190$\,h on 128 ranks & $\approx2.7\times10^{4}$ core-hours \\
+		Turek--Hron FSI2 & L3: $\approx185$\,h on 48 ranks & $\approx1.1\times10^{4}$ core-hours (Gmsh family) \\
+		3-D pressure-pulse tube & L4: 58.6\,h on 46 ranks & $\approx2.9\times10^{3}$ core-hours \\
+		Mok lid-driven cavity & $96^2$: 1.0\,h on 2 ranks & not totalled \\
+		Flexible-bottom cavity & L4: 3.4\,h serial & 3.8\,h serial \\
+		Beam in cross-flow & L4: $\approx45$ node-hours (128 cores) & $\approx2.0\times10^{4}$ core-hours \\
+		Blob in treacle & -- & $\approx40$\,min \\
+		Hessenthaler flap & L3: 37--54\,h on 48 ranks & $\approx5\times10^{3}$ core-hours \\
 		\bottomrule
 	\end{tabular}
 \end{table}
+
+\paragraph{Reproducibility of the drivers.}\phantomsection\label{tab:driver_properties}%
+Every verification driver exits with a non-zero status when a criterion fails and writes its QoIs to CSV, and every case has a machine-readable reference file that records its source.
+The drivers of the ring, the Womersley tube, the collapsible channel, the 3-D pressure-pulse tube and the Mok lid-driven cavity also record hashes of the case files and a fingerprint of the solver executable and libraries; all of these except the Mok driver record the OpenFOAM version, and only the Womersley and tube drivers the solids4foam commit.
+No driver records the compiler or its flags, which are given in Table~\ref{tab:provenance}; the per-case properties are in \texttt{driver\_properties.csv}.
