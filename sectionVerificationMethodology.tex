@@ -4,60 +4,63 @@
 % Evidence base: paper-data/benchmark_inventory.md, paper-data/benchmarks.yaml
 % and the verification/ directories of the solids4foam development branch.
 
-Code verification asks whether the discrete equations are solved correctly and whether the discretisation error vanishes at the expected rate; it does not ask whether the governing equations describe a physical system~\citep{Roache1998, Roy2005, Oberkampf2008, Oberkampf2010}. Exact solutions can be manufactured for any set of equations~\citep{Roache2002}; this paper mainly uses exact solutions of physical problems and independent numerical references, and adds one manufactured solution for the coupled problem at finite deformation (Section~\ref{sec:mms_fsi}).
-For a coupled FSI calculation it is useful to think of the difference between a computed quantity $f$ and the exact solution $f_\mathrm{exact}$ of the stated mathematical problem in terms of three dominant sources,
+Code verification asks whether the discrete equations are solved correctly and whether the discretisation error vanishes at the expected rate; it does not ask whether the governing equations describe a physical system~\citep{Roache1998, Roy2005, Oberkampf2008, Oberkampf2010, ASMEVV20}.
+For a coupled FSI calculation, the difference between a computed quantity $f$ and the exact solution $f_\mathrm{exact}$ of the stated mathematical problem is organised by three dominant sources,
 \begin{equation}
 	f - f_\mathrm{exact} \approx \varepsilon_h + \varepsilon_{\Delta t} + \varepsilon_\mathrm{it},
 	\label{eq:error_decomposition}
 \end{equation}
-namely the spatial discretisation error $\varepsilon_h$ (fluid, solid and, in ALE form, the fluid-mesh motion), the temporal discretisation error $\varepsilon_{\Delta t}$, and the iterative error $\varepsilon_\mathrm{it}$ left by incomplete convergence of the interface coupling iterations and of the field solvers within them.
-Equation~\eqref{eq:error_decomposition} is a conceptual decomposition, not an exact additive identity: in a nonlinear coupled calculation the three contributions interact (for example, the coupling iterations converge to a discrete problem whose conditioning depends on $h$ and $\Delta t$), and they can partially cancel.
-Here it serves only to organise the evidence that each source has been controlled.
-A comparison with a benchmark value is informative only if the sources that materially affect the chosen quantity of interest (QoI) are controlled, and only if the error of the benchmark value itself is known to be smaller than the differences being interpreted.
+namely the spatial discretisation error $\varepsilon_h$ (fluid, solid and fluid-mesh motion), the temporal discretisation error $\varepsilon_{\Delta t}$, and the iterative error $\varepsilon_\mathrm{it}$ left by incomplete convergence of the coupling iterations and of the field solvers within them.
+Equation~\eqref{eq:error_decomposition} is a conceptual decomposition, not an additive identity: the contributions interact and can partially cancel.
 
-Three notions are kept separate throughout:
-(i) a \emph{benchmark problem}, i.e.\ a precisely defined initial--boundary-value problem;
-(ii) a \emph{published benchmark value}, i.e.\ a number or curve reported for that problem by one or more groups; and
-(iii) a \emph{trustworthy verification reference}, i.e.\ a value whose own error is known to be small compared with the discretisation errors under study.
-A widely used benchmark problem does not automatically provide a trustworthy benchmark solution: neither (i) nor (ii) implies (iii).
-
-All results were obtained with the partitioned procedures of Section~\ref{sec:numerical_methods}; agreement with experimental data, where it exists (Section~\ref{sec:hessenthaler}), is validation and is never used as evidence of convergence.
+Three notions are kept separate: a \emph{benchmark problem}, a precisely defined initial--boundary-value problem; a \emph{published benchmark value} for it; and a \emph{trustworthy verification reference}, a value whose own error is known to be small compared with the errors under study, for each quantity of interest (QoI) on which a claim is made.
+Neither of the first two implies the third.
+Two uncertainties are also kept apart: the \emph{reference uncertainty}, which belongs to the reference and is recorded in the catalogue (Appendix~\ref{app:reference_values}), and the numerical uncertainty of the \emph{solution under test}, which is estimated from its own refinement studies and reported with each case.
+A difference is attributed to the solution under test only where it exceeds the reference uncertainty.
+Agreement between two codes, however close, is not an uncertainty bound: it can arise from errors common to both or from two unconverged sequences that happen to cross, so uncertainties are assigned only from the convergence evidence of each solution.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Reference-solution hierarchy}\label{sec:ref_hierarchy}
+\subsection{Reference categories}\label{sec:ref_hierarchy}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Each benchmark is assigned one of four reference categories, each identified by a letter and a name (Table~\ref{tab:ref_hierarchy}): category A, exact; category B, independently converged; category C, partly quantified; and category D, unquantified.
-The category describes the reference, not the benchmark problem and not the quality of the present calculations.
+Each reference is assigned one of four categories (Table~\ref{tab:ref_hierarchy}): A, exact; B, independently converged; C, partly quantified; and D, no qualified independent reference.
+The category states how suitable a reference is as a trustworthy verification reference for a given QoI.
+It is not a statement about accuracy alone, about the benchmark problem, or about the present calculations, and is qualified per QoI in the case sections where the QoIs of one problem differ.
+Independence is recorded as a separate attribute: a reference is \emph{independent} if it shares no numerical implementation with the code under test, even when it was computed by the authors of this study, and \emph{same lineage} if it shares discretisation choices or code with it, as do the solutions of earlier versions of the same code family~\citep{Tukovic2018} and the quasi-monolithic solutions~\citep{CardiffBatistic2026QM}.
+A same-lineage reference may have a well-characterised uncertainty, but it cannot expose errors common to the lineage, so it cannot by itself place a QoI above category D.
+Publication status (journal article, preprint, web tables or data computed for this study) is provenance, not a criterion of the category.
 
 \begin{table}[htbp]
 	\centering
 	\small
 	\setlength{\tabcolsep}{4pt}
-	\caption{Reference-solution hierarchy used in this paper. The case assignments are discussed in Section~\ref{sec:benchmark_suite}.}
+	\caption{Reference categories, assigned for the principal QoIs of each case (QoI-specific qualifications in Section~\ref{sec:benchmark_suite}). $^\ast$~Independent reference computed for this study.}
 	\label{tab:ref_hierarchy}
-	\begin{tabular}{p{1.4cm}p{7.0cm}p{5.0cm}}
+	\begin{tabular}{p{1.9cm}p{6.6cm}p{5.0cm}}
 		\toprule
-		Category & Definition & Cases \\
+		Category & Definition & Cases (reference; independence) \\
 		\midrule
-		A & \emph{Exact.} Analytical or semi-analytical solution of the stated continuum problem, with any numerical error of its own (e.g.\ collocation) controlled to near round-off. & ring added-mass problem, Womersley tube, manufactured FSI solution \\
-		B & \emph{Independently converged.} Independently computed numerical solution, by a different code and with its own convergence evidence, either of the same problem or of a problem with a small, explicitly identified model-form difference whose effect on the QoIs is quantified and small compared with the numerical errors of interest. & Turek--Hron FSI1 (Featflow~\citep{FeatflowFSI}, six levels; a solution with an independent solid code, preCICE--CalculiX; and a fully independent SU2--CalculiX solution); Turek--Hron FSI3 (\citet{Failer2020}, six levels); collapsible channel (oomph-lib, beam wall model); Mok lid-driven cavity (Kratos, group-B definition, outlet condition); flexible-bottom cavity (SU2--CalculiX and FEniCSx) \\
-		C & \emph{Partly quantified.} Published or independently computed benchmark value whose own discretisation error is only partly quantified. & Turek--Hron FSI2 (Featflow level 4); beam in cross-flow (\citet{Richter2012}, corrected inflow; independent Kratos check); blob in treacle (Kratos and FEniCSx, not shown asymptotic) \\
-		D & \emph{Unquantified.} No independent reference with quantified error: values digitised from figures, single-mesh, mutually inconsistent, preprint-only, from the same code lineage as the code being verified, or independent but not shown to converge; the evidence is self-convergence and same-lineage comparison. & 3-D pressure-pulse tube (independent Kratos solution on one level), Hessenthaler flap (no independent numerical solution; self-convergence and same-lineage quasi-monolithic solutions) \\
+		{\raggedright A, exact\par} & Closed-form, analytical or semi-analytical solution of the stated continuum problem. Its numerical evaluation error (e.g.\ collocation) is stated and controlled to well below the errors under study; any model-form limit relative to the simulated problem (linearisation, small amplitude, inviscid fluid) is identified and quantified where it matters. & ring added-mass problem and Womersley tube (collocation$^\ast$); manufactured FSI solution (closed form) \\
+		{\raggedright B, independently converged\par} & Independent numerical solution with its own refinement evidence, giving a reference uncertainty under the rules of Section~\ref{sec:convergence_method}, of the same problem or of one whose model-form difference is identified and negligible in the sense defined below. & Turek--Hron FSI1 (Featflow~\citep{FeatflowFSI}, six levels; SU2--CalculiX$^\ast$); Turek--Hron FSI3 (\citet{Failer2020}, six levels); collapsible channel (oomph-lib$^\ast$, beam wall model); Mok lid-driven cavity (Kratos$^\ast$, group-B definition, outlet condition); flexible-bottom cavity (SU2--CalculiX$^\ast$, FEniCSx$^\ast$) \\
+		{\raggedright C, partly quantified\par} & Independent published or computed reference whose discretisation error or model-form difference is only partly quantified: not shown asymptotic, refinement sequence not published, or model-form difference not quantified. & Turek--Hron FSI2 (Featflow level 4); beam in cross-flow (\citet{Richter2012}, corrected inflow; Kratos$^\ast$); blob in treacle (Kratos$^\ast$ and FEniCSx$^\ast$, not shown asymptotic) \\
+		{\raggedright D, no qualified independent reference\par} & No reference that is both independent and of quantified error: the available values are digitised, single-mesh, mutually inconsistent or not shown to converge, or are same lineage. The evidence is self-convergence. & 3-D pressure-pulse tube (digitised, unconverged in time; same lineage; Kratos$^\ast$ on one level); Hessenthaler flap (same-lineage quasi-monolithic solutions only) \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
-Agreement with a category-A reference measures the total error directly, to within the stated limits of the reference itself (for example a linearised, inviscid or small-amplitude limit), which are quantified with each case.
-Agreement with a category-B reference measures it up to the stated reference uncertainty plus any quantified model-form contribution, and is interpreted only where the difference exceeds their sum.
-Agreement with a category-C or D reference is reported, but is not used as evidence of convergence; for these cases the primary evidence is self-convergence, and the comparison is treated as a statement about the published values as much as about the present results.
-References computed with earlier versions of the same code family~\citep{Tukovic2018} are classed as D whatever their resolution, because they share discretisation choices with solids4foam and cannot expose common-mode errors.
+\paragraph{Exact references.}
+Category A separates three properties: the exactness of the solution of the stated problem; the error in evaluating it, such as the collocation error of a semi-analytical solution or the cell-centre evaluation of manufactured sources; and the model-form difference between the stated and the simulated problem, such as a linearised, small-amplitude or inviscid limit.
+Agreement with an exact reference measures the total error of the solution under test up to the last two, which are quantified with each case; a QoI outside the scope of the exact solution, such as the decay of a viscous oscillation compared with an inviscid eigenvalue, is not in category A.
 
-Two further distinctions are maintained.
-First, \emph{self-convergence}, i.e.\ convergence of a sequence of solutions of one code towards its own limit, demonstrates convergence of the numerical sequence and may establish the asymptotic rate, but does not establish that the limiting solution is the correct solution of the intended continuum problem; it is not external verification.
-Second, agreement between two coupling algorithms applied to the same discretisation (e.g.\ IQN-ILS and Robin--Neumann) is an internal consistency check on the iterative error and on the implementation of the coupling, not an independent reference, since both share the discretisation error.
-Where the Robin--Neumann scheme modifies the discrete interface condition~\citep{Tukovic2018b} the two couplings are not expected to agree to the coupling tolerance (Section~\ref{sec:iterative_errors}).
-Self-convergence, agreement with an external reference, and independent verification against a category-A or B reference therefore answer different questions, and are reported separately.
+\paragraph{Model-form differences.}
+A reference may solve a slightly different problem, for example with a beam instead of a continuum wall or a different outlet condition.
+Such a difference is taken as negligible for a QoI if its quantified effect is below the smaller of the reference uncertainty and the difference being interpreted; no universal threshold is used.
+Where the effect is not quantified, the reference cannot exceed category C for that QoI.
+
+\paragraph{What each category supports.}
+A category-B reference measures the error of the solution under test up to the reference uncertainty plus any model-form contribution.
+Agreement with a category-C or D reference is reported but is not evidence of convergence; the primary evidence is then self-convergence, and the comparison says as much about the published values as about the present results.
+Self-convergence can establish the asymptotic rate of one code but not that its limit solves the intended continuum problem, and agreement between two coupling algorithms on the same discretisation is a consistency check on the iterative error, not a reference; where the Robin--Neumann scheme modifies the discrete interface condition~\citep{Tukovic2018b}, it is not expected to agree with IQN-ILS to the coupling tolerance.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Spatial, temporal and iterative convergence}\label{sec:convergence_method}
@@ -65,74 +68,58 @@ Self-convergence, agreement with an external reference, and independent verifica
 
 \paragraph{Refinement studies.}
 Mesh studies refine the fluid and solid meshes together by a constant ratio $r$ (normally $r=2$), with matching interface discretisations.
-Where the time step is reduced in proportion to the cell size (constant Courant number) the study measures the combined space--time error and is labelled ``scaled''; separate time-step studies are performed on a fixed mesh.
-In a mesh study at fixed $\Delta t$ the common time error cancels in successive differences but not in the error against a reference (Section~\ref{sec:womersley}).
+A study that reduces the time step in proportion to the cell size (constant Courant number) measures the combined space--time error and is labelled ``scaled''; it is not presented as separate spatial and temporal verification.
+Separate spatial or temporal orders are claimed only from studies that refine one with the other fixed at a level shown to contribute a small error.
 
 \paragraph{Observed order.}
-For three solutions $f_1$, $f_2$, $f_3$ (fine to coarse) with constant ratio $r$, the observed order is computed from successive differences,
+For three solutions $f_1$, $f_2$, $f_3$ (fine to coarse) with constant ratio $r$, the observed order is
 \begin{equation}
 	p = \frac{\ln\left[(f_3 - f_2)/(f_2 - f_1)\right]}{\ln r},
 	\label{eq:observed_order}
 \end{equation}
 which requires no reference.
-When an exact reference is available, the order of the error itself, $p = \ln(e_2/e_1)/\ln r$ with $e_i = |f_i - f_\mathrm{exact}|$, is also reported.
-For category-B and C references an \emph{apparent} order is sometimes computed with $f_\mathrm{ref}$ in place of $f_\mathrm{exact}$; this is meaningful only while $|f_1 - f_\mathrm{ref}|$ is large compared with the reference uncertainty, and two-level apparent orders are labelled as such.
-Three levels yield a single observed-order estimate, which cannot by itself show that the order is stable.
-The criterion used here is therefore graded: three or more levels with monotonic error reduction and an observed order compatible with the expected asymptotic behaviour (formally two in space and time for the methods used) are taken to provide evidence consistent with entry into the asymptotic range, not to establish it; only where four or more levels are available is it assessed whether the observed order itself is stabilising.
-Orders far above or below the formal value, or non-monotone sequences, indicate a pre-asymptotic regime or competing error sources.
+With an exact reference, the order of the error itself, $p = \ln(e_2/e_1)/\ln r$ with $e_i = |f_i - f_\mathrm{exact}|$, is also reported.
+An apparent order computed with a category-B or C reference is meaningful only while $|f_1 - f_\mathrm{ref}|$ is large compared with the reference uncertainty.
+Three levels with monotone changes and an observed order compatible with the formal value (two in space and time for the methods used) are taken as evidence consistent with the asymptotic range, not as proof of it; whether the order is stabilising can be judged only from four or more levels.
 
-\paragraph{Richardson extrapolation.}
-Where three levels satisfy the criterion above, a Richardson estimate
+\paragraph{Richardson extrapolation and error indicators.}
+Where a sequence meets this criterion, the Richardson estimate~\citep{Richardson1911, Roache1998}
 \begin{equation}
 	f_\mathrm{RE} = f_1 + \frac{f_1 - f_2}{r^{p} - 1}
 	\label{eq:richardson}
 \end{equation}
-is used to estimate the remaining discretisation error of the finest solution~\citep{Richardson1911, Roache1998}, never to promote a non-asymptotic sequence into a converged value.
-Richardson estimates are the primary error measure.
-A grid-convergence index~\citep{Roache1994, Roache1998, Celik2008},
+estimates the remaining discretisation error of the finest solution, and the grid-convergence index~\citep{Roache1994, Roache1998, Celik2008}
 \begin{equation}
 	\mathrm{GCI} = F_s\,\frac{|f_1 - f_2|}{r^{p} - 1}, \qquad F_s = 1.25,
 	\label{eq:gci}
 \end{equation}
-is reported only for self-convergence studies that satisfy the same criterion (here the zero-flow calibration of the Hessenthaler flap and the flexible-bottom cavity). Sequences that do not satisfy this criterion are labelled by one further test: whether four or more levels are monotone with an observed order that is stable but below the formal value.
-If they are (here Turek--Hron FSI1), the Richardson value computed with the observed order and the GCI of the finest level are reported as \emph{conditional} indicators, conditional on that order persisting; the GCI is centred on the finest-level value. Three levels that satisfy the criterion, but whose temporal and iterative errors were measured on the coarsest level only (here the $u_x$ mean and the drag amplitude of Turek--Hron FSI2), are reported in the same way.
-If they are not (here the monotone QoIs of Turek--Hron FSI3), a GCI computed with the observed order is reported as a \emph{provisional} indicator, and any value computed with an assumed order is labelled as such.
-Neither a conditional nor a provisional indicator is a bound or a confidence interval (for uncertainty estimates from data outside the asymptotic range, see~\citet{Eca2014}).
+centred on $f_1$, is reported as its uncertainty indicator.
+The same rules apply to the solution under test and to independent reference sequences; sequences that do not meet the criterion are labelled.
+If four or more levels are monotone with a stable order below the formal value, Equations~\eqref{eq:richardson} and~\eqref{eq:gci} with the observed order give a \emph{conditional} indicator, conditional on that order persisting; an estimate whose temporal or iterative error was checked only on coarser levels is conditional in the same way.
+Otherwise a GCI computed with the observed order is a \emph{provisional} indicator, and a value computed with an assumed order is labelled with that order; an observed order far above the formal value makes the GCI small by construction, not because the error is small.
+A non-asymptotic sequence is not extrapolated to a limit: its last change and the direction of convergence are reported instead.
+Neither a conditional nor a provisional indicator is a bound or a confidence interval~\citep{Eca2014}, and where no evidence exists for an error source its contribution is stated as unknown rather than estimated.
 
 \paragraph{Iterative and coupling errors.}
-Interface iterations at each time step are stopped when a coupling residual falls below a tolerance, and the field solvers have their own tolerances; in unsteady simulations both add iterative errors that accumulate over the time steps~\citep{Eca2019}.
-The resulting iterative error must be small compared with the discretisation error being measured, otherwise a refinement study converges towards a tolerance floor rather than to the continuum solution.
-The direct test is a tolerance sweep at fixed discretisation; the indirect test is a comparison of two coupling algorithms.
-Only a minority of the present cases contain a systematic tolerance sweep (Section~\ref{sec:iterative_errors}).
-The meaning of the tolerance depends on the convergence test.
-A test that can be met by a measure normalised by the \emph{total} interface displacement, such as the either-measure test $\min(r_1, r_2)$ of Eq.~\eqref{eq:coupling_residuals}, does not bound the reduction of the interface residual within a step; in slowly varying phases it can accept steps that are far from converged, and the resulting error accumulates over many steps.
-A steadiness or periodicity check on a QoI cannot detect such an accumulated error, since the solution can be steady, or drift slowly, at the wrong value (Section~\ref{sec:iterative_errors}).
-We therefore recommend that verification runs use the all-measure test ($\max(r_1, r_2)$; Section~\ref{sec:coupling_algorithms}), record the residuals at acceptance, and are not restarted from states computed with a weaker test, since these retain their history.
-The four-level Turek--Hron FSI1 study (Section~\ref{sec:fsi1}), the Turek--Hron FSI3 sequence with its tolerance, time-step and Robin--Neumann checks on L1 (Section~\ref{sec:fsi23}), the Turek--Hron FSI2 sequence (Section~\ref{sec:fsi2}), the flexible-bottom cavity (Section~\ref{sec:cavity}), the beam in cross-flow (Section~\ref{sec:beam}) and the Hessenthaler flap (Section~\ref{sec:hessenthaler}) use the all-measure test, as do the tolerance sweeps of the ring added-mass problem and the collapsible channel (Section~\ref{sec:iterative_errors}) and the coupling-test and relaxed outer-corrector runs of the Mok lid-driven cavity (Section~\ref{sec:mok}); the other studies of Section~\ref{sec:benchmark_suite}, including the manufactured solution, use the either-measure test.
-An audit of the solver logs of the studies with the either-measure test found steps accepted with $r_1$ above the tolerance in every audited benchmark: in a large fraction of the steps of the transient cases, and, in steady problems, with no reduction of the interface mismatch within the step (details in Appendix~\ref{app:lessons}).
-For these studies the coupling tolerance is therefore not a bound on the iterative error; the iterative error is estimated from the tolerance sweeps with the all-measure test at fixed discretisation (Section~\ref{sec:iterative_errors}), and the coupling-algorithm comparisons reported with each case are a consistency check, not a bound.
+Coupling and field-solver iterative errors accumulate over the time steps~\citep{Eca2019} and must be small compared with the discretisation error being measured, otherwise a refinement study converges towards a tolerance floor; the direct test is a tolerance sweep at fixed discretisation.
+The meaning of a tolerance depends on the convergence test.
+The either-measure test $\min(r_1, r_2)$ of Eq.~\eqref{eq:coupling_residuals}, which can be met by a measure normalised by the \emph{total} interface displacement, does not bound the reduction of the interface residual within a step: in slowly varying phases it can accept steps that are far from converged, and a steadiness or periodicity check on a QoI cannot detect the accumulated error, since the solution can be steady at the wrong value.
+Verification runs should therefore use the all-measure test $\max(r_1, r_2)$ (Section~\ref{sec:coupling_algorithms}), record the residuals at acceptance and not restart from states computed with a weaker test; the all-measure test alone does not show that the iterative error is negligible, which requires a tolerance sweep.
+The Turek--Hron FSI1, FSI2 and FSI3 sequences (with the FSI3 checks on L1), the flexible-bottom cavity, the beam in cross-flow, the Hessenthaler flap, the tolerance sweeps of the ring and the collapsible channel and the coupling-test and relaxed runs of the Mok cavity use the all-measure test; the other studies, including the manufactured solution, use the either-measure test.
+An audit of the solver logs of these studies found steps accepted with $r_1$ above the tolerance in every audited benchmark (Appendix~\ref{app:lessons}); for them the iterative error is estimated from the all-measure tolerance sweeps at fixed discretisation (Section~\ref{sec:iterative_errors}), not from the coupling tolerance.
 
 \paragraph{Code, build and platform.}
-The code being verified is the compiled executable, not the source alone.
-The compiler, its optimisation level, the OpenFOAM release and the platform are therefore part of the verification configuration and are recorded with each result.
-Replicating a calculation on a second platform or build is inexpensive and can expose defects that no refinement study on one platform reveals (Appendix~\ref{app:lessons}).
-A symmetry that the discrete problem should preserve, or invariance to the domain decomposition, is a similarly cheap check on the interface transfer.
+The code under test is the compiled executable, so the compiler, optimisation level, OpenFOAM release and platform are recorded with each result (Appendix~\ref{app:provenance}, Table~\ref{tab:provenance}); replication on a second platform and checks of symmetry or decomposition invariance are inexpensive and can expose defects that no refinement study reveals (Appendix~\ref{app:lessons}).
 
 \paragraph{Proportionate control of error sources.}
-Verification is not treated as a fixed matrix of studies.
-The requirement applied is that, for each benchmark and each QoI on which a claim is made, the error sources that materially affect that QoI are shown to be controlled below the uncertainty relevant to the claim.
-Different benchmarks therefore emphasise different studies: a free-vibration frequency is dominated by the time-integration phase error, a near-body integrated force by spatial resolution, and a self-excited lift amplitude also by the coupling tolerance.
+Verification is not a fixed matrix of studies: for each QoI on which a claim is made, the error sources that materially affect it must be shown to be controlled below the uncertainty relevant to the claim.
+Different benchmarks therefore emphasise different studies: a free-vibration frequency is dominated by the phase error of the time integration, a near-body integrated force by spatial resolution, and a self-excited lift amplitude also by the coupling tolerance.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Quantities of interest and error measures}\label{sec:qoi}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Each benchmark is assessed through a small set of unambiguously defined QoIs: point displacements, integrated interface forces, frequencies and, for the analytical references, complex amplitudes (amplitude and phase) and the complex wave number.
-Displacement-, force- and phase-type QoIs are reported separately because they need not converge at the same rate (Section~\ref{sec:qoi_dependence}).
-
+The QoIs are point displacements, integrated interface forces, frequencies and, for the analytical references, complex amplitudes and the complex wave number; displacement-, force- and phase-type QoIs need not converge at the same rate (Section~\ref{sec:qoi_dependence}).
 Errors are relative, $(f - f_\mathrm{ref})/|f_\mathrm{ref}|$, or normalised by a characteristic amplitude where the reference is near zero; phase errors are in radians; digitised curves carry their stated extraction uncertainty.
-Periodic statistics are taken over complete periods after the start-up transient, with the period-to-period change checked to be small compared with the reported errors: forced responses through the complex Fourier coefficient at the forcing frequency, self-excited oscillations through the benchmark mean, $(\max+\min)/2$ over the window, the amplitude (half the mean peak-to-peak range) and the frequency~\citep{Turek2006} (a time mean, where used, is named as such), and free vibrations through zero-crossing frequencies.
-Transient problems are compared on characteristic events (first trough, wavefront arrival) as well as full histories.
-The drivers and reference files that produce these quantities are described in Section~\ref{sec:infrastructure}.
-\paragraph{Provenance.}
-The solids4foam commit, OpenFOAM release, compiler and platform of every result are recorded in Appendix~\ref{app:provenance} (Table~\ref{tab:provenance}).
+Periodic statistics are taken over complete periods after the start-up transient, with the period-to-period change checked to be small compared with the reported errors: forced responses through the complex Fourier coefficient at the forcing frequency, self-excited oscillations through the benchmark mean, $(\max+\min)/2$, the amplitude (half the mean peak-to-peak range) and the frequency~\citep{Turek2006}, and free vibrations through zero-crossing frequencies; a time mean, where used, is named as such.
+Transient problems are compared on characteristic events (first trough, wavefront arrival) and full histories, and the drivers that compute the QoIs are described in Section~\ref{sec:infrastructure}.
