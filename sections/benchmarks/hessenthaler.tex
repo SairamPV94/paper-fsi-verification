@@ -6,7 +6,7 @@
 	\centering
 	% Source: paper-data/hessenthaler_geometry_figure/fig.py (see its README.md).
 	\includegraphics{figures/hessenthaler-geometry}
-	\caption{Hessenthaler flap, Phase I: (a) the flow domain on the mid-plane $x = 0$ (dimensions in mm; inlet centres at $y = \pm27.15\,\mathrm{mm}$), with the flap clamped where the two inlet pipes join the outlet pipe; gravity acts in $-y$. (b) The L2 fluid mesh ($3.1\times10^{5}$ cells) on a plane $0.3\,\mathrm{mm}$ from the mid-plane, with the undeformed flap and the deformed flap centreline measured by MRI in the Phase I experiment~\citep{Hessenthaler2017a}, not computed. The refinement boxes above the flap cover the region swept by the flap and the path of its tip.}
+	\caption{Hessenthaler flap, Phase I: (a) the flow domain on the mid-plane $x = 0$ (dimensions in mm; inlet centres at $y = \pm27.15\,\mathrm{mm}$), with the flap clamped where the two inlet pipes join the outlet pipe; gravity acts in $-y$. (b) The L2 fluid mesh ($3.1\times10^{5}$ cells) on a plane $0.3\,\mathrm{mm}$ from the mid-plane, with the undeformed flap and the measured (MRI) deformed centreline~\citep{Hessenthaler2017a}; refinement boxes cover the region swept by the flap and the path of its tip.}
 	\label{fig:hessenthaler_geom}
 \end{figure}
 
@@ -14,26 +14,26 @@
 	\centering
 	% Source: paper-data/hessenthaler_figure/ (extract.py, render.py, fig.py; see its README.md).
 	\includegraphics{figures/hessenthaler-3d}
-	\caption{Hessenthaler flap, Phase I: perspective view of the flow domain and the partitioned L2 solution at $t = 45\,\mathrm{s}$. The half of the domain behind the mid-plane is shaded and the near half is drawn translucent, with rings every $20\,\mathrm{mm}$; the outlet pipe is cut at $z = 185\,\mathrm{mm}$. The mid-plane $x = 0$ is coloured by the fluid speed $|\mathbf{u}|$; the deformed flap is shown with the undeformed flap behind it. Deformation is to scale.}
+	\caption{Hessenthaler flap, Phase I: partitioned L2 solution at $t = 45\,\mathrm{s}$: fluid speed $|\mathbf{u}|$ on the mid-plane $x = 0$, near half of the domain translucent (rings every $20\,\mathrm{mm}$), outlet pipe cut at $z = 185\,\mathrm{mm}$; deformed flap, to scale, in front of the undeformed flap.}
 	\label{fig:hessenthaler_3d}
 \end{figure}
 
 \paragraph{Problem and purpose.}
-The benchmark of Hessenthaler et al.~\citep{Hessenthaler2017a,Hessenthaler2017b}, a silicone flap in a flow phantom with phase-contrast magnetic resonance imaging (MRI) measurements, is the only problem of the suite with a complex three-dimensional geometry (Figs.~\ref{fig:hessenthaler_geom} and~\ref{fig:hessenthaler_3d}); it has also been simulated with an immersed-boundary method~\citep{Kolahdouz2023}.
+The benchmark of Hessenthaler et al.~\citep{Hessenthaler2017a,Hessenthaler2017b}, a silicone flap in a flow phantom measured by phase-contrast magnetic resonance imaging (MRI), is the only problem of the suite with a complex three-dimensional geometry (Figs.~\ref{fig:hessenthaler_geom} and~\ref{fig:hessenthaler_3d}); it has also been simulated with an immersed-boundary method~\citep{Kolahdouz2023}.
 It tests large deformation under buoyancy and flow, a non-conformal interface on unstructured meshes, and the iterative error at a steady state.
-Its two uses are kept apart: a mesh-sensitivity study of one fixed mathematical model of the Phase-I steady state (verification), and a comparison with the measurements (validation).
+Its two uses are kept apart: a mesh-sensitivity study of one fixed model of the Phase-I steady state (verification), and a comparison with the measurements (validation).
 
-A silicone flap of $11 \times 2 \times 65\,\mathrm{mm}$ is clamped to the wall where two inlet pipes (diameter $21.9\,\mathrm{mm}$, centres at $y = \pm27.15\,\mathrm{mm}$) join an outlet pipe of diameter $76.2\,\mathrm{mm}$; the flow domain is the published surface~\citep{Hessenthaler2017a}, with the outlet pipe extended by $250\,\mathrm{mm}$.
-The fluid is an aqueous glycerol solution ($\rho_F = 1163.3\,\mathrm{kg/m^3}$, $\mu_F = 12.50\,\mathrm{mPa\,s}$), entering both inlets with parabolic profiles of peak $630$ (upper) and $615\,\mathrm{mm/s}$ (lower), $Re = 1284$ based on the inlet-pipe diameter and the upper peak velocity.
+A flap of $11 \times 2 \times 65\,\mathrm{mm}$ is clamped where two inlet pipes (diameter $21.9\,\mathrm{mm}$) join an outlet pipe of diameter $76.2\,\mathrm{mm}$; the flow domain is the published surface~\citep{Hessenthaler2017a}, with the outlet pipe extended by $250\,\mathrm{mm}$.
+The fluid, an aqueous glycerol solution ($\rho_F = 1163.3\,\mathrm{kg/m^3}$, $\mu_F = 12.50\,\mathrm{mPa\,s}$), enters with parabolic profiles of peak $630$ (upper) and $615\,\mathrm{mm/s}$ (lower inlet), $Re = 1284$ based on the inlet diameter and the upper peak.
 The flap ($\rho_S = 1058.3\,\mathrm{kg/m^3}$) is about $9\%$ lighter than the fluid; buoyancy alone lifts its tip by $29.50\,\mathrm{mm}$, and the steady flow pushes it back to a measured $16.41\,\mathrm{mm}$.
-As in~\citep{Hessenthaler2017b}, the fluid is solved without gravity, and buoyancy is applied to the solid as the net body force $(\rho_S - \rho_F)\,\mathbf{g}/\rho_S$. The inflow and the body force are ramped in together over the first $0.5\,\mathrm{s}$ with $3s^2 - 2s^3$, $s = t/0.5\,\mathrm{s}$.
+As in~\citep{Hessenthaler2017b}, the fluid is solved without gravity and buoyancy is applied to the solid as the net body force $(\rho_S - \rho_F)\,\mathbf{g}/\rho_S$; the inflow and the body force are ramped in together over $0.5\,\mathrm{s}$ with $3s^2 - 2s^3$, $s = t/0.5\,\mathrm{s}$.
 The outlet has a fixed pressure and the backflow-stabilised traction $\boldsymbol{\sigma}\mathbf{n} = \beta \rho_F \min(\mathbf{u}\cdot\mathbf{n}, 0)\,\mathbf{u}$ with $\beta = 0.2$~\citep{Hessenthaler2017b,EsmailyMoghadam2011}.
 The flap is neo-Hookean ($\nu_S = 0.45$) with $\mu^* = 64.2\,\mathrm{kPa}$, the continuum limit of a zero-flow calibration against the measured buoyant deflection on four nested solid meshes ($63.95\,\mathrm{kPa}$, GCI $0.7\%$); $\mu^*$ is not recalibrated per mesh, which would change the problem under refinement.
 The QoI is the steady vertical tip deflection $u_y$, averaged over $t = 40$--$45\,\mathrm{s}$.
 
-The fluid meshes L1--L3 are non-nested octree meshes generated with cfMesh~\citep{Juretic2015cfMesh}, refined around the flap and over the path of its tip (Table~\ref{tab:hessenthaler_meshes}, Fig.~\ref{fig:hessenthaler_geom}b); the solid mesh ($12 \times 8 \times 65$ hexahedra, total Lagrangian) is the same for every level.
-The fluid uses $\Delta t = 0.002\,\mathrm{s}$ and convection by a blend of $75\%$ linear and $25\%$ linear-upwind interpolation (first-order upwind lowers the tip deflection by $17\%$; Appendix~\ref{app:lessons}); the coupling is IQN-ILS with AMI transfer and the all-measure test at $10^{-4}$, with at most 60 iterations per step.
-The primary solutions use the acceleration-only interface pressure condition (Section~\ref{sec:coupling_algorithms}), whose viscous term was not computed for this case; a zero normal gradient is a sensitivity check.
+The fluid meshes L1--L3 are non-nested cfMesh octree meshes~\citep{Juretic2015cfMesh} refined around the flap and the path of its tip (Table~\ref{tab:hessenthaler_meshes}, Fig.~\ref{fig:hessenthaler_geom}b); the solid mesh ($12 \times 8 \times 65$ hexahedra, total Lagrangian) is the same on every level.
+The fluid uses $\Delta t = 0.002\,\mathrm{s}$ and a blend of $75\%$ linear and $25\%$ linear-upwind convection (first-order upwind lowers the tip deflection by $17\%$); the coupling is IQN-ILS with AMI transfer and the all-measure test at $10^{-4}$, with at most 60 iterations per step.
+The primary solutions use the acceleration-only interface pressure condition (Section~\ref{sec:coupling_algorithms}), whose viscous term was not computed here; a zero normal gradient is a sensitivity check.
 
 \begin{table}[htbp]
 	\centering
@@ -52,14 +52,14 @@ The primary solutions use the acceleration-only interface pressure condition (Se
 \end{table}
 
 \paragraph{Reference solution.}
-No independent numerical solution exists, so the reference is categorised as D and the verification evidence is self-convergence. Quasi-monolithic solutions on the same meshes~\citep{CardiffBatistic2026QM} share the fluid discretisation and code lineage; their tip deflection also increases with refinement, and lies within $0.5\%$ of ours on L3, a consistency check rather than a reference.
+No independent numerical solution exists, so the reference is categorised as D. Quasi-monolithic solutions on the same meshes~\citep{CardiffBatistic2026QM}, of the same lineage, also increase with refinement and lie within $0.5\%$ of ours on L3, a consistency check rather than a reference.
 
 \paragraph{Verification results.}
 \begin{table}[htbp]
 	\centering
 	\small
 	\setlength{\tabcolsep}{4pt}
-	\caption{Hessenthaler flap: tip deflection $u_y$ (mm, mean over $t = 40$--$45\,\mathrm{s}$) of the partitioned solutions with the acceleration and the zero-gradient interface pressure conditions, their difference, and IQN-ILS coupling iterations per step over the same window. Changes between meshes in the last two rows. ${}^{\ddagger}$With the iteration limit of 60 reached in many steps once the flap is steady (see text). Source: \texttt{paper-data/hessenthaler\_rF/}.}
+	\caption{Hessenthaler flap: tip deflection $u_y$ (mm, mean over $t = 40$--$45\,\mathrm{s}$) of the partitioned solutions with the acceleration and the zero-gradient interface pressure conditions, their difference, and IQN-ILS coupling iterations per step over the same window. Last two rows: changes between meshes. ${}^{\ddagger}$Iteration limit reached in many steps (see text). Source: \texttt{paper-data/hessenthaler\_rF/}.}
 	\label{tab:hessenthaler_results}
 	\begin{tabular}{lrrrrr}
 		\toprule
@@ -76,20 +76,20 @@ No independent numerical solution exists, so the reference is categorised as D a
 		\bottomrule
 	\end{tabular}
 \end{table}
-The tip deflection increases by $1.8\%$ and then $1.0\%$ with the acceleration condition, and by $2.2\%$ and $0.4\%$ with the zero gradient; the two conditions differ by $0.3$--$0.7\%$ on L1 and L2 and agree on L3 (Table~\ref{tab:hessenthaler_results}).
-On L1 and L2 the tip wanders slowly, by $0.1$--$0.2\,\mathrm{mm}$ peak to peak, which makes their window means uncertain by about as much as the second change; only L3 settles.
-No observed order, Richardson value or GCI is therefore given. What can be claimed is a three-level mesh sensitivity: the L3 tip deflection is $16.73\,\mathrm{mm}$ with either condition, with a last change under refinement of $1.0\%$ or less, but not an error bound.
-The solid mesh adds an error of similar size: in a coupled solid-refinement study on a different fluid mesh, three nested solid meshes converge at an observed order of $2.2$ to a tip deflection $0.75\%$ above that on the mesh used here (\texttt{paper-data/hessenthaler\_phaseI\_verification.md}).
-On L3, many steps reach the iteration limit with the residual measure $r_1$ stalled (median $2$--$3\times10^{-4}$, maximum $1.8\times10^{-3}$), while the tip varies by less than $10^{-3}\,\mathrm{mm}$ over the window and $r_2 \approx 3\times10^{-12}$ (maximum $6\times10^{-11}$); a purely relative measure cannot be met at a steady state (Appendix~\ref{app:lessons}).
-The L3 value is given in Table~\ref{tab:refvals_other} (Appendix~\ref{app:reference_values}).
+The tip deflection increases with refinement, by $1.8\%$ and $1.0\%$ (acceleration) and $2.2\%$ and $0.4\%$ (zero gradient), and the two conditions, $0.3$--$0.7\%$ apart on L1 and L2, agree on L3 (Table~\ref{tab:hessenthaler_results}).
+On L1 and L2 the tip wanders slowly, by $0.1$--$0.2\,\mathrm{mm}$ peak to peak, so their window means are uncertain by about as much as the second change; only L3 settles.
+No observed order, Richardson value or GCI is therefore given: the result is a three-level mesh sensitivity, $16.73\,\mathrm{mm}$ on L3 with a last change of $1.0\%$ or less, not an error bound.
+The solid mesh adds an error of similar size: on a different fluid mesh, three nested solid meshes converge at an observed order of $2.2$ to a tip deflection $0.75\%$ above that on the mesh used here (\texttt{paper-data/hessenthaler\_phaseI\_verification.md}).
+On L3, many steps reach the iteration limit with the residual measure $r_1$ stalled (median $2$--$3\times10^{-4}$, maximum $1.8\times10^{-3}$), while the tip varies by less than $10^{-3}\,\mathrm{mm}$ over the window and $r_2 \approx 3\times10^{-12}$ (maximum $6\times10^{-11}$): a purely relative measure cannot be met at a steady state (Appendix~\ref{app:lessons}).
 
 \paragraph{Comparison with measurements (validation).}
-Separately from the verification, the solutions are compared with the measured tip deflection, the deformed centreline and the velocities on the planes $z = 10$ and $30\,\mathrm{mm}$~\citep{Hessenthaler2017a} (Table~\ref{tab:hessenthaler_validation}).
-The centreline deviation is the root mean square, over the 59 points of the MRI centreline, of the difference in $y$ between the computed centreline, averaged over $t = 40$--$45\,\mathrm{s}$, and the measured one; the velocity difference is the magnitude of the difference between the computed and measured velocity in each MRI voxel of the two planes, averaged over the voxels and divided by $630\,\mathrm{mm/s}$, with the computed velocity averaged over the voxel and the same window.
+Separately, the solutions are compared with the measured tip deflection, deformed centreline and velocities on the planes $z = 10$ and $30\,\mathrm{mm}$~\citep{Hessenthaler2017a} (Table~\ref{tab:hessenthaler_validation}).
+The centreline deviation is the root mean square difference in $y$ over the 59 points of the MRI centreline; the velocity difference is the magnitude of the computed-minus-measured velocity in each MRI voxel of the two planes, averaged over the voxels and divided by $630\,\mathrm{mm/s}$; computed values are averaged over $t = 40$--$45\,\mathrm{s}$ (and, for velocity, over the voxel).
 
 \begin{table}[htbp]
 	\centering
 	\small
+	\caption{Hessenthaler flap: comparison with the measurements~\citep{Hessenthaler2017a} for the acceleration (acc.) and zero-gradient (z.g.) interface pressure conditions: computed minus measured tip deflection ($16.41\,\mathrm{mm}$), root mean square centreline deviation, and mean velocity difference normalised by $630\,\mathrm{mm/s}$, averaged over $t = 40$--$45\,\mathrm{s}$.}
 	\label{tab:hessenthaler_validation}
 	\begin{tabular}{llrrr}
 		\toprule
@@ -105,9 +105,9 @@ The centreline deviation is the root mean square, over the 59 points of the MRI 
 	\end{tabular}
 \end{table}
 
-Refinement moves the computed tip from below the measurement on L1 to above it on L2 and L3. On L3 the velocity difference, largest at the jet cores, changes by at most $0.3\%$ between meshes. The remaining tip discrepancy on L3, $2\%$ of the measured value, is about twice the last mesh change, and no experimental uncertainty is available, so it can be neither attributed to the model nor judged.
+Refinement moves the computed tip from below the measurement on L1 to above it on L2 and L3, while the velocity difference, largest at the jet cores, changes by at most $0.3\%$ between meshes. The remaining tip discrepancy on L3, $2\%$ of the measured value, is about twice the last mesh change, and without an experimental uncertainty it can be neither attributed to the model nor judged.
 
 \paragraph{Key findings.}
-For a complex three-dimensional geometry, three affordable non-nested meshes, of which the finest takes about two days of a 48-core node per run (Table~\ref{tab:cost}, Appendix~\ref{app:provenance}), give a mesh sensitivity, not an error estimate.
+For a complex three-dimensional geometry, three affordable non-nested meshes (the finest about two days of a 48-core node per run; Table~\ref{tab:cost}) give a mesh sensitivity, not an error estimate.
 A validation statement made on one mesh would credit the model with an accuracy that belongs to the discretisation error: here the model--experiment difference changes sign under refinement.
-A steady state exposes the limits of a coupling test: a purely relative residual measure cannot be met once the step is converged (Appendix~\ref{app:lessons}).
+At a steady state a purely relative residual measure cannot be met.

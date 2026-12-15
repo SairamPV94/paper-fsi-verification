@@ -31,7 +31,7 @@ For the results whose commit is marked as an upper bound the working tree of the
 	\renewcommand{\arraystretch}{1.0}
 	\caption{Configuration and provenance of the reported results; abbreviations are defined in the text of Appendix~\ref{app:provenance}.}
 	\label{tab:provenance}
-	\begin{tabular}{@{}J{2.3cm}J{0.35cm}J{3.1cm}J{1.3cm}J{3.0cm}J{2.25cm}J{4.2cm}J{2.3cm}@{}}
+	\begin{tabular}{@{}J{2.3cm}J{0.42cm}J{3.05cm}J{1.3cm}J{3.0cm}J{2.25cm}J{4.2cm}J{2.3cm}@{}}
 		\toprule
 		Case / sequence & Cl. & solids4foam commit; OpenFOAM; build & Interface $p$ & Coupling; test; $\epsilon$; limit & Fluid / solid tolerance & Fixes absent; covering check & Released set-up \\
 		\midrule
@@ -85,6 +85,33 @@ Table~\ref{tab:cost} summarises the cost of the studies (Section~\ref{sec:cost})
 		Beam in cross-flow & L4: $\approx45$ node-hours (128 cores) & $\approx2.0\times10^{4}$ core-hours \\
 		Blob in treacle & L4: 1.4\,h on 4 ranks (all levels) & $\approx12$ core-hours \\
 		Hessenthaler flap & L3: 37--54\,h on 48 ranks & $\approx5\times10^{3}$ core-hours \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Coupling-tolerance sweeps.}
+Table~\ref{tab:tol_sweeps} gives the two coupling-tolerance sweeps with the all-measure test at fixed discretisation on which Section~\ref{sec:iterative_errors} draws.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Coupling-tolerance sweeps with the all-measure test (RN: Robin--Neumann) at fixed discretisation. Ring added-mass problem: strong level, L2, 100 steps per period, standard solid; wet/dry frequency-ratio error against the exact value; both couplings with the full interface pressure condition~\eqref{eq:interface_pressure} (Section~\ref{sec:coupling_algorithms}) and the same dry-ring reference. Collapsible channel: fluid level L3, solid $160\times8$ (high order), $\Delta t = 1/160\,\mathrm{s}$; maximum wall-midpoint error against the oomph-lib reference at its tutorial resolution (percent of the peak). Robin--Neumann pressure and flux tolerances scale with the displacement tolerance. Source: \texttt{paper-data/tolerance\_sweeps/}.}
+	\label{tab:tol_sweeps}
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{llrrr}
+		\toprule
+		Quantity & Tol. & IQN-ILS & RN & Iter./step (IQN-ILS / RN) \\
+		\midrule
+		ring: ratio error (\%) & $10^{-4}$ & $-0.00884$ & $-0.00947$ & 4.7 / 2.3 \\
+		 & $10^{-5}$ & $-0.00886$ & $-0.00852$ & 5.0 / 3.8 \\
+		 & $10^{-6}$ & $-0.00886$ & $-0.00849$ & 5.3 / 11.9 \\
+		 & $10^{-7}$ & $-0.00886$ & $-0.00849$ & 6.0 / 17.8 \\
+		 & $10^{-8}$ & $-0.00886$ & $-0.00849$ & 7.1 / 23.5 \\
+		\midrule
+		collapsible: max error (\%) & $10^{-3}$ & failed & $0.574$ & -- / 16.3 \\
+		 & $10^{-4}$ & failed & $0.522$ & -- / 27.9 \\
+		 & $10^{-5}$ & failed & $0.520$ & -- / 42.7 \\
+		 & $10^{-6}$ & failed & failed & -- / -- \\
 		\bottomrule
 	\end{tabular}
 \end{table}
