@@ -17,7 +17,7 @@ Each row is one quantity of interest (QoI) of one case. Columns:
 | `finest_value` | our value on that level |
 | `extrapolated_value` | Richardson value, where the rules of Section 4.2 of the paper allow one |
 | `uncertainty`, `uncertainty_type` | GCI (labelled conditional or provisional where so in the paper), finest-level error against an exact reference, a last change, or a difference from the reference |
-| `reference_value`, `reference_source`, `reference_category` | the reference and its category (A exact, B independently converged, C partly quantified, D unquantified; Table 1 of the paper) |
+| `reference_value`, `reference_source`, `reference_category` | the reference and its category (A exact, B independently converged, C partly quantified, D no qualified independent reference; Table 1 of the paper) |
 | `status` | `final`, or `pending` where the result is being recomputed |
 | `paper_table`, `source` | the appendix table and the table, section or paper-data file the value is taken from |
 
@@ -33,17 +33,24 @@ pressure condition (acceleration, viscous and body-force terms, mean removed in 
 enclosed fluid), `../ring_added_mass_mwp/ringAddedMass_results.csv` (L3 = mesh
 factor 4, 100 steps per period, high-order solid).
 
-No value is pending. The Turek-Hron FSI2 values are those of L3 of the Gmsh family over the
+The Turek-Hron FSI1 and FSI3 values are pending reruns with the interface-face viscous term. The Turek-Hron FSI2 values are those of L3 of the Gmsh family over the
 last five full periods before t = 16 s, with conditional Richardson values for the u_x mean and
 the drag amplitude
 (`../hronturek_fsi2_gmsh/`, Table `tab:hronturek_fsi2`). The cavity reference is the SU2-CalculiX limit
 (`../cavity_su2_calculix/`), with the FEniCSx limit as the second independent solution
 (category B).
 
-The partitioned manufactured-solution errors (Aitken, Robin-Neumann) are the final
-results of `../mms_fsi/results/partitioned_final/` (Table `tab:mms_fsi`); the
-Robin-Neumann values are those with the full interface pressure condition
-(`robin_full_visc_*`).
+The partitioned manufactured-solution errors are those of the sin^4 variant at n = 128
+(Table `tab:mms_fsi`): Aitken from `../mms_fsi/study_2026-12/results/errors.csv`, and
+Robin-Neumann with the full interface pressure condition, its viscous term evaluated at the
+interface faces (solids4foam PR #860). The cavity, blob, Mok, Womersley and Robin-Neumann
+manufactured-solution values come from reruns with that build; their raw data are still to be
+added to paper-data.
+
+The Mok reference is category C: the Kratos solution (openings fixed; 32^2, 64^2, 128^2 at
+dt = 0.0125 s) differs from solids4foam by up to 2.3% once the outlets are matched, more than
+the last mesh changes of either code. The peak is the Kratos 128^2 value (not extrapolated),
+the trough a Richardson value and the mean a provisional Richardson value.
 
 The exact fields of the manufactured solution are not tabulated: they are evaluated
 by `../mms_fsi/derive/generated/mmsFsiExact.H` (Appendix C of the paper).

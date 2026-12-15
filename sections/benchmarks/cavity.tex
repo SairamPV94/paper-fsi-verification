@@ -16,8 +16,8 @@ The inflow is a parabolic profile with a peak of $1.5\,\mathrm{m/s}$ (mean $1\,\
 The plate is St Venant--Kirchhoff ($E_S = 500\,\mathrm{Pa}$, $\nu_S = 0.4$, $\rho_S = 1000\,\mathrm{kg/m^3}$) in plane strain.
 The QoIs are the steady vertical displacement $u_y$ of point A, at mid-span on the top (wetted) surface of the plate, as in~\citet{Tukovic2018}, and the steady vertical force $F_y$ on the plate, per metre depth. The through-thickness position matters: the mid-thickness value of $u_y$ differs from the top-surface value by $0.5\%$.
 
-Four uniformly refined levels, L1--L4 ($\Delta x = 0.1$, $0.05$, $0.025$ and $0.0125\,\mathrm{m}$), are computed with solids4foam (partitioned, Aitken relaxation, all-measure coupling test), with the pseudo-time step halved with the mesh spacing ($\Delta t = 0.5$ to $0.0625\,\mathrm{s}$), at most 20 coupling iterations per step (40 on L4) and fluid linear-solver tolerances of $10^{-6}$ ($10^{-8}$ on L4).
-The face flux in the continuity equation is interpolated with skew correction, since the fluid cells near the clamped ends of the plate are strongly skewed by the deformation.
+Four uniformly refined levels, L1--L4 ($\Delta x = 0.1$, $0.05$, $0.025$ and $0.0125\,\mathrm{m}$), are computed with solids4foam (partitioned, Aitken relaxation, all-measure coupling test at $10^{-5}$ with an absolute floor of $10^{-10}\,\mathrm{m}$, full interface pressure condition~\eqref{eq:interface_pressure}), with the pseudo-time step halved with the mesh spacing ($\Delta t = 0.5$ to $0.0625\,\mathrm{s}$), at most 20 coupling iterations per step (40 on L4) and fluid linear-solver tolerances of $10^{-6}$ ($10^{-8}$ on L4).
+The face flux in the continuity equation is interpolated with skew correction, since the fluid cells near the clamped ends of the plate are strongly skewed by the deformation, and the deformed area of the plate's traction boundary is evaluated at the face.
 
 \paragraph{Reference solution.}
 The published values of~\citet{Tukovic2018} come from an earlier version of the same code family and are read from a figure, so they are not used as the reference (see Key findings).
@@ -26,14 +26,17 @@ It was computed blind: its values were posted before any reference value or soli
 It uses the fluid mesh of the case refined by factors 1 to 16 ($\Delta x = 0.1$ to $0.00625\,\mathrm{m}$; 1\,688 to 432\,128 fluid cells), with the plate refined with it, and pseudo-time steps that change the steady values by less than $2\times10^{-5}$ relative.
 Its $F_y$ converges at an observed order of about three, stable over three successive triples, to $-5.257784\,\mathrm{N/m}$ (GCI $0.001\%$), and its $u_y$, which is not monotone on the three coarsest levels, at $1.14$ on the three finest, to $-0.240559\,\mathrm{m}$ (GCI $0.046\%$).
 Neither order is the formal value of two, so these GCIs are provisional indicators; hence, this reference is categorised as B, with a provisional uncertainty of about $0.05\%$ in $u_y$ and $0.001\%$ in $F_y$.
-A monolithic ALE finite element solution in FEniCSx (Appendix~\ref{app:independent}; \texttt{paper-data/fenicsx\_cavityflexiblebottom/}), a separate implementation from the same group whose code release is pending, is supporting evidence: on four levels with the spacings of the solids4foam meshes it converges, at observed orders of $1.28$ ($u_y$) and $2.18$ ($F_y$), to limits within $0.006\%$ and $0.0003\%$ of those of SU2--CalculiX.
-Further solutions (a same-lineage quasi-monolithic solution, COMSOL, ANSYS and the original code of~\citet{Tukovic2018}) are archived in \texttt{paper-data/}; the COMSOL sequence is to be completed \hl{[pending: five-level COMSOL sequence with the parabolic inflow, and its $F_y$ integration]}.
+A monolithic ALE finite element solution, implemented by AI agents under co-author supervision using FEniCSx (Appendix~\ref{app:independent}; \texttt{paper-data/fenicsx\_cavityflexiblebottom/}), is supporting evidence: on four levels with the spacings of the solids4foam meshes it converges, at observed orders of $1.28$ ($u_y$) and $2.18$ ($F_y$), to limits within $0.006\%$ and $0.0003\%$ of those of SU2--CalculiX.
+A COMSOL solution by a co-author (P1--P1 and P2--P2 fluid elements; \texttt{paper-data/comsol\_cavityflexiblebottom/}) has, with COMSOL's default outlet, a $u_y$ limit $0.2\%$ smaller in magnitude; its $F_y$, integrated over the deformed interface, is $5.243\,\mathrm{N/m}$ in magnitude with the default outlet and $5.257\,\mathrm{N/m}$ with COMSOL's normal-flow outlet, which is closer to the benchmark's outlet \hl{[pending: COMSOL normal-flow sequence in paper-data]}.
+Further solutions (a same-lineage quasi-monolithic solution, ANSYS and the original code of~\citet{Tukovic2018}) are archived with the data.
 
 \paragraph{Verification results.}
-Both QoIs converge monotonically at observed orders near two ($1.93$ and $1.98$ for $u_y$, $2.03$ and $1.86$ for $F_y$), and the extrapolated values ($p = 2$, three finest levels) carry GCIs of $0.31\%$ ($u_y$) and $0.045\%$ ($F_y$) \hl{[rerun pending]}.
+Both QoIs converge monotonically at observed orders near two ($1.89$ and $1.93$ for $u_y$, $2.01$ and $1.86$ for $F_y$), and the Richardson values from the three finest levels, $-0.240529\,\mathrm{m}$ and $-5.258119\,\mathrm{N/m}$, carry GCIs of $0.35\%$ and $0.045\%$.
+Tightening the coupling, fluid and solid tolerances on L4 changes both QoIs by less than $10^{-5}$ relative.
 The steady state depends weakly on the pseudo-time step through the pressure--velocity coupling, but this dependence vanishes rapidly under refinement ($0.18\%$, $0.03\%$ and $0.001\%$ in $F_y$ on L1--L3 when $\Delta t$ is reduced to $0.0625\,\mathrm{s}$), and it changes the extrapolated values by at most $0.003\%$.
-The extrapolated solids4foam limits agree with SU2--CalculiX to $0.010\%$ ($u_y$) and $0.003\%$ ($F_y$), and with FEniCSx to $0.016\%$ and $0.003\%$ (Table~\ref{tab:cavity_refs}).
-These differences are substantially smaller than the estimated discretisation uncertainty of the solids4foam extrapolation, and in $u_y$ smaller than the reference uncertainty; in $F_y$ the difference, $0.003\%$, is three times the provisional SU2--CalculiX GCI but fifteen times smaller than our own.
+The extrapolated solids4foam limits agree with SU2--CalculiX to $0.013\%$ ($u_y$) and $0.006\%$ ($F_y$), and with FEniCSx to $0.006\%$ and $0.006\%$ (Table~\ref{tab:cavity_refs}).
+These differences are substantially smaller than the estimated discretisation uncertainty of the solids4foam extrapolation, and in $u_y$ smaller than the reference uncertainty; in $F_y$ the difference, $0.006\%$, is six times the provisional SU2--CalculiX GCI but seven times smaller than our own.
+The three solutions agree with each other to $0.013\%$ in $u_y$, so the $0.2\%$ COMSOL difference lies on the COMSOL side, and its $F_y$ agrees to $0.02\%$ only with the outlet closer to the benchmark's.
 The finest-level and extrapolated values are collected in Table~\ref{tab:refvals_other} (Appendix~\ref{app:reference_values}).
 
 \begin{table}[htbp]
@@ -46,7 +49,7 @@ The finest-level and extrapolated values are collected in Table~\ref{tab:refvals
 		\toprule
 		Solution & Role & $u_y$ (m) & Order & $F_y$ (N/m) & Order \\
 		\midrule
-		solids4foam, partitioned & -- & $-0.240583$ & 1.98 & $-5.257947$ & 1.86 \\
+		solids4foam, partitioned & -- & $-0.240529$ & 1.93 & $-5.258119$ & 1.86 \\
 		SU2--CalculiX, partitioned & reference & $-0.240559$ & 1.14 & $-5.257784$ & 3.07 \\
 		FEniCSx, monolithic & supporting & $-0.240544$ & 1.28 & $-5.257801$ & 2.18 \\
 		\bottomrule

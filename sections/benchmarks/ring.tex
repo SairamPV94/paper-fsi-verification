@@ -39,7 +39,7 @@ The QoIs are the angular frequency $\omega$ and the wet/dry frequency ratio; the
 
 A quadrant is computed with symmetry planes, with the small-strain solid in its high-order variant unless stated.
 The fluid and solid meshes are refined by factors 1, 2 and 4 (L1--L3) at 100 steps per period, and 25--100 steps per period are used on L2.
-IQN-ILS and Robin--Neumann coupling both use the full interface pressure condition~\eqref{eq:interface_pressure} (Section~\ref{sec:coupling_algorithms}). In the tabulated runs it is made consistent with zero net flux in this enclosed fluid domain by subtracting the mean of the prescribed gradient, not by the flux treatment of Section~\ref{sec:coupling_algorithms}; a rerun with the flux treatment is in progress \hl{[rerun pending]}.
+IQN-ILS and Robin--Neumann coupling both use the full interface pressure condition~\eqref{eq:interface_pressure} (Section~\ref{sec:coupling_algorithms}). In the tabulated runs it is made consistent with zero net flux in this enclosed fluid domain by subtracting the mean of the prescribed gradient; with the flux treatment of Section~\ref{sec:coupling_algorithms} and the face-based viscous term instead, the frequencies change by at most $2.4\times10^{-7}$ relative and the ratio errors by at most $2.2\times10^{-5}$ percentage points.
 
 \paragraph{Reference solution.}
 The reference is the exact linear eigenvalue of a plane-strain continuum ring loaded by the exact potential-flow added-mass traction, computed by Chebyshev collocation; refining the collocation changes the frequencies by $\approx5\times10^{-8}$, so this reference is categorised as A.
