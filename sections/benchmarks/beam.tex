@@ -5,7 +5,7 @@
 \paragraph{Problem and purpose.}
 A thick elastic plate clamped to the floor of a three-dimensional duct~\citep{Richter2012} is the only steady three-dimensional case in the suite in which the flow passes around a solid obstacle. It tests the coupling of a three-dimensional continuum solid with a three-dimensional flow at small deformation, and it shows how an error in a published problem definition can be identified.
 The duct is $(0, 1.5)\times(0, 0.4)\times(-0.4, 0.4)\,\mathrm{m}$, and the plate, $(0.4, 0.5)\times(0, 0.2)\times(-0.2, 0.2)\,\mathrm{m}$, is clamped to its floor; the plate is St Venant--Kirchhoff ($E_S = 1.4\,\mathrm{MPa}$, $\nu_S = 0.4$) and the fluid has $\rho_F = 1000\,\mathrm{kg/m^3}$ and $\nu_F = 10^{-3}\,\mathrm{m^2/s}$.
-The inflow is the bi-parabolic profile of~\citet{Richter2012} with a peak of $0.2\,\mathrm{m/s}$ (see Reference solution), the outlet is traction free and the other walls are no-slip.
+The inflow is the bi-parabolic profile of~\citet{Richter2012} with a peak of $0.2\,\mathrm{m/s}$ (see Reference solution), the outlet has $p = 0$ with a zero normal velocity gradient, and the other walls are no-slip.
 The QoIs are the steady streamwise displacement $u_x(A)$ of the point $A = (0.45, 0.15, -0.15)\,\mathrm{m}$ and the steady drag $F_x$ on the plate.
 
 The half domain $z \le 0$ is computed with a symmetry plane, on four uniformly refined levels, L1--L4 (fluid $8\,112$ to $4\,153\,344$ cells; 8 to 64 solid cells through the thickness), by partitioned transient-to-steady continuation at a fixed $\Delta t = 0.00625\,\mathrm{s}$ with IQN-ILS and the all-measure coupling test at a tolerance of $10^{-5}$; the conformal interface is transferred by direct face mapping.

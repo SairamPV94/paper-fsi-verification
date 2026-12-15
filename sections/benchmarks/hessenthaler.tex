@@ -80,7 +80,7 @@ The tip deflection increases by $1.8\%$ and then $1.0\%$ with the acceleration c
 On L1 and L2 the tip wanders slowly, by $0.1$--$0.2\,\mathrm{mm}$ peak to peak, which makes their window means uncertain by about as much as the second change; only L3 settles.
 No observed order, Richardson value or GCI is therefore given. What can be claimed is a three-level mesh sensitivity: the L3 tip deflection is $16.73\,\mathrm{mm}$ with either condition, with a last change under refinement of $1.0\%$ or less, but not an error bound.
 The solid mesh adds an error of similar size: in a coupled solid-refinement study on a different fluid mesh, three nested solid meshes converge at an observed order of $2.2$ to a tip deflection $0.75\%$ above that on the mesh used here (\texttt{paper-data/hessenthaler\_phaseI\_verification.md}).
-On L3, many steps reach the iteration limit with the residual measure $r_1$ stalled at $\approx2\times10^{-4}$, while the tip varies by less than $10^{-3}\,\mathrm{mm}$ over the window and $r_2 \approx 4\times10^{-12}$ \hl{[check]}; a purely relative measure cannot be met at a steady state (Appendix~\ref{app:lessons}).
+On L3, many steps reach the iteration limit with the residual measure $r_1$ stalled (median $2$--$3\times10^{-4}$, maximum $1.8\times10^{-3}$), while the tip varies by less than $10^{-3}\,\mathrm{mm}$ over the window and $r_2 \approx 3\times10^{-12}$ (maximum $6\times10^{-11}$); a purely relative measure cannot be met at a steady state (Appendix~\ref{app:lessons}).
 The L3 value is given in Table~\ref{tab:refvals_other} (Appendix~\ref{app:reference_values}).
 
 \paragraph{Comparison with measurements (validation).}
