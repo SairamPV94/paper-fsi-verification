@@ -48,12 +48,12 @@ For the results whose commit is marked as an upper bound the working tree of the
 		FSI2, uniform & D & \texttt{18a052637}$^a$; v2412; C & zero & IQN-ILS; E; $10^{-5}$--$10^{-7}$; 30 & $10^{-6}$ & shows tolerance dependence & -- \\
 		FSI3, Gmsh L1--L3, L1 checks & H & \texttt{9e6d1bfb2}; v2512; G11.5 (L3: G13.3) & acc. & IQN-ILS (RN check); A; $10^{-6}$; 50, allow (0) & 3/3/1 correctors$^c$ / $10^{-9}$ & \#760 (block mesh $\le0.37\%$), \#777 (L1 $\le0.22\%$ \hl{[file]}) \hl{[L1 rerun]} & as released \\
 		FSI3, uniform, block & D & \texttt{d49552f4c}, \texttt{206437983}, \texttt{30d6e22f3} & zero, acc. & IQN-ILS; E; $10^{-5}$; 30 & -- & mesh-motion and mesh-family diagnostics, A/B tests & -- \\
-		3-D tube & H & \texttt{206437983}; v2512; G11.5 (Hookean: C, GCC 13.3 \texttt{-O3}) & acc. & RN, IQN-ILS; E; $10^{-6}$; 100 (not reached) & rel.\ $10^{-3}$ / $10^{-6}$ & \#760, \#777 ($0.017\%$); all tolerances tightened (Hookean): $\le3\times10^{-6}$ \hl{[rerun]} & full form default \\
+		3-D tube & H & \texttt{206437983}; v2512; G11.5 (Hookean: C, GCC 13.3 \texttt{-O3}) & acc. & RN, IQN-ILS; E; $10^{-6}$; 100 (not reached) & rel.\ $10^{-3}$ / $10^{-6}$ & \#760, \#860 ($0.021\%$); all tolerances tightened (Hookean): $\le3\times10^{-6}$ \hl{[rerun]} & full form default \\
 		Mok cavity & H & \texttt{482fa4623}; v2512; G11.5 & full & IQN-ILS; A; $10^{-5}$; 50 ($128^2$: 100) & up to 100 relaxed outer correctors, residual control / $10^{-10}$ & none; 30 instead of 100 correctors $\le2\times10^{-6}\,$m & as released \\
 		Mok cavity, Fig.~\ref{fig:mok_refs}(b) & H & \texttt{6e69ddb6c}$^a$; v2412; C & zero & IQN-ILS; E and A; $10^{-5}$; 50 & 4 outer correctors$^c$ / $10^{-10}$ & \#671, \#760, \#777, \#860; within $0.3\%$ of Table~\ref{tab:mok} & -- \\
 		Flexible-bottom cavity & H & \texttt{482fa4623}; v2512; G11.5; \#756 & full & Aitken; A, $\epsilon_\mathrm{abs}=10^{-10}\,$m; $10^{-5}$; 20 (L4: 40) & $10^{-6}$ (L4: $10^{-8}$) & none & as released \\
 		Blob in treacle & H & \texttt{482fa4623}; v2512; G11.5; \#756 & full & IQN-ILS; A, $\epsilon_\mathrm{abs}=10^{-9}\,$m; $10^{-8}$; -- (max.\ 21) & $10^{-10}$ / $10^{-11}$; 20 outer correctors & none; $10^{-6}$ against $10^{-8}$: $u_y$ $0.35\%$ & \hl{[check]} \\
-		Beam in cross-flow & H & \texttt{aee0c8e35}; v2412; G13.3 & zero & IQN-ILS; A; $10^{-5}$; 30, allow \hl{[count]} & $10^{-10}$ / $10^{-6}$ & \#777 ($+1.7\%$, $+0.35\%$ on two tutorial meshes) \hl{[rerun]} & as released \\
+		Beam in cross-flow & H & \texttt{aee0c8e35}; v2412; G13.3 & zero & IQN-ILS; A; $10^{-5}$; 30, allow \hl{[count]} & $10^{-10}$ / $10^{-6}$ & \#860 ($+0.9\%$, $-0.2\%$ on two tutorial meshes) \hl{[rerun]} & as released \\
 		Hessenthaler flap & H & \texttt{206437983}+\#676$^\ell$; v2512; G11.5 & acc. (zero) & IQN-ILS; A; $10^{-4}$; 60, allow (L3: 2\,044 acc., 441 zero) & 20 outer correctors$^c$ / $10^{-6}$ & \#760, \#777 \hl{[L1 A/B]} & acceleration option missing \hl{[PR]} \\
 		\bottomrule
 	\end{tabular}

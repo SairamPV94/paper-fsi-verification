@@ -9,7 +9,7 @@ The inflow is the bi-parabolic profile of~\citet{Richter2012} with a peak of $0.
 The QoIs are the steady streamwise displacement $u_x(A)$ of the point $A = (0.45, 0.15, -0.15)\,\mathrm{m}$ and the steady drag $F_x$ on the plate.
 
 The half domain $z \le 0$ is computed with a symmetry plane on four levels, L1--L4 (fluid $8\,112$ to $4\,153\,344$ cells; 8 to 64 solid cells through the thickness), by transient-to-steady continuation at $\Delta t = 0.00625\,\mathrm{s}$ with IQN-ILS and the all-measure test at $10^{-5}$; the conformal interface is mapped face to face.
-The interface pressure has a zero normal gradient, which at the steady state omits only the viscous term of Equation~\eqref{eq:interface_pressure}; on two coarse meshes the omission changes the tip displacement by $+1.7\%$ and $+0.35\%$ (Section~\ref{sec:coupling_algorithms}), so even at first order its effect on L4 would be about $0.1\%$, below the differences interpreted below; it was not computed on L1--L4.
+The interface pressure has a zero normal gradient, which at the steady state omits only the viscous term of Equation~\eqref{eq:interface_pressure}; on two coarse meshes, the second twice as fine as the first, including it changes the tip displacement at $t = 1\,\mathrm{s}$ by $+0.9\%$ and $-0.2\%$ (Section~\ref{sec:coupling_algorithms}); it was not computed on L1--L4.
 
 \paragraph{Reference solution.}
 The published reference values, $u_x(A) = 5.95\times10^{-5}\,\mathrm{m}$ and $F_x = 1.33\,\mathrm{N}$ with a stated accuracy of $1\%$, are extrapolated from five uniformly refined levels of an independent monolithic finite element code~\citep{Richter2012}.
