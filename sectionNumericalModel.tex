@@ -28,8 +28,9 @@ On the interface the fluid velocity equals the wall velocity, and the traction p
 On the OpenFOAM releases used, the non-orthogonal correction of the wall-normal velocity gradient in the moving-wall conditions evaluates to zero; the resulting viscous-traction error vanishes at a steady state and changes the transient FSI3 QoIs by at most $0.37\%$ on a coarse mesh (Appendix~\ref{app:lessons}).
 
 \paragraph{Mesh motion.}\label{sec:fluid_mesh_motion}
-The interior fluid mesh is moved once per coupling iteration by a Laplacian equation for the cell motion velocity (for the manufactured solution, the cell displacement), with a diffusivity varying with the inverse, mostly inverse square, of the distance to the moving boundaries~\citep{Tukovic2018}.
-For the Turek--Hron FSI3 sequence, on whose unstructured meshes this folds cells at full amplitude, the mesh is a quasi-static linear elastic pseudo-solid for the total point displacement from the initial mesh, solved by Newton--Krylov iterations, so the mesh depends only on the current interface position and not on its history (Appendix~\ref{app:lessons}).
+The interior fluid mesh is moved once per coupling iteration by a Laplacian equation, with a diffusivity varying with the inverse square of the distance to the interface (for FSI1, to the flag and the cylinder)~\citep{Tukovic2018}, in all cases except the Mok cavity and the Turek--Hron FSI2 and FSI3 Gmsh sequences.
+The equation is solved for the cell displacement in the manufactured solution and for the cell motion velocity in the others; the Mok cavity uses the motion velocity with a uniform diffusivity \hl{[rerun pending]}.
+For the FSI2 and FSI3 sequences, the mesh is a quasi-static linear elastic pseudo-solid, with a stiffness varying with the inverse distance to the flag and the cylinder, for the total displacement from the initial mesh, solved by Newton--Krylov iterations, so the mesh depends only on the current interface position and not on its history; on these unstructured meshes the Laplacian folds cells at the full FSI3 amplitude (Appendix~\ref{app:lessons}).
 
 %%--------------------------------------------------------------------------------------------------------------------%%
 \subsection{Solid}\label{sec:solid_solver}
@@ -39,7 +40,7 @@ The solid (Section~\ref{sec:solid_model}) is discretised by a cell-centred finit
 The \emph{standard} spatial variant uses a linear least-squares reconstruction of the displacement and a compact-stencil (Rhie--Chow-type) momentum stabilisation scaled by a user factor~\citep{Cardiff2026}; it is formally second order, but the stabilisation stiffens thin, bending-dominated structures on coarse meshes (Section~\ref{sec:fsi1}).
 The \emph{high-order} variant reconstructs the displacement with a cubic moving-least-squares fit on an extended stencil and integrates the face fluxes by quadrature of the reconstructed stress~\citep{Batistic2026}.
 The coupled scheme remains formally second order with either variant; the high-order variant reduces the error constant for thin structures (static Turek--Hron flap with 6 cells through the thickness: $0.17\%$ from the converged tip deflection, against $21.6\%$).
-The total Lagrangian solids take the deformed area of a traction boundary, $J|\bb{F}^{-T}\bb{N}|$, from the adjacent cell, an $O(h)$ error; the optional face evaluation that removes it is used only for the manufactured solution (Appendix~\ref{app:lessons}).
+The total Lagrangian solids take the deformed area of a traction boundary, $J|\bb{F}^{-T}\bb{N}|$, from the adjacent cell, an $O(h)$ error; the optional face evaluation that removes it is used for the manufactured solution, the flexible-bottom cavity and the blob in treacle (Appendix~\ref{app:lessons}).
 
 %%--------------------------------------------------------------------------------------------------------------------%%
 \subsection{Interface transfer}\label{sec:interface_transfer}
