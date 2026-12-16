@@ -3,7 +3,7 @@
 %%-------------------------------------------------------------------
 
 The Turek--Hron problems are the most widely used FSI benchmarks, and their multi-level Featflow results are among the most carefully documented FSI references; the question here is how far such a published result, whose own error is only partly quantified, can bound the error of another code.
-FSI1 and FSI3 have category-B references; FSI2, of category C, is in Section~\ref{sec:fsi2}, but shares the definition and the published reference sets below.
+FSI1 and FSI3 have category-B references, except for the FSI3 frequency, which has only a Featflow value (category C); FSI2, of category C, is in Section~\ref{sec:fsi2}, but shares the definition and the published reference sets below.
 
 \begin{figure}[htbp]
 	\centering
@@ -15,22 +15,25 @@ FSI1 and FSI3 have category-B references; FSI2, of category C, is in Section~\re
 \paragraph{Problem and purpose.}
 An elastic flag is attached to a rigid cylinder in a channel~\citep{Turek2006} (Fig.~\ref{fig:hronturek_geom}).
 FSI1 ($Re = 20$, on the cylinder diameter and the mean inflow velocity) is steady, with small but geometrically nonlinear deformation; FSI2 ($Re = 100$) flaps at large amplitude ($u_y \approx \pm80\,\mathrm{mm}$); FSI3 ($Re = 200$, $\rho_S = \rho_F$) is a self-excited, high-frequency oscillation at low mass ratio ($u_y \approx \pm35\,\mathrm{mm}$).
-The flag is St Venant--Kirchhoff with $\nu_S = 0.4$ and the fluid has $\rho_F = 1000\,\mathrm{kg/m^3}$ and $\nu_F = 10^{-3}\,\mathrm{m^2/s}$; the parabolic inflow of mean velocity $\bar{U}$ is ramped in as $\bar{U}\,[1 - \cos(\pi t/2\,\mathrm{s})]/2$ for $t < 2\,\mathrm{s}$, the outlet has $p = 0$ with a zero normal velocity gradient, and the walls are no-slip.
+The flag is St Venant--Kirchhoff with $\nu_S = 0.4$ and the fluid has $\rho_F = 1000\,\mathrm{kg/m^3}$ and $\nu_F = 10^{-3}\,\mathrm{m^2/s}$; the parabolic inflow has mean velocity $\bar{U}$, the outlet has $p = 0$ with a zero normal velocity gradient, and the walls are no-slip.
 FSI1 has $\rho_S = 1000\,\mathrm{kg/m^3}$, $\mu_S = 0.5\,\mathrm{MPa}$ and $\bar{U} = 0.2\,\mathrm{m/s}$; FSI2 $\rho_S = 10^4\,\mathrm{kg/m^3}$, $\mu_S = 0.5\,\mathrm{MPa}$ and $\bar{U} = 1\,\mathrm{m/s}$; FSI3 $\rho_S = 1000\,\mathrm{kg/m^3}$, $\mu_S = 2\,\mathrm{MPa}$ and $\bar{U} = 2\,\mathrm{m/s}$.
+The benchmark ramps the inflow in as $\bar{U}\,[1 - \cos(\pi t/2\,\mathrm{s})]/2$ for $t < 2\,\mathrm{s}$.
+Our FSI1 and FSI2 calculations use this ramp, whereas the FSI3 calculations impose the full inflow impulsively at $t = 0$; in all three the flag is held rigid to $t = 2\,\mathrm{s}$.
 The QoIs are the displacements $u_x$ and $u_y$ of the flag-tip point A and the drag and lift per unit depth on the cylinder and flag together.
 For FSI2 and FSI3, in each period of $u_y$ the mean of a quantity is (max+min)/2 and its amplitude (max$-$min)/2, both averaged over the analysis window, and the frequency is that of $u_y$~\citep{Turek2006}.
 
-FSI1 is computed on a uniform block-structured family (1x, 2x, 4x: 5\,336 to 85\,376 fluid and 630 to 10\,080 solid cells, ratio 2) with the high-order cubic solid, integrated in pseudo-time to $t = 30\,\mathrm{s}$ ($\Delta t = 0.025$, $0.025$ and $0.0125\,\mathrm{s}$) with IQN-ILS \hl{[rerun pending]}.
+FSI1 is computed on a uniform block-structured family (1x, 2x, 4x: 5\,336 to 85\,376 fluid and 630 to 10\,080 solid cells, ratio 2) with the high-order cubic solid, integrated in pseudo-time to $t = 30\,\mathrm{s}$ ($\Delta t = 0.025$, $0.025$ and $0.0125\,\mathrm{s}$) with IQN-ILS, the all-measure test at $10^{-5}$ with an absolute floor of $10^{-10}\,\mathrm{m}$, and the full interface pressure condition~\eqref{eq:interface_pressure}.
 FSI3 is computed on a geometrically refined, quadrilateral-dominant Gmsh~\citep{geuzaine2009gmsh} family of three levels: structured layers surround the cylinder, the flag and the walls, the size field elsewhere grows with the distance from the body, and every size, including the first cell at the two flag-tip corners ($0.30$, $0.212$ and $0.150\,\mathrm{mm}$), scales by $1/\sqrt{2}$ per level \hl{[pending v2 results]}.
 The solid is refined with the fluid and the time step by the same ratio (Table~\ref{tab:hronturek_gmsh}), so the study is scaled.
-Convection is linear-upwind with an unlimited least-squares gradient, and the fluid mesh follows a pseudo-elastic equation for its total displacement (Section~\ref{sec:fluid_mesh_motion}); each fluid step takes three outer correctors with three pressure correctors and one non-orthogonal corrector, with linear solvers converged to $10^{-9}$; the coupling is IQN-ILS with the all-measure test at $10^{-6}$ (at most 50 iterations, secant information of the last five steps reused); the flag carries the acceleration-only interface pressure condition, and is held rigid to $t = 2\,\mathrm{s}$ \hl{[rerun pending]}.
+Convection is linear-upwind with an unlimited least-squares gradient, and the fluid mesh follows a pseudo-elastic equation for its total displacement (Section~\ref{sec:fluid_mesh_motion}); each fluid step takes three outer correctors with three pressure correctors and one non-orthogonal corrector, with linear solvers converged to $10^{-9}$; the coupling is IQN-ILS with the all-measure test at $10^{-6}$ (at most 50 iterations, secant information of the last five steps reused); the flag carries the acceleration-only interface pressure condition \hl{[rerun pending]}.
 The QoIs are taken over the last five full periods before $t = 6\,\mathrm{s}$.
 
 \paragraph{Reference solution.}
 For FSI1 the Featflow results~\citep{FeatflowFSI} span six levels (finest $\approx10^6$ elements), with spreads of $0.73\%$ ($u_x$), $0.19\%$ ($u_y$), $0.15\%$ (drag) and $0.26\%$ (lift); the finest values (Table~\ref{tab:fsi1_ho}) are independent and converged over six levels; hence, this reference is categorised as B.
 A partitioned SU2--CalculiX solution, independent of solids4foam in the fluid, the solid and the coupling, gives Richardson values of $u_y$ and lift within $0.04\%$ and $0.03\%$ of Featflow on the 1x--4x meshes; its $u_x$ and drag converge too slowly to discriminate (\texttt{paper-data/fsi1\_su2\_calculix/}).
 
-For FSI3 the reference is the independent six-level sequence of~\citet{Failer2020} (monolithic $Q_2$ finite elements, up to $1.28$ million unknowns, $\Delta t$ down to $0.001\,\mathrm{s}$); its level-5$\to$6 and time-step changes are at most $0.3\%$ for the displacements, the drag mean and the lift amplitude, which we take as its uncertainty; hence, this reference is categorised as B.
+For FSI3 the reference is the independent six-level sequence of~\citet{Failer2020} (monolithic $Q_2$ finite elements, up to $1.28$ million unknowns, $\Delta t$ down to $0.001\,\mathrm{s}$); its level-5$\to$6 and time-step changes are at most $0.3\%$ for the displacements, the drag mean and the lift amplitude, which we take as its uncertainty, and $0.6\%$ for the drag amplitude; hence, this reference is categorised as B for these six QoIs.
+It gives no frequency, for which the only reference is the Featflow level-4 value, of category C.
 It averages over $t = 9$--$10\,\mathrm{s}$; using that window and its max/min statistic on our L1 and L2, continued to $t = 10.2\,\mathrm{s}$, changes every QoI by at most $0.06\%$.
 
 Two sets of Featflow values are published for FSI2 and FSI3 (Table~\ref{tab:hronturek_ref}).
@@ -69,27 +72,32 @@ Between Featflow levels 3 and 4 the FSI3 values change by $1.6$--$4.5\%$, except
 \begin{table}[htbp]
 	\centering
 	\footnotesize
-	\caption{Turek--Hron FSI1 with the high-order (cubic) solid: steady QoIs on three levels, observed orders from 1x--2x--4x, the Featflow finest level and the 4x difference from it \hl{[rerun pending]}. Source: \texttt{paper-data/fsi1\_high\_order/}.}
+	\caption{Turek--Hron FSI1 with the high-order (cubic) solid: steady QoIs on three levels, observed orders from 1x--2x--4x, Richardson values with the observed order and GCIs of 4x (drag and lift: provisional; $u_x$, corner-limited, not extrapolated), the Featflow finest level, and the differences from it \hl{[pending: rerun data in paper-data]}.}
 	\label{tab:fsi1_ho}
 	\begin{tabular}{lrrrr}
 		\toprule
 		Level (cells, fluid + solid) & $u_x$ ($10^{-5}\,\mathrm{m}$) & $u_y$ ($10^{-4}\,\mathrm{m}$) & drag (N/m) & lift (N/m) \\
 		\midrule
-		1x (5\,966) & 2.1815 & 8.0662 & 14.1804 & 0.76026 \\
-		2x (23\,864) & 2.2403 & 8.1404 & 14.2607 & 0.76246 \\
-		4x (95\,456) & 2.2643 & 8.1695 & 14.2884 & 0.76299 \\
+		1x (5\,966) & 2.2090 & 8.0875 & 14.2218 & 0.75823 \\
+		2x (23\,864) & 2.2397 & 8.1563 & 14.2669 & 0.76164 \\
+		4x (95\,456) & 2.2555 & 8.1729 & 14.2830 & 0.76272 \\
 		\midrule
-		Observed order & 1.29 & 1.35 & 1.53 & 2.07 \\
+		Observed order & 0.97 & $\approx2$ & 1.5 & 1.7 \\
+		Richardson value & -- & 8.1782 & 14.2918 & 0.76322 \\
+		GCI (4x) & -- & $0.08\%$ & $0.08\%$ & $0.08\%$ \\
 		Featflow, finest level & 2.2705 & 8.2088 & 14.2943 & 0.76375 \\
-		4x difference from Featflow & $-0.27\%$ & $-0.48\%$ & $-0.04\%$ & $-0.10\%$ \\
+		4x difference from Featflow & $-0.66\%$ & $-0.44\%$ & $-0.08\%$ & $-0.14\%$ \\
+		Richardson difference from Featflow & -- & $-0.37\%$ & $-0.02\%$ & $-0.07\%$ \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
 \emph{FSI1} (Table~\ref{tab:fsi1_ho}).
-All four QoIs approach the Featflow values monotonically from below and on 4x differ from them by at most $0.48\%$ \hl{[rerun pending]}.
-The tip displacement $u_x$ is about $90\%$ wall shear, much of it next to the two $270^\circ$ re-entrant trailing corners of the flag, where the fluid stress is singular (Stokes exponent $0.54$); its error converges only as about $h^{0.54}$, so $u_x$ is not extrapolated, and it is the QoI most sensitive to the interface pressure condition.
-With the standard second-order solid the bending stiffness dominates the error on coarse meshes ($u_y$ $-14.2\%$ on 1x, against $-1.7\%$ with the cubic solid), and the cubic solid on 4x is closer to Featflow in $u_y$ than the standard solid on 8x \hl{[rerun pending]}.
+All four QoIs approach the Featflow values monotonically from below and on 4x lie within $0.66\%$ of them.
+The observed order of $u_y$ is about two, but its Richardson value lies $0.37\%$ below Featflow against a GCI of $0.08\%$, so the estimated mesh error does not explain this gap; nor does the $0.19\%$ spread of the Featflow levels, and its cause is not identified.
+The Richardson values of the drag and the lift, at orders of $1.5$ and $1.7$, lie within their provisional GCIs of Featflow.
+The tip displacement $u_x$ is about $90\%$ wall shear, much of it next to the two $270^\circ$ re-entrant trailing corners of the flag, where the fluid stress is singular (Stokes exponent $0.54$); its error is expected to converge only as about $h^{0.54}$, so $u_x$, at an observed order of $0.97$ and $0.66\%$ below Featflow on 4x, is not extrapolated, and it is the QoI most sensitive to the interface pressure condition.
+With the standard second-order solid, in an earlier four-level study with the zero-gradient interface pressure condition (Table~\ref{tab:fsi1}), the bending stiffness dominates the error on coarse meshes ($u_y$ $-14.2\%$ on 1x, against $-1.5\%$ with the cubic solid), and the cubic solid on 4x is closer to Featflow in $u_y$ than the standard solid on 8x.
 
 \begin{table}[htbp]
 	\centering
@@ -109,7 +117,7 @@ With the standard second-order solid the bending stiffness dominates the error o
 		drag amplitude & 28.43 & 28.28 & 28.33 & $-0.50\%$ & $+0.18\%$ & -- & -- & 27.91 & $+1.5\%$ \\
 		lift amplitude & 163.7 & 160.9 & 159.1 & $-1.70\%$ & $-1.13\%$ & 1.2 & $2.6\%$ & 156.6 & $+1.6\%$ \\
 		\bottomrule
-		\multicolumn{10}{l}{\footnotesize $^r$~\citet{Failer2020}, level 6, $\Delta t = 0.001\,\mathrm{s}$; $^F$~Featflow level 4, not given there.}
+		\multicolumn{10}{l}{\footnotesize $^r$~\citet{Failer2020}, level 6, $\Delta t = 0.001\,\mathrm{s}$; $^F$~Featflow level 4 (category C), not given there.}
 	\end{tabular}
 \end{table}
 
@@ -133,6 +141,6 @@ Against the Featflow level-4 table the L3 differences, $0.17$--$3.4\%$, lie with
 Reference and finest-level values are collected in Tables~\ref{tab:refvals_fsi1} and~\ref{tab:refvals_fsi3}.
 
 \paragraph{Key findings.}
-The de facto standard requires care: the two published Featflow sets differ by up to $18\%$, so the source of a reference value must be stated, and the Featflow FSI3 table is uncertain by $3$--$5\%$ in $u_x$ and the force amplitudes, which an independent finer sequence~\citep{Failer2020} resolves to about $0.3\%$.
+The de facto standard requires care: the two published Featflow sets differ by up to $18\%$, so the source of a reference value must be stated, and the Featflow FSI3 table is uncertain by $3$--$5\%$ in $u_x$ and the force amplitudes, which an independent finer sequence~\citep{Failer2020} resolves to about $0.3\%$ ($0.6\%$ for the drag amplitude).
 In FSI1 the streamwise tip displacement is limited by the re-entrant corners of the flag; convergence orders should be judged on QoIs away from such corners, or the corners refined locally.
 In FSI3 agreement with a category-B reference on one level was a crossing: the displacements move away from the reference under refinement while their changes shrink, so ``our result disagrees with the reference'' and ``our result is not yet resolved'' must be kept apart (Section~\ref{sec:cross_convergence}).
