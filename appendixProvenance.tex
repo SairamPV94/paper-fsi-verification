@@ -9,7 +9,7 @@
 % archive/driver_properties.csv. Update the \hl entries after the reruns.
 
 \newcolumntype{J}[1]{>{\raggedright\arraybackslash}p{#1}}%
-Table~\ref{tab:provenance} gives the configuration of every reported result and classifies it (Cl.) as
+Tables~\ref{tab:provenance} and~\ref{tab:provenance2} give the configuration of every reported result and classify it (Cl.) as
 \emph{F}, the final released configuration, recomputed with the tagged solids4foam release;
 \emph{H}, historical but valid, computed with a build that lacks some corrections that are now on by default, with their effect bounded by the check in the table or argued to be small in the section concerned; or
 \emph{D}, a deliberate diagnostic configuration, reported to demonstrate an error or a sensitivity and not as a reference result.
@@ -48,6 +48,20 @@ For the results whose commit is marked as an upper bound the working tree of the
 		FSI2, uniform & D & \texttt{18a052637}$^a$; v2412; C & zero & IQN-ILS; E; $10^{-5}$--$10^{-7}$; 30 & $10^{-6}$ & shows tolerance dependence & -- \\
 		FSI3, Gmsh L1--L3, L1 checks & H & \texttt{9e6d1bfb2}; v2512; G11.5 (L3: G13.3) & acc. & IQN-ILS (RN check); A; $10^{-6}$; 50, allow (0) & 3/3/1 correctors$^c$ / $10^{-9}$ & \#760 (block mesh $\le0.37\%$), \#777 (L1 $\le0.22\%$ \hl{[file]}) \hl{[L1 rerun]} & as released \\
 		FSI3, uniform, block & D & \texttt{d49552f4c}, \texttt{206437983}, \texttt{30d6e22f3} & zero, acc. & IQN-ILS; E; $10^{-5}$; 30 & -- & mesh-motion and mesh-family diagnostics, A/B tests & -- \\
+		\bottomrule
+	\end{tabular}
+\end{sidewaystable}
+
+\begin{sidewaystable}[p]
+	\scriptsize
+	\setlength{\tabcolsep}{2.5pt}
+	\renewcommand{\arraystretch}{1.0}
+	\caption{Configuration and provenance of the reported results, continued from Table~\ref{tab:provenance}.}
+	\label{tab:provenance2}
+	\begin{tabular}{@{}J{2.3cm}J{0.42cm}J{3.05cm}J{1.3cm}J{3.0cm}J{2.25cm}J{4.2cm}J{2.3cm}@{}}
+		\toprule
+		Case / sequence & Cl. & solids4foam commit; OpenFOAM; build & Interface $p$ & Coupling; test; $\epsilon$; limit & Fluid / solid tolerance & Fixes absent; covering check & Released set-up \\
+		\midrule
 		3-D tube & H & \texttt{206437983}; v2512; G11.5 (Hookean: C, GCC 13.3 \texttt{-O3}) & acc. & RN, IQN-ILS; E; $10^{-6}$; 100 (not reached) & rel.\ $10^{-3}$ / $10^{-6}$ & \#760, \#860 ($0.021\%$); all tolerances tightened (Hookean): $\le3\times10^{-6}$ \hl{[rerun]} & full form default \\
 		Mok cavity & H & \texttt{482fa4623}; v2512; G11.5 & full & IQN-ILS; A; $10^{-5}$; 50 ($128^2$: 100) & up to 100 relaxed outer correctors, residual control / $10^{-10}$ & none; 30 instead of 100 correctors $\le2\times10^{-6}\,$m & as released \\
 		Mok cavity, Fig.~\ref{fig:mok_refs}(b) & H & \texttt{6e69ddb6c}$^a$; v2412; C & zero & IQN-ILS; E and A; $10^{-5}$; 50 & 4 outer correctors$^c$ / $10^{-10}$ & \#671, \#760, \#777, \#860; within $0.3\%$ of Table~\ref{tab:mok} & -- \\
