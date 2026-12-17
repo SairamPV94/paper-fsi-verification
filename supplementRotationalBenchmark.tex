@@ -1,0 +1,32 @@
+% Standalone build of the radial--torsional ring section (PR #25, draft).
+% The ring is not part of the current article; this file typesets sectionRotationalBenchmark.tex on its own.
+% Cross-references to the article (Sections, Table of reference categories) are resolved from article.aux:
+%   pdflatex article && bibtex article && pdflatex article && pdflatex article
+%   pdflatex supplementRotationalBenchmark && bibtex supplementRotationalBenchmark
+%   pdflatex supplementRotationalBenchmark && pdflatex supplementRotationalBenchmark
+\documentclass[sn-mathphys,Numbered]{sn-jnl}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{color,soul}
+\usepackage{manyfoot}
+\usepackage{xr}
+\externaldocument{article}
+\newcommand{\todo}[1]{\par\noindent\textcolor{red}{\rule{\linewidth}{0.8pt}}\par\nopagebreak
+	\noindent{\small\color{red!70!black}\textbf{AUTHOR NOTE:} #1\par}\nopagebreak
+	\noindent\textcolor{red}{\rule{\linewidth}{0.8pt}}\par}
+\renewcommand{\thesubsubsection}{S\arabic{subsubsection}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+\title{Radial--torsional ring: a proposed rotational FSI benchmark (draft, not part of the article)}
+\maketitle
+
+\noindent Section, table and equation numbers that are not prefixed with S refer to the article.
+
+\input{sectionRotationalBenchmark.tex}
+
+\bibliography{bibliography}
+\end{document}
