@@ -1,0 +1,81 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Verification benchmark suite}\label{sec:benchmark_suite}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Every number in this section is traceable to paper-data/benchmark_inventory.md
+% / benchmarks.yaml, which cite the solids4foam development-branch
+% verification READMEs, reference JSON/CSV files and PR descriptions
+% (inventory commit 7c928c55; no FSI tutorial changes up to c706be68).
+% Values marked (derived) in comments were computed in the inventory from
+% tabulated values; values marked (read from plot) are approximate.
+% Implementation detail (solver options, invocation, iteration-count listings)
+% is in the solids4foam verification READMEs and is deliberately not repeated.
+
+The benchmarks are ordered by reference category (Table~\ref{tab:ref_hierarchy}): exact, A (Section~\ref{sec:exact_refs}); independently converged, B (Section~\ref{sec:independent_refs}); partly quantified, C (Section~\ref{sec:partly_quantified_refs}); and no qualified independent reference, D (Section~\ref{sec:unquantified_refs}).
+Table~\ref{tab:suite_overview} summarises the evidence, Figure~\ref{fig:solution_gallery} shows representative solutions (the manufactured solution is in Fig.~\ref{fig:mms_fsi_case}), and Figure~\ref{fig:geometry_panel} shows the geometries that have no figure in their own section.
+Each case is described under four headings: problem and purpose, reference solution, verification results and key findings.
+The first gives what another code needs to set up the case and only the differences of our configuration from Section~\ref{sec:numerical_methods}; independent solutions are discussed with the reference.
+All calculations use solids4foam with the cell-centred finite volume procedures of Section~\ref{sec:numerical_methods}, partitioned coupling and BDF2 unless stated; the coupling scheme is named where it matters, and costs are collected in Table~\ref{tab:cost}.
+Unless stated, the meshes are block-structured (\texttt{blockMesh}), and each level of a mesh study multiplies the block divisions of the coarsest by the refinement factor, with topology and gradings unchanged.
+Levels are named L1, L2, \dots\ from the coarsest, except that uniform square meshes (the manufactured solution and the Mok cavity) are named by their cells per side, $n$, to which the time step is tied, and the uniform Turek--Hron family keeps its refinement factors, 1x to 8x, to distinguish it from the Gmsh family L1--L3 of FSI2 and FSI3.
+Levels of other codes keep their authors' numbering unless those codes use our meshes.
+Appendix~\ref{app:reference_values} collects the recommended reference values of every case for direct comparison.
+
+\begin{table}[htbp]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{3pt}
+	\caption{Overview of the benchmark suite and of the verification evidence currently available. Ref.: reference category (Table~\ref{tab:ref_hierarchy}). Mesh and $\Delta t$: number of levels in the refinement study; ``(fluid)'': only the fluid mesh is refined; ``scaled'': $\Delta t$ reduced with $h$, no separate time study; ``(L1)'': on the coarsest level only. Coupling: comparison of two coupling algorithms, IQN-ILS, Robin--Neumann (RN) or Aitken, or a coupling-tolerance sweep. Tier: core or extended suite (Section~\ref{sec:recommended_suite}).}
+	\label{tab:suite_overview}
+	\begin{tabular}{llllllllp{2.3cm}}
+		\toprule
+		Case & Dim. & Regime & Solid & Ref. & Tier & Mesh & $\Delta t$ & Coupling \\
+		\midrule
+		ringAddedMass & 2-D & free vibration & small & A & core & 3 & 3 & IQN-ILS/RN \\
+		womersleyTube & axisym. & periodic (forced) & small & A & core & 3 & 4 & IQN-ILS/RN \\
+		manufactured FSI$^\S$ & 2-D & transient & large & A & core & 4 & 5 & Aitken/RN/QM$^\ddagger$ \\
+		collapsibleChannel & 2-D & transient & large & B & core & 4 (fluid) & 4 & IQN-ILS/RN; $\rho_S$ sweep \\
+		Turek--Hron FSI1 & 2-D & steady & large & B & core & 3; 4 (std.) & 2 (std.) & IQN-ILS/RN \\
+		Turek--Hron FSI3 & 2-D & self-excited & large & B$^\star$ & ext. & 3 & scaled; 2 (L1) & IQN-ILS/RN; tolerance pair (L1) \\
+		cavityFlexibleBottom & 2-D & steady & large & B & core & 4 & scaled & QM$^\ddagger$ \\
+		Turek--Hron FSI2 & 2-D & self-excited & large & C & ext. & 3 & scaled; 2 (L1) & tolerance sweep (1x, 2x); tolerance pair (L1) \\
+		mokLidDrivenCavity & 2-D & periodic (forced) & large & C & core & 5 & scaled; 3 ($64^2$) & IQN-ILS/Aitken; tolerance pair ($128^2$) \\
+		beamInCrossFlow & 3-D & steady & small & C & ext. & 4 & -- & tolerance sweep \\
+		blobInTreacle & 2-D & trans.\,$\to$\,steady & large & C & ext. & 4 & 6 & tolerance pair \\
+		3dTube & 3-D & transient pulse & small & D & ext. & 4; 4 (axisym.) & scaled & IQN-ILS/RN \\
+		Hessenthaler & 3-D & steady (Phase I) & large & D & ext. & 3 (fluid) & -- & IQN-ILS/QM$^\ddagger$ \\
+		\bottomrule
+		\multicolumn{9}{p{14.2cm}}{$^\S$ Section~\ref{sec:mms_fsi}; case files in \texttt{paper-data/mms\_fsi/}; solids4foam tutorial \texttt{manufacturedSolutionFSI} in \texttt{tutorials/fluidSolidInteraction/} (\texttt{development}, merge commit \texttt{e3c04c15b}).} \\
+		\multicolumn{9}{l}{$^\star$ Frequency: C. ``std.'': earlier study with the standard solid.} \\
+		\multicolumn{9}{l}{$^\ddagger$ Quasi-monolithic (QM) solutions of~\citet{CardiffBatistic2026QM} on the same meshes (same lineage).}
+	\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+	\centering
+	% Source: paper-data/solution_gallery/ (make_gallery.py and one script per
+	% panel; data sources and reruns in its README).
+	\includegraphics[width=\textwidth]{figures/solution_gallery}
+	\caption{Representative solutions, from exact solutions or from this study's partitioned runs. Deformable solids grey, rigid obstacles white, undeformed geometry dashed, streamlines white; colour scales differ between panels; true aspect ratio and displacements unless stated.
+	(a)~Ring, strong level: exact $n = 2$ mode (displacement enlarged), pressure, and stream-function contours (black).
+	(b)~Mok cavity: speed at a peak of the membrane deflection.
+	(c)~Womersley tube, exact: axial velocity and profiles.
+	(d)~Collapsible channel: speed at the first trough of the wall.
+	(e)~Turek--Hron FSI3: vorticity near the maximum tip deflection.
+	(f)~3-D tube: pressure on the symmetry plane.
+	(g)~Flexible-bottom cavity: steady speed.
+	(h)~Hessenthaler flap: in-plane speed near the mid-plane.
+	(i)~Blob in treacle: steady speed.
+	Meshes, couplings, times and clipping of each panel are given in \texttt{paper-data/solution\_gallery/README.md}.}
+	\label{fig:solution_gallery}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	% Source: paper-data/figure_scripts/geometry_panel.py (see paper-data/figure_scripts/README.md).
+	% Drawn at its printed size: include at natural size so the fonts are not rescaled.
+	\includegraphics{figures/benchmarks_geometry_panel}
+	\caption{Geometry of (a) the ring added-mass problem, (b) the Mok lid-driven cavity, (c) the Womersley tube and (d) the collapsible channel; solid regions in red. The deformed shapes (dashed and dotted) are schematic; in (c) and (d) the transverse direction is drawn at three times the axial scale.}
+	\label{fig:geometry_panel}
+\end{figure}
+
+

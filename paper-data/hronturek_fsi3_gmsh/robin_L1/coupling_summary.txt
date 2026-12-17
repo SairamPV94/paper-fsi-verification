@@ -1,0 +1,9 @@
+t = 2-6 s: 20000 steps, mean 8.8485, max 18
+QoI window: 4571 steps, mean 8.2428, max 11
+t = 2-2.5 s: 2500 steps, mean 12.3880, max 18
+t = 3-6 s: 15000 steps, mean 8.2256, max 11
+t = 2-6.2 s: 21000 steps, mean 8.8220, max 18
+r1 at acceptance (t = 2-6 s): median 3.275e-07, max 9.99860e-07
+max Robin pressure residual at acceptance: 9.99960e-06
+max Robin flux residual at acceptance: 1.097e-07
+robinConvergenceState counts: {'1': 21000}

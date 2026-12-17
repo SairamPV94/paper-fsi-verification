@@ -1,0 +1,1 @@
+Stopped by hand on 2026-11-27T23:05:25Z: the coupling diverged at step 12 (t = 0.15 ms). In coupling iteration 3 the wall AMGCL CG failed (5.04 > 1e-12) on Newton iteration 4, and the run has written NaN since step 15.

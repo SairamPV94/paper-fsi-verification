@@ -1,0 +1,87 @@
+%%-------------------------------------------------------------------
+\subsubsection{Three-dimensional pressure-pulse tube}\label{sec:3dtube}
+%%-------------------------------------------------------------------
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[scale=1]{figures/3dTube-geometry}
+	\caption{Three-dimensional pressure-pulse tube: geometry and monitoring point A.}
+	\label{fig:3dtube_geom}
+\end{figure}
+
+\begin{figure}[htbp]
+	\centering
+	% Source: paper-data/3dtube_figure/ (extract.py, render.py, fig.py; see its README.md).
+	\includegraphics{figures/3dtube-3d}
+	\caption{Three-dimensional pressure-pulse tube: computed quarter model, L1, Robin--Neumann coupling, $t = 5\,\mathrm{ms}$: fluid pressure $p$ on the symmetry plane and inlet face, wall coloured by radial displacement $u_r$; displacements enlarged ten times; drawn mirrored about $y = 0$ so that the flow runs from left to right.}
+	\label{fig:3dtube_3d}
+\end{figure}
+
+\paragraph{Problem and purpose.}
+A $3\,\mathrm{ms}$ pressure pulse travelling through a fluid-filled elastic tube (Fig.~\ref{fig:3dtube_geom}) is the standard three-dimensional test of partitioned coupling under strong added mass ($\rho_S/\rho_F = 1.2$)~\citep{Formaggia2001, Gerbeau2003, Fernandez2005, kuttler2008fixed, Degroote2009}; most publications report only iteration counts and snapshots.
+The tube has length $0.05\,\mathrm{m}$, inner radius $0.005\,\mathrm{m}$ and wall thickness $0.001\,\mathrm{m}$, with clamped ends; the fluid has $\rho_F = 1000\,\mathrm{kg/m^3}$ and $\nu_F = 3\times10^{-6}\,\mathrm{m^2/s}$, and the wall, a total Lagrangian St Venant--Kirchhoff continuum as in the references, $\rho_S = 1200\,\mathrm{kg/m^3}$, $E_S = 0.3\,\mathrm{MPa}$ and $\nu_S = 0.3$.
+The inlet pressure is $1333.2\,\mathrm{Pa}$ for $3\,\mathrm{ms}$, then ramped linearly to zero over $0.1\,\mathrm{ms}$; the outlet pressure is zero, and the response is computed to $20\,\mathrm{ms}$, including the outlet reflection.
+The QoIs are taken at point A, on the inner wall at mid-length: the first maximum of the radial wall displacement $u_{r,\max}$, the first minimum of the axial wall displacement $u_{z,\min}$ (before $6.5\,\mathrm{ms}$), and the arrival time $t_\mathrm{arr}$, the first time at which $u_r(A)$ reaches half its first peak.
+Two wave speeds are least-squares fits of arrival times against axial position over $z = 1$--$4\,\mathrm{cm}$: the primary pressure-front speed $c_p$, from the arrival of half the inlet pressure on the axis, with the probe signal averaged over a centred window of $0.4\,\mathrm{ms}$ (two periods of a spurious oscillation, see below), and, as a secondary check, the wall-front speed $c_\mathrm{wall}$, from the arrival of half the first peak of $u_r$ on the inner wall.
+
+The problem is axisymmetric; the three-dimensional model is used deliberately, to exercise a curved non-conformal AMI interface in a transient problem.
+A quarter of the tube is computed with symmetry planes (Fig.~\ref{fig:3dtube_3d}) and Robin--Neumann coupling (acceleration-only Robin condition; the viscous term changes the displacement history by $0.021\%$ of its peak on the tutorial mesh).
+Four levels, L1--L4 (16\,000 to 8\,192\,000 fluid cells, an O-grid with a square core, and 6\,400 to 3\,276\,800 solid cells, 4 to 32 through the wall), are computed with $\Delta t$ halved with the mesh ($2.5\times10^{-5}$ to $3.125\times10^{-6}\,\mathrm{s}$).
+The time-step, coupling and time-scheme checks below use a Hookean wall, all else unchanged; the wall law affects the discretisation error much less than the QoIs themselves (\emph{Model form} below).
+
+\paragraph{Reference solution.}
+No tabulated values exist; the references are point-A histories read from figures.
+\citet{Tukovic2018} used a single mesh and BDF2 at $\Delta t = 2.5\times10^{-5}\,\mathrm{s}$ in a partitioned finite volume method of the same code lineage; its curve is extracted from the vector graphics of the PDF.
+\citet{Lozovskiy2019} (monolithic finite elements) and \citet{Eken2016} (monolithic, side-centred finite volume fluid, finite element solid) are independent codes, both with BDF1 at $\Delta t = 10^{-4}\,\mathrm{s}$ and no time-step study; their curves are raster-digitised to about $2.5\%$ of their peaks (\texttt{paper-data/3dtube\_level3\_corrected\_ecore/}).
+All three switch the pulse off instantaneously, and none has a published mesh study.
+The references are digitised, two are unconverged in time and one is from the same code lineage; hence, this reference is categorised as D.
+
+An independent Kratos Multiphysics~10.3 solution~\citep{Dadvand2010} (Appendix~\ref{app:independent}) ran stably with the St Venant--Kirchhoff wall on L1 only, where it differs from our L1 by $+0.9\%$ in $u_{r,\max}$, $+0.7\%$ in $t_\mathrm{arr}$ and $-1.0\%$ in $c_p$, with an axial trough $7.6\%$ shallower, differences not yet attributed to the wall or the fluid discretisation; with one level it does not change the category.
+
+\paragraph{Verification results.}
+All coupling criteria were met at every step. Table~\ref{tab:3dtube} gives the point-A QoIs (L4 also in Table~\ref{tab:refvals_3dtube}), and Figure~\ref{fig:3dtube_histories} the histories with the published curves (\texttt{paper-data/3dtube\_stvk/}).
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\setlength{\tabcolsep}{3pt}
+	\caption{Three-dimensional pressure-pulse tube, St Venant--Kirchhoff wall: QoIs at point A on four mesh levels ($\Delta t$ halved with the mesh), successive relative changes and observed orders from L1--L3 and from L2--L4 (Eq.~\eqref{eq:observed_order}, reported only for monotone sequences with decreasing changes). QoIs defined in the text; the unaveraged $c_p$ is given for information.}
+	\label{tab:3dtube}
+	\begin{tabular}{lrrrrrrrr}
+		\toprule
+		Quantity & L1 & L2 & L3 & L4 & L1$\to$L2 & L2$\to$L3 & L3$\to$L4 & Order \\
+		\midrule
+		$u_{r,\max}$ (mm) & 0.15782 & 0.15839 & 0.15751 & 0.15762 & $+0.36\%$ & $-0.56\%$ & $+0.07\%$ & --, -- \\
+		$u_{z,\min}$ (mm) & $-0.09099$ & $-0.08942$ & $-0.08861$ & $-0.08851$ & $1.72\%$ & $0.91\%$ & $0.11\%$ & 0.95, 3.1 \\
+		$t_\mathrm{arr}$ (ms) & 5.824 & 5.805 & 5.787 & 5.788 & $-0.33\%$ & $-0.31\%$ & $+0.02\%$ & 0.11, -- \\
+		$c_p$ (m/s) & 4.694 & 4.677 & 4.669 & 4.658 & $-0.38\%$ & $-0.16\%$ & $-0.22\%$ & 1.2, -- \\
+		$c_p$, unaveraged (m/s) & 4.695 & 4.684 & 4.668 & 4.633 & $-0.25\%$ & $-0.33\%$ & $-0.76\%$ & --, -- \\
+		$c_\mathrm{wall}$ (m/s) & 5.069 & 5.076 & 5.082 & 5.080 & $+0.14\%$ & $+0.12\%$ & $-0.05\%$ & 0.25, -- \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+	\centering
+	% Source: paper-data/3dtube_stvk/figure/tube_histories_figure.py (see its docstring).
+	\includegraphics[width=\textwidth]{figures/3dtube_pointA_histories}
+	\caption{Three-dimensional pressure-pulse tube: (a) radial and (b) axial wall displacement at point A on L1--L4 of Table~\ref{tab:3dtube} with the published curves of~\citet{Tukovic2018} (BDF2; radial only, to $10\,\mathrm{ms}$) and of~\citet{Lozovskiy2019} and~\citet{Eken2016} (BDF1; digitised to about $\pm3\times10^{-6}\,\mathrm{m}$, averaged over five pixel columns and resampled to the published time step, so the markers are not solver samples; the Eken and Sahin curve is Fig.~5.6 of the companion PhD thesis of A.~Eken, 2016). The inset enlarges the radial peak.}
+	\label{fig:3dtube_histories}
+\end{figure}
+
+\begin{itemize}
+	\item \emph{Space.} On L1--L3 the axial trough converges at an observed order of only 0.95, the arrival time changes by an almost constant amount per level, and the peak radial displacement is not monotone; the fourth level shows that this range is pre-asymptotic, as every wall QoI then changes by at most $0.11\%$. The L2--L4 order of the trough lies far above the formal value, so no Richardson estimate is made, and the last change is a scale of the remaining sensitivity, not a bound on the L4 error. The pressure-front speed decreases monotonically without decreasing changes.
+	\item \emph{Axisymmetric sequence.} A $1^\circ$ wedge of the same code, with a conformal interface and the radial and axial cell sizes and time steps of L1--L4, is a same-code check, not an independent solution (\texttt{paper-data/3dtube\_axisymmetric/}); it agrees with the quarter tube to $0.36\%$ or better on every level and to $0.02\%$ on L4, and shows the same non-monotone peak, so the pre-asymptotic behaviour belongs to the discretised problem, not to the non-conformal interface or the three-dimensional mesh; a mesh-only wedge sequence at fixed $\Delta t$ behaves alike, so it is spatial. On the wedge the trough converges at an observed order of 2.4 (L2--L4), and the three-dimensional L4 lies $0.05\%$ from its Richardson estimate. The four wedge levels cost about $200$ core-hours, against about $2\,700$ for the three-dimensional L4 alone.
+	\item \emph{Time.} Halving $\Delta t$ on L2 or L3 changes the wall QoIs by at most $0.09\%$ and $0.03\%$, at most a sixth of the L2-to-L3 changes, so up to L3 the mesh dominates (the L3-to-L4 change of $t_\mathrm{arr}$ is too small to separate the two). The slowly rising axis pressure carries a spurious oscillation of about $0.2\,\mathrm{ms}$ period, whose amplitude grows as the numerical damping falls with $\Delta t$ and $h$, to up to $3\%$ of the inlet pressure on L3. Without averaging, $c_p$ therefore falls by $0.86\%$ when $\Delta t$ is halved on L3, more than its L2-to-L3 change, and its level-to-level changes grow; the $0.4\,\mathrm{ms}$ average removes this sensitivity (a $0.2\,\mathrm{ms}$ window changes $c_p$ by at most $0.05\%$).
+	\item \emph{Coupling.} Robin--Neumann and IQN-ILS agree to $0.07\%$ in the QoIs.
+	\item \emph{Model form.} At the peak hoop strain of $\approx3\%$, a Hookean wall of the same $E_S$ and $\nu_S$ makes the axial trough $3.4\%$ shallower on the wedge L4 ($3.3\%$ on the three-dimensional L3), thirty times its L3-to-L4 change, and changes the peak by $0.4\%$, $t_\mathrm{arr}$ by $0.8\%$ and $c_p$ by $0.5\%$; on L1, where mesh error and law effect mix, the peak changes by $1.1\%$.
+	\item \emph{Literature discrepancy.} The published peaks of the BDF1 references ($\approx0.119$ and $0.124\,\mathrm{mm}$) lie $20$--$25\%$ below the BDF2 values of \citet{Tukovic2018} and of the present calculations (L4 is $0.4\%$ above \citet{Tukovic2018}). With BDF1 at $\Delta t = 10^{-4}\,\mathrm{s}$, solids4foam lowers its peak by $92$--$115\%$ of the published gap and lands within $2.6\%$ of both references on L1 and L2; BDF1 converges slowly in time (still $4.4\%$ low at $\Delta t = 1.25\times10^{-5}\,\mathrm{s}$ on L1), so neither published peak is converged in time. Kratos confirms this: with a Hookean wall and BDF1 at $\Delta t = 10^{-4}\,\mathrm{s}$ its L1 peak lies between the two published values, and with BDF2 and the scaled time step it is $30.0\%$ higher, against $30.5\%$ in solids4foam. As \citet{Eken2016} uses a finite volume fluid, the split is between time integrators, not between finite element and finite volume methods. The switch-off ramp (which raises the impulse by $1.7\%$), the meshes of the references and the earlier peak time ($0.3\,\mathrm{ms}$) of \citet{Eken2016} were not checked and may account for part of the remaining differences.
+\end{itemize}
+
+\paragraph{Key findings.}
+The case is more useful for explaining a literature discrepancy and detecting defects than as a convergence demonstration.
+Much of the $20$--$25\%$ discrepancy in the published peak is reproduced by the difference in time integration, in solids4foam and in an independent code: BDF1 at the published step is far from converged.
+Three levels suggest sub-nominal orders; a fourth shows the range to be pre-asymptotic, and an axisymmetric model of the same code shows the same at less than a tenth of the cost.
+A QoI defined by a level crossing on a slowly rising signal inherits the time-step sensitivity of the oscillations on that signal, and should be checked for it before its convergence is assessed.
+Even at small strain the wall law of a published solution must be matched before a difference from it is attributed to discretisation, and a law effect should be measured on resolved meshes.
+Replicating the case on several platforms exposed two defects in solids4foam that no single-platform refinement study would have shown (Appendix~\ref{app:lessons}).

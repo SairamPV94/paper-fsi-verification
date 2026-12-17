@@ -1,0 +1,19 @@
+{
+    "properties": [
+        {
+            "model_part_name": "Structure.Parts_Structure",
+            "properties_id": 1,
+            "Material": {
+                "constitutive_law": {
+                    "name": "ConstitutiveLawsApplication.HyperElasticSimoTaylorNeoHookean3DLaw"
+                },
+                "Variables": {
+                    "DENSITY": 1.0,
+                    "YOUNG_MODULUS": 145.45454545454547,
+                    "POISSON_RATIO": 0.45454545454545453
+                },
+                "Tables": {}
+            }
+        }
+    ]
+}

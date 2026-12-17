@@ -1,0 +1,12 @@
+20c20
+< startFrom       latestTime;
+---
+> startFrom       startTime;
+26c26
+< endTime         16;
+---
+> endTime         12;
+34c34
+< purgeWrite      0;
+---
+> purgeWrite      3;

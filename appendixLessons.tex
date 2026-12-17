@@ -1,0 +1,241 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Lessons for FSI solver developers}
+\label{app:lessons}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Sources: solids4foam_learnings.md (register entries 1-18), Sections 5.1.3,
+% 5.3.1 and 5.3.2, paper-data/r1_audit/ for the coupling-test audit, and
+% revision/interface_pressure_maths.md for the enclosed-domain statement.
+% The full text of the previous version of this appendix (evidence histories,
+% intermediate numbers, the QM-without-treatments table tab:mms_fsi_qm and
+% Fig. fig:mms_fsi) is in archive/lessons_detail.tex.
+
+\newcolumntype{J}[1]{>{\raggedright\arraybackslash}p{#1}}%
+Tables~\ref{tab:defects}--\ref{tab:lessons_coupling} list the issues that the verification campaign revealed in solids4foam, its set-ups and the benchmark definitions, stated generically with solids4foam as the example.
+None was found by comparison with a published benchmark value.
+The mathematical content that the tables cannot carry follows them; the evidence of each entry is archived with the data (\texttt{paper-data/}).
+
+\begin{table}[tbp]
+	\centering
+	\scriptsize
+	\setlength{\tabcolsep}{2pt}
+	\renewcommand{\arraystretch}{1.1}
+	\caption{Lessons, part 1: boundary and interface conditions of the fluid. MMS: manufactured solution (Section~\ref{sec:mms_fsi}).}
+	\label{tab:defects}
+	\begin{tabular}{@{}J{1.75cm}J{2.5cm}J{2.55cm}J{2.45cm}J{2.5cm}J{2.45cm}@{}}
+		\toprule
+		Lesson (case) & Observed symptom & Underlying cause & Diagnostic test & Consequence for verification & Recommendation \\
+		\midrule
+		Wall pressure on a moving interface (ring) &
+		IQN-ILS amplitude loss up to $2.1\%$ per period, first order in $h$, insensitive to tolerance, $\Delta t$, amplitude, viscosity and correctors &
+		zero normal pressure gradient omits $-\hat{\bb{n}}\cdot\bb{a}$: $O(h)$ wall pressure; a flux-based pressure condition on a velocity-prescribed wall silently reduces to it &
+		comparison with Robin--Neumann and the exact reference; vary coupling parameters (no change) against mesh (first order) &
+		mimics damping by the coupling; ratio orders $1.68$--$1.77$ instead of $1.84$--$1.90$ &
+		impose the normal momentum balance~\eqref{eq:interface_pressure}; check wall conditions before blaming the coupling \\
+		Enclosed fluid (ring, closed box) &
+		acceleration condition unusable in an enclosed fluid &
+		prescribed wall gradients incompatible with the singular Neumann pressure problem (see below) &
+		uniformly accelerating closed box &
+		removing the gradient mean leaves a wall-pressure error ($3$--$5\times10^{-3}$) that does not fall with $h$ &
+		add the gradient flux after the net-flux correction (Section~\ref{sec:coupling_algorithms}) \\
+		Robin interface pressure (MMS) &
+		Robin--Neumann pressure orders $1.61$--$1.77$, maximum norm about first order &
+		viscous and body-force normal terms omitted: $O(h)$ error in the first cell row &
+		half a cell times the omitted terms predicts $0.067$, $0.034$; measured $0.061$, $0.031$ &
+		with both terms orders $1.81$--$1.96$, finest pressure error halved; viscous term alone worse &
+		carry the full normal momentum balance, including the body force \\
+		Wall-normal velocity derivative (FSI3) &
+		displacement and force amplitudes of a block FSI3 mesh change by $1.5$--$3.8\%$ between wall-condition variants &
+		$\partial v_n/\partial n$ in the moving-wall condition inconsistent with continuity &
+		A/B of the wall condition on one mesh and on exact-reference cases &
+		corrected: FSI3 all towards the reference; ring, collapsible $<10^{-3}$, Womersley $\approx10^{-4}$ &
+		give wall conditions their own order tests \\
+		Boundary non-orthogonal correction (MMS, FSI3) &
+		orders differ between the flat and the tilting-interface MMS variants &
+		boundary delta vector purely normal on non-coupled patches (OpenCFD releases): correction identically zero &
+		tilting-interface MMS; unit test on a skewed patch &
+		viscous wall-traction error that does not vanish under refinement at fixed angle (see below); FSI3 $\le0.37\%$ &
+		unit-test boundary corrections on skewed patches; affects any moving wall, also in pure CFD \\
+		Outlet face flux (MMS) &
+		first-order pressure, error concentrated at the outlet and growing as $\Delta t$ falls &
+		outlet flux built from the cell, not the boundary, velocity at a Neumann-velocity, Dirichlet-pressure boundary (see below) &
+		fluid-only runs with the exact interface motion; outlet-flux variants &
+		fluid-alone pressure orders $1.17$--$1.70$ rise to $1.92$--$2.03$ &
+		build boundary fluxes from the boundary velocity \\
+		End flux under a mixed velocity condition (Womersley) &
+		temporal order falling towards one on every mesh &
+		mixed condition treated as fixed velocity: end flux in error by a term $\propto\Delta t\,\partial p/\partial n$ (see below) &
+		fluid-only run on a static mesh; independent of coupling, start-up, \texttt{ddtCorr} and tolerances &
+		time errors at 200 steps per period fall by factors of $12$--$27$; an $O(\Delta t\,h)$ remainder is negligible at the steps used &
+		trace a sub-nominal temporal order in a truncated domain to the boundary treatment first \\
+		Outer correctors and face-flux time-derivative correction (MMS) &
+		fluid-alone pressure offset depending on $\Delta t$; velocity error growing as $\Delta t$ falls &
+		one outer corrector convects with the old flux ($O(\Delta t)$); \texttt{ddtCorr} adds a drift $\propto h^2/\Delta t$ &
+		fluid-only $\Delta t$ sweeps with 1, 2 and 10 outer correctors, with and without \texttt{ddtCorr} &
+		coupled: one corrector raises the $n = 128$ fluid velocity error by $16\%$; \texttt{ddtCorr} off is MMS-specific &
+		at least two outer correctors for a second-order-in-time claim of a segregated fluid \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+	\centering
+	\scriptsize
+	\setlength{\tabcolsep}{2pt}
+	\renewcommand{\arraystretch}{1.1}
+	\caption{Lessons, part 2: solid, discretisation, mesh and geometry. QM: quasi-monolithic coupling~\citep{CardiffBatistic2026QM}.}
+	\label{tab:lessons_solid}
+	\label{tab:mms_fsi_qm}% stub: the QM-without-treatments table is archived (archive/lessons_detail.tex); see the QM row
+	\begin{tabular}{@{}J{1.75cm}J{2.5cm}J{2.55cm}J{2.45cm}J{2.5cm}J{2.45cm}@{}}
+		\toprule
+		Lesson (case) & Observed symptom & Underlying cause & Diagnostic test & Consequence for verification & Recommendation \\
+		\midrule
+		Solid start-up (MMS) &
+		first-order solid displacement at $t = 0.2$ &
+		start from rest with non-zero acceleration; BDF2 falls back to Euler in the first step &
+		solid-only runs driven by the exact traction, $\Delta t$ sweep &
+		appears as a first-order spatial error when $\Delta t\propto h$; exact old-time levels give orders $2.08$--$2.18$ &
+		start with zero acceleration or supply exact old-time levels; do not infer the order of a normal start-up \\
+		Deformed traction area (total Lagrangian solid, MMS) &
+		solid displacement and traction lose order on the finest meshes &
+		$J|\bb{F}^{-T}\bb{N}|$ taken from the adjacent cell: $O(h)$ traction data &
+		solid-only runs with the exact traction; surface-gradient variant &
+		coupled orders $1.58\to2.11$ (displacement), $1.31\to1.87$ (traction); option on only in the MMS &
+		evaluate the deformed area at the face \\
+		Boundary pressure of a fixed-gradient wall (QM, MMS) &
+		interface traction about first order only with a tilting interface &
+		$p_b = p_P + g\,\hat{\bb{n}}\cdot\bb{d}$ omits $\bb{k}\cdot\nabla p$, $\bb{k} = (\mathbf{I}-\hat{\bb{n}}\hat{\bb{n}})\cdot\bb{d} = O(h)$ &
+		omitted term with the exact pressure predicts $5.5\times10^{-3}$; measured $5.3\times10^{-3}$ &
+		correcting the traction alone leaves first order; a shared near-wall reconstruction restores second order &
+		one non-orthogonal boundary reconstruction for pressure gradient, face flux and viscous flux \\
+		Continuity-flux interpolation (cavity) &
+		four levels with GCI $0.02\%$, limit $0.05\%$ from three other solutions &
+		continuity flux without skew correction in the skewed cells near the clamped ends &
+		comparison with two independent codes and a QM solution &
+		error converges so slowly that the sequence looks converged; corrected: within $0.013\%$ &
+		check every interpolated flux for skew correction; a small GCI is not evidence of a correct limit \\
+		Pseudo-time step (cavity) &
+		steady force changes with $\Delta t$: $0.18\%$ on L1, $0.001\%$ on L3 &
+		momentum-interpolation coefficient depends on $\Delta t$ &
+		repeat one level at a second $\Delta t$ &
+		with $\Delta t\propto h$, mixed into the mesh convergence &
+		state $\Delta t$ per level for steady studies \\
+		Path-dependent mesh motion (FSI3, uniform family) &
+		first-order displacements crossing the reference between 2x and 4x; spurious two-level orders $2.6$--$3.8$ &
+		Laplacian of the mesh velocity: mesh drifts from cycle to cycle, levels compared at different elapsed times &
+		isolate components: solid alone, rigid flag (CFD3), fluid with prescribed interface motion; drift of the in-phase force &
+		apparent convergence and agreement were artefacts &
+		mesh motion a function of the current interface position; a two-level agreement is not convergence \\
+		Mesh-family size jumps (FSI3, block family) &
+		apparent order about three on three levels, then a $1$--$2\%$ change on a fourth &
+		neighbour size ratios of $2$--$2.8$ in the wake on every level &
+		audit of neighbour size ratios &
+		misleading observed orders &
+		audit size ratios before a convergence study \\
+		Geometry fidelity (3-D tube, Hessenthaler) &
+		$1\,\mu\mathrm{m}$ interface gap; flap area $2.8\%$ short, local load changed by $5$--$150\%$ &
+		walls defined to too few digits; octree mesher without feature-edge capture &
+		report the largest interface gap at start-up and the wetted area &
+		non-conformal transfer sees a gap; load error not reduced by refinement &
+		check geometry fidelity before the study \\
+		Interface-face pressure (MMS) &
+		interface-face pressure order $1.1$--$1.3$ with every coupling; other fields second order &
+		not identified; unchanged by the face-based viscous term &
+		norm over the interface faces &
+		field-wide norms hide it &
+		report boundary norms; state unexplained orders as observations \\
+		Re-entrant corner (FSI1) &
+		$u_x$ about first order, $0.66\%$ below the reference on 4x &
+		$270^\circ$ flag corners: singular stress, error $O(h^{0.54})$; $u_x$ mostly wall shear &
+		corner cells refined alone &
+		no formal order in $u_x$ &
+		refine re-entrant corners; flag corner-limited QoIs \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{table}[tbp]
+	\centering
+	\scriptsize
+	\setlength{\tabcolsep}{2pt}
+	\renewcommand{\arraystretch}{1.1}
+	\caption{Lessons, part 3: coupling, transfer, build and benchmark definition.}
+	\label{tab:lessons_coupling}
+	\begin{tabular}{@{}J{1.75cm}J{2.5cm}J{2.55cm}J{2.45cm}J{2.5cm}J{2.45cm}@{}}
+		\toprule
+		Lesson (case) & Observed symptom & Underlying cause & Diagnostic test & Consequence for verification & Recommendation \\
+		\midrule
+		Aliasing under optimisation (3-D tube) &
+		deterministic $1.5$--$3\%$ difference in one QoI between two platforms, others within $0.2\%$ &
+		field algebra writes into the storage of a temporary operand through \texttt{\_\_restrict\_\_} pointers (see below) &
+		replicate on a second build or platform; \texttt{-O2} against \texttt{-O3} &
+		corrected: two platforms agree to $10^{-5}$ on L2; the executable, not the source, is verified &
+		record compiler and flags; replicate on a second build \\
+		Absolute tolerance in transfer weights (3-D tube) &
+		broken symmetry, dependence on the decomposition, observed order changing between levels &
+		barycentric weights degenerate below a fixed absolute area, on every triangle of L2 and L3 and none of L1 &
+		symmetry and decomposition-invariance checks &
+		the mesh study compared different operators &
+		make geometric tolerances scale invariant \\
+		Either-measure coupling test (all cases) &
+		slow drift larger than the spatial differences (Hessenthaler); steady steps accepted at $r_1 = 0.72$ (FSI1) and $r_1 = 1$ (cavity) &
+		$\min(r_1, r_2)$ with $r_2$ normalised by the total interface displacement &
+		log $r_1$ and $r_2$ at acceptance; tolerance sweep with the all-measure test &
+		the coupling tolerance does not bound the iterative error &
+		all-measure test, residuals recorded at acceptance; absolute floor at steady states (see below) \\
+		IQN-ILS robustness (MMS) &
+		stagnation at a relative residual $\approx5\times10^{-4}$; without filtering, inverted solid cells ($J<0$) &
+		filtering discards most secant columns; unguarded least-squares update at density ratio one with large normal interface motion &
+		filtering and convergence-test variants (the test has no influence) &
+		Aitken and Robin--Neumann used for the MMS &
+		step-length guard or fallback to relaxation (not tested) \\
+		Uncon\-verged fluid outer loop (Mok) &
+		divergence inside a coupling iteration ($128^2$) or stagnation above the all-measure tolerance &
+		unrelaxed segregated outer loop returns an inexact fluid response &
+		freeze the interface; check the field-solver residuals &
+		looks like a coupling failure; relaxed non-final outer correctors meet the all-measure test in every step &
+		check the field solves before changing the coupling algorithm \\
+		Start-up, restart and convection robustness (FSI3, Hessenthaler) &
+		late added-mass instability; diverging restarts; flap-tip divergence at $t\approx5\,\mathrm{s}$ &
+		relaxed first iterate without predictor; restart files without the second old-time level; unlimited linear-upwind at sharp corners (probable) &
+		predictor on/off; restart against continuous run; convection-scheme variants &
+		runs restarted from $t = 0$; LUST blend for the flap (first-order upwind lowered the deflection by $17\%$) &
+		solid predictor by default; restart files with every time level \\
+		Unstated benchmark definitions (beam, cavity, FSI3) &
+		published values not reproduced (beam $\times1.8$; cavity $\approx2\%$ with a uniform inflow); FSI3 summary values $18\%$ from the tables &
+		printed inflow inconsistent (Appendix~\ref{app:beam}); unstated depth, inflow profile, monitoring point ($1.2\%$) or source table &
+		convergence study against each stated definition; rerun of the original code &
+		the released code of the cavity's publication reproduces the St Venant--Kirchhoff solution, not the published value &
+		state inflow, depth convention, monitoring points and source table; release the case definition \\
+		Non-reproducible single run (collapsible) &
+		one run of a tolerance study drifted by up to $0.99\%$ of the peak &
+		unknown; an exact replicate on the same build differed from the other runs by $10^{-5}\%$ &
+		exact replicate of the surprising run &
+		a single run would have been reported as a tolerance effect &
+		replicate surprising single runs before interpreting them \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Aliasing in field algebra.}
+In the 3-D pressure-pulse tube the wall viscous force was formed as an inner product of two temporary fields; OpenFOAM's field algebra writes such a product into the storage of a temporary operand while its loops access result and operands through \texttt{\_\_restrict\_\_} pointers, so at \texttt{-O3} one component was formed from already overwritten values, whereas \texttt{-O2} builds were correct.
+The site and about 15 others with the same mechanism were corrected in solids4foam.
+The cause lies in OpenFOAM's field algebra and is reported upstream, with a standalone reproducer using only OpenFOAM on the official v2512 image~\citep{OpenFOAMissue3657}; a change that provides in-place and non-in-place variants of the field functions is under development~\citep{OpenFOAMmr696}.
+
+\paragraph{Enclosed fluid.}
+With a prescribed gradient on every wall, the discrete pressure equation has a solution only if the prescribed wall fluxes are compatible with its source.
+The prescribed wall accelerations do not satisfy $\oint\hat{\bb{n}}\cdot\bb{a}^\Gamma\,\mathrm{d}S = 0$ in general: their net flux is of second order in the amplitude in the continuum~\eqref{eq:enclosed_compatibility}, plus a discretisation error.
+Adding the flux implied by the prescribed gradient after the global correction of the boundary flux, and using the same gradient in the predicted interface flux and in the pressure equation, makes the condition solvable without altering the gradient (Section~\ref{sec:coupling_algorithms}); in the uniformly accelerating closed box it gives wall-pressure errors of $10^{-5}$--$6\times10^{-4}$, against $3$--$5\times10^{-3}$, not falling with $h$, for the removal of the gradient mean, and the ring results of the two differ by $2.6\times10^{-6}$.
+
+\paragraph{Boundary fluxes.}
+At an outlet with a prescribed velocity gradient and a prescribed pressure, a face flux built from the adjacent cell velocity, $\bb{v}_P\cdot\bb{S}$, instead of the boundary velocity, $\bb{v}_b\cdot\bb{S}$, differs by $\tfrac{1}{2}h\,(\partial\bb{v}/\partial n)\cdot\bb{S}$; the pressure equation absorbs this $O(h)$ flux error as a pressure error of $O(h^2/\Delta t)$ in the outlet cells, first order with $\Delta t\propto h$.
+Under a mixed velocity condition with zero value fraction and a fixed pressure, the segregated algorithm forms the end flux as $\bb{v}_b\cdot\bb{S}_f - (\Delta t/\gamma)\,(\partial p/\partial n)\,|\bb{S}_f|$, with $\gamma$ the leading BDF2 coefficient, an $O(\Delta t)$ inconsistency; building the pressure-equation flux from the boundary velocity, with the boundary-cell pressure gradient so that the fixed pressure stays implicit, leaves $O(\Delta t\,h)$, as for a standard fixed-pressure outlet.
+
+\paragraph{Boundary non-orthogonality.}
+A moving-wall velocity condition whose non-orthogonal correction vanishes leaves a viscous traction error of about $\nu\tan\theta\,|\partial\bb{v}/\partial\tau|$, with $\theta$ the non-orthogonality angle and $\tau$ the wall tangent, which does not vanish under refinement at fixed $\theta$ and is zero when the wall velocity is uniform along the wall.
+In the same way, a fixed-gradient boundary pressure $p_b = p_P + g\,\hat{\bb{n}}\cdot\bb{d}$ omits $\bb{k}\cdot\nabla p$; on a tilting interface $|\bb{k}| = O(h)$, so the boundary pressure and the traction are first order.
+Adding the term to the traction alone halves the error but leaves it first order, and adding it to the fluid boundary pressure alone excites a near-wall pressure--velocity mode: the pressure gradient of the momentum equation, the momentum-interpolated face flux and the viscous flux need one shared non-orthogonal boundary reconstruction.
+
+\paragraph{Coupling residual measures.}
+An audit of the solver logs (\texttt{paper-data/r1\_audit/}) found steps accepted by the either-measure test with $r_1$ above the tolerance in every audited benchmark: $21$--$36\%$ of the steps of the ring added-mass problem, about $31\%$ of the 3-D pressure-pulse tube, almost every step of the uniform Turek--Hron families and of the Robin--Neumann Womersley runs, and, in steady problems, steps with no reduction of the interface mismatch.
+No step of the FSI3 runs with the all-measure test was accepted with $r_1$ above the tolerance.
+At a true steady state the residual is at round-off from the first iteration, so the purely relative $r_1$ cannot fall below the tolerance and every step runs to the iteration limit; the absolute tolerance $\epsilon_\mathrm{abs}$ of Section~\ref{sec:coupling_algorithms} provides the floor, and was used in the FSI1 mesh studies.

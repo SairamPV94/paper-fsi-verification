@@ -1,0 +1,18 @@
+{
+  "mode": "solid",
+  "out": "runs/solid_clamped_pressure_f1",
+  "factor": 1.0,
+  "base": "clamped",
+  "load": "pressure",
+  "magnitude": 10.0,
+  "steps": 10,
+  "dt": 10.0,
+  "end_time": 300.0,
+  "solid_nodes": 282,
+  "solid_hexes": 120,
+  "solid_area": 0.39157857669831486,
+  "interface_nodes": 25,
+  "node_a": 7,
+  "node_a_z1": 148,
+  "generator": "blob_diag.py"
+}

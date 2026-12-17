@@ -1,0 +1,23 @@
+{
+  "mode": "fluid",
+  "out": "runs/fluid_f0.5",
+  "factor": 0.5,
+  "base": "clamped",
+  "load": "shear",
+  "magnitude": 10.0,
+  "steps": 10,
+  "dt": 10.0,
+  "end_time": 300.0,
+  "fluid_nodes": 151,
+  "fluid_quads": 120,
+  "fluid_area": 9.361771432270555,
+  "boundary_edges": {
+    "inlet": 6,
+    "outlet": 6,
+    "bottom": 17,
+    "top": 19,
+    "interface": 12
+  },
+  "min_edge": 0.09999999991386765,
+  "generator": "blob_diag.py"
+}

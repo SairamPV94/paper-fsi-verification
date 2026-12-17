@@ -1,0 +1,73 @@
+%% Detailed report of the FEBio calculation of ringAddedMass (graded-mesh ladder and interface mechanics), for the data package of the paper
+%% (formerly the standalone supplement supplement_febio_ring.tex; the same text is the last part of the paper's appendix on the ring).
+%% Build (from this directory; the class, bibliography style and bibliography are those of the paper repository root):
+%%   TEXINPUTS=.:../../..: BSTINPUTS=../../..: BIBINPUTS=../../..: latexmk -pdf febio_ring_added_mass_report.tex
+\documentclass[sn-mathphys,Numbered]{sn-jnl}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{xcolor}
+\usepackage{manyfoot}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage[utf8]{inputenc}
+\usepackage[onehalfspacing]{setspace}
+\usepackage[section]{placeins}
+\usepackage{geometry}
+\geometry{a4paper,textwidth=15cm,textheight=24cm}
+\setlength{\parskip}{\baselineskip}
+
+%% S-prefixed numbering
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+
+\begin{document}
+
+\title[Data-package report: FEBio comparison for ringAddedMass]{Data-package report: independent FEBio comparison for ringAddedMass}
+
+\author*[1]{\fnm{Philip} \sur{Cardiff}}\email{philip.cardiff@ucd.ie}
+\author[1,2]{\fnm{Ivan} \sur{Batisti\'{c}}}
+\author[1]{\fnm{Sairam} \sur{Pamulaparthi Venkata}}
+
+\affil[1]{\orgdiv{School of Mechanical and Materials Engineering}, \orgname{University College Dublin}, \orgaddress{\country{Ireland}}}
+\affil[2]{\orgdiv{Faculty of Mechanical Engineering and Naval Architecture}, \orgname{University of Zagreb}, \orgaddress{\country{Croatia}}}
+
+\abstract{Supporting detail for the independent FEBio comparison of the ringAddedMass benchmark in the main article, ``Benchmark problems are not benchmark solutions: an open verification suite for continuum fluid--solid interaction with quantified numerical uncertainty''.}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{FEBio comparison for the ring added-mass problem}
+\label{app:ring_febio}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+This report gives the supporting detail for the independent FEBio comparison of the ring added-mass problem in the paper (its section on the ring and the appendix on the independent computations of the ring, with the FEBio table and frequency-ratio figure).
+
+\emph{Graded-mesh ladder.}
+Controlled refinement of the first fluid cell at both walls (all else fixed: $4\delta$, $\delta$, $\delta/4$, $\delta/16$ for the moderate level, with a potential-flow start) moved the ratio error against the finite-viscosity eigenvalue from $-0.13\%$ to $+0.02$, $+0.001$ and $+0.013\%$ and the fitted decay from an amplitude growth ($-0.47$ times the exact rate at $4\delta$) to $0.56$, $1.02$ and $1.03$ times the exact rate, and reduced the net energy creation over four periods from $1.4\%$ of the initial energy at $4\delta$ to $0.31\%$, $0.26\%$ and $-0.23\%$; neither the time step, the tangential resolution nor the initial fluid velocity changed this behaviour.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics{figures/ringAddedMass_febio_R3}
+	\caption{ringAddedMass, FEBio displacement histories $D=(u_r(0^\circ)-u_r(90^\circ))/2$ at the f1 resolution with the fluid at rest, normalised by the first peak, for (a) the weak, (b) the moderate and (c) the strong level, with the exact viscous envelope $\exp(-\alpha_V t)$. The fitted decay rates are $0.998$, $0.984$ and $0.983$ times $\alpha_V$.}
+	\label{fig:ring_febio_decay}
+\end{figure}
+
+\emph{Interface mechanics.}
+The pressure and viscous traction that FEBio's fluid--FSI surface load applies to the ring were reconstructed from logged nodal dilatation and element stress (Figure~\ref{fig:ring_febio_traction}).
+The work of the reconstructed traction equals the ring's kinetic plus strain energy change to $0.02$--$0.09\%$ of the energy swing ($1.9\%$ for the strong level started at rest), which checks the orientation, the area measure and the sign independently of the force magnitude, and the $n=2$ viscous shear amplitude is $0.84$--$0.90$ of the thin-Stokes-layer estimate computed from the logged velocities, with a shear-to-pressure traction ratio of $4\times10^{-4}$ to $8\times10^{-4}$.
+For the strong level started from the potential-flow field, the energy lost by the fluid including the integrated viscous dissipation balances the work on the ring to $0.5\%$ of the ring's energy swing, and the discrete energy balance is closed to $0.3\%$ of the initial energy.
+These are reconstructions and one-element-gradient dissipation estimates, not measured interface forces; the weak level started from the potential-flow field did not converge in its first step and is not reported.
+\begin{figure}[htbp]
+	\centering
+	\includegraphics{figures/ringAddedMass_febio_R4}
+	\caption{ringAddedMass, FEBio interface traction on the ring, reconstructed from logged fields. (a) $n=2$ amplitudes of the pressure traction, the viscous shear traction and the thin-Stokes-layer shear estimate (fluid at rest, and the strong level from the potential-flow field). (b) Strong level, potential-flow start, the ring's energy change and the work of the reconstructed traction, per unit depth (the viscous part, multiplied by 50, is dissipative).}
+	\label{fig:ring_febio_traction}
+\end{figure}
+
+
+
+
+\end{document}

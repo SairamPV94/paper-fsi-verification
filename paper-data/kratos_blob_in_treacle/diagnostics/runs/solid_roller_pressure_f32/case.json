@@ -1,0 +1,18 @@
+{
+  "mode": "solid",
+  "out": "runs/solid_roller_pressure_f32",
+  "factor": 32.0,
+  "base": "roller",
+  "load": "pressure",
+  "magnitude": 10.0,
+  "steps": 10,
+  "dt": 10.0,
+  "end_time": 300.0,
+  "solid_nodes": 247042,
+  "solid_hexes": 122880,
+  "solid_area": 0.3926979865197343,
+  "interface_nodes": 769,
+  "node_a": 193,
+  "node_a_z1": 123714,
+  "generator": "blob_diag.py"
+}

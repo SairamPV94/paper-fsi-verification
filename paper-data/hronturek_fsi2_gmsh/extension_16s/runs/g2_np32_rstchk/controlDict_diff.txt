@@ -1,0 +1,4 @@
+20c20
+< startFrom       latestTime;
+---
+> startFrom       startTime;

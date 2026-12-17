@@ -1,0 +1,1 @@
+Robin-Neumann variant of g1_np24: only constant/fsiProperties (-> fsiProperties.robin) and the fluid plate p/U conditions (elasticWallPressure/elasticWallVelocity, switched at the t = 2 checkpoint of the uncoupled DN phase by ../../to_robin.py) differ; nOuterCorr 300 (baseline 50), fixedRelaxation 1.0

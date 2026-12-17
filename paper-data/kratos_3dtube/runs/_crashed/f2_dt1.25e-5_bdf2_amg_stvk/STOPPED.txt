@@ -1,0 +1,4 @@
+Stopped by hand on 2026-11-27 about 16:50 UTC (workstation clock). Step 1 stalled in MVQN (floor about 6e-9 m) and was
+accepted at 50 iterations; in step 2, coupling iteration 3, the wall Newton diverged (AMGCL CG non-converged, 20 Newton
+iterations), the coupling residual reached 1e+85 and the run went on with a garbage state (1 solve, zero residual).
+The run_case.sh wrapper was killed by a pkill pattern that matched it, so run_meta.txt has no end/exit lines.

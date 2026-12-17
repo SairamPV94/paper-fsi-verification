@@ -1,0 +1,14 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+
+dynamicFvMesh   dynamicMotionSolverFvMesh;
+motionSolverLibs (solids4FoamModels fvMotionSolvers);
+motionSolver    solids4foamSolidModel;
+regionName      fluid;
+diffusivity     inverseDistance 2(plate cylinder);
+writeStiffScaleFactor no;

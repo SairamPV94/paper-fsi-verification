@@ -59,9 +59,18 @@ textheight=24cm, % llncs has 19.3cm
 \usepackage{amsmath}
 %\usepackage{movie15} %to allow movie embedding
 \usepackage[section]{placeins}
+% Float placement: let large floats sit at the top of text pages near their
+% first reference, rather than collecting them on float-only pages.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
 \usepackage{enumitem}
 \usepackage{color,soul}
 \usepackage{xfrac}
+\usepackage{etoolbox}
 
 %% New math commands
 \newcommand{\s}[1]{\overset{*}{#1}}
@@ -91,44 +100,68 @@ textheight=24cm, % llncs has 19.3cm
 	\noindent\textcolor{red}{\rule{\linewidth}{0.8pt}}\par}
 \newcommand{\citetodo}[1]{\textcolor{red}{[\textbf{cite:}~#1]}}
 
+% Run-in \paragraph headings: bold, with the text continuing on the same line
+% (the sn-jnl default sets them on their own line with extra space). The
+% headings carry their own full stop.
+\renewcommand\paragraph[1]{\par\addvspace{1.2ex plus .4ex minus .2ex}%
+	\noindent{\normalfont\bfseries #1}\hspace{0.5em}\ignorespaces}
+
+% sn-jnl.cls sets each author name in \Authorfont, which ends in \boldmath, and
+% expands \artauthors outside a group in \@maketitle, so the bold maths version
+% leaks into the affiliations and the abstract (e.g. $O(h)$ printed bold).
+% Group the author list so that \boldmath stays local to it.
+\makeatletter
+\patchcmd{\@maketitle}{\artauthors\par}{{\artauthors\par}}{}{\PackageWarning{article}{Could not patch maketitle: abstract maths may be bold}}
+\makeatother
+
 \begin{document}
 
-\title[Verification benchmarks for fluid--solid interaction]{Benchmark problems are not benchmark solutions: an open verification suite for continuum fluid--solid interaction with quantified numerical uncertainty}
+\title[Verification benchmarks for fluid--solid interaction]{Benchmark problems are not benchmark solutions: an open verification suite for continuum fluid--solid interaction}
 
 \author*[1]{\fnm{Philip} \sur{Cardiff}}\email{philip.cardiff@ucd.ie}
 %\author*[1,2,3]{\fnm{Philip} \sur{Cardiff}}\email{philip.cardiff@ucd.ie}
 %\author[1,2,3]{\fnm{Dylan} \sur{Armfield}}
 %%\author[5]{\fnm{Hiroaki} \sur{Nishikawa}}
 %\author[4]{\fnm{\v{Z}eljko} \sur{Tukovi\'{c}}}
+\author[3]{\fnm{Emad} \sur{Tandis}}
+% ORCID 0000-0002-2409-7332 (https://orcid.org/0000-0002-2409-7332): not typeset because sn-jnl.cls \orcid needs Orcidlogo.eps, which is not in the repository.
+\author[1,7]{\fnm{Sairam} \sur{Pamulaparthi Venkata}}
+\author[1]{\fnm{Seevani} \sur{Bali}}
+\author[1]{\fnm{Amirhossein} \sur{Taran}}
+\author[1,4,5,6]{\fnm{Dylan} \sur{Armfield}} %\email{dylan.armfield@ucd.ie}
+% ORCID 0000-0002-5844-4574 (https://orcid.org/0000-0002-5844-4574): not typeset, as for Emad Tandis above (\orcid needs Orcidlogo.eps).
+% Ivan Batisti\'{c} stays the final (senior) author: add any further authors above this line.
 \author[1,2]{\fnm{Ivan} \sur{Batisti\'{c}}}
-\author[1]{Add others}
 
 \affil[1]{\orgdiv{School of Mechanical and Materials Engineering}, \orgname{University College Dublin}, \orgaddress{\country{Ireland}}}
 %\affil[2]{\orgdiv{UCD Centre for Mechanics}, \orgname{University College Dublin}, \orgaddress{\country{Ireland}}}
 %\affil[3]{\orgdiv{I-Form Centre}, \orgname{University College Dublin}, \orgaddress{\country{Ireland}}}
 \affil[2]{\orgdiv{Faculty of Mechanical Engineering and Naval Architecture}, \orgname{University of Zagreb}, \orgaddress{\country{Croatia}}}
+\affil[3]{\orgdiv{School of Engineering and Innovation}, \orgname{Aston University}, \orgaddress{\city{Birmingham}, \country{United Kingdom}}}
+\affil[4]{\orgdiv{I-Form Research Ireland Centre for Advanced Manufacturing}, \orgname{University College Dublin}, \orgaddress{\city{Dublin}, \country{Ireland}}}
+\affil[5]{\orgdiv{Trinity Centre for Biomedical Engineering, Trinity Biomedical Sciences Institute}, \orgname{Trinity College Dublin}, \orgaddress{\city{Dublin}, \country{Ireland}}}
+\affil[6]{\orgdiv{Department of Mechanical, Manufacturing, and Biomedical Engineering}, \orgname{Trinity College Dublin}, \orgaddress{\city{Dublin}, \country{Ireland}}}
+\affil[7]{\orgdiv{School of Mechanical Engineering}, \orgname{Technological University Dublin}, \orgaddress{\city{Dublin}, \country{Ireland}}}
 %\affil[5]{\orgname{National Institute of Aerospace}, \orgaddress{\country{Hampton, VA 23666, USA}}}
 
 
 
 \abstract{
-Many benchmark problems exist for fluid--solid interaction (FSI), but few benchmark solutions come with a rigorously established numerical uncertainty, and agreement with a published value is often taken as evidence that a code is correct.
-This paper assembles an open, executable verification suite for continuum FSI and classifies each reference by its quality: analytical (A), independently converged numerical with at most a small, quantified model-form difference (B), published but incompletely quantified (C), and weak (C-weak).
-For each benchmark the spatial, temporal and iterative errors are studied separately and the quantities of interest are reported with their observed convergence behaviour; verification against the mathematical problem is kept separate from validation against experiment.
-All calculations use the partitioned finite volume FSI framework of the open-source toolbox solids4foam: a PIMPLE-type arbitrary Lagrangian--Eulerian fluid, small-strain and total Lagrangian solids of standard and high-order accuracy, and Dirichlet--Neumann (Aitken, IQN-ILS) or Robin--Neumann coupling.
-For two analytical problems (an added-mass ring and a thick-walled Womersley tube) and an independently computed collapsible channel, most quantities converge at observed orders close to the nominal two, and the finest solutions agree with the references to within the reference uncertainty or a small identified error.
-The widely used benchmarks are less conclusive.
-For the Hron--Turek FSI3 problem, a two-level agreement with the Featflow reference disappears on a third level: with the tutorial set-up the displacements converge at an observed order of about one. This was traced to a path-dependent mesh motion and a first-order wall-pressure condition. With these corrected, the large changes between levels disappear, but a fourth level ($7.5\times10^5$ fluid cells) shows that the displacements are still not in the asymptotic range: they change by 1--2\% from the third level, towards the reference, and differ from it by 2\% ($u_y$) and 4.5\% ($u_x$), while the reference itself changes by up to 4\% between its two finest levels.
-For a three-dimensional pressure-pulse tube, verification exposed two solver defects, a compiler-dependent aliasing error and a mesh-dependent degeneracy of the interface interpolation, and showed that much of a 20--25\% discrepancy between published solutions is reproduced by the difference in time integration.
-A third finding concerns the iterative error: a widely used form of the coupling convergence test can accept unconverged steps in slowly varying phases, producing a drift that a steadiness check on the quantity of interest does not detect.
-The suite, its drivers and its machine-readable references are released so that verification claims can be re-executed rather than accepted on trust.
+Benchmark problems are used to demonstrate the accuracy of fluid--solid interaction (FSI) codes, but few come with a benchmark solution whose own numerical error is known, and agreement with a published value is often taken as evidence of correctness.
+This paper distinguishes benchmark problems, published values and trustworthy verification references, and presents an open, executable verification suite of thirteen continuum FSI problems.
+Each reference is classified, per quantity of interest, by its suitability as a verification reference (exact, independently converged, partly quantified, or no qualified independent reference), its independence is recorded separately, and spatial, temporal and iterative errors are assessed separately where the evidence allows.
+The suite comprises analytical problems, a new closed-form manufactured solution for transient arbitrary Lagrangian--Eulerian FSI with a finite-strain continuum solid, and widely used problems, several with new independent references.
+Applied to a partitioned finite volume code, the suite shows that published values are often less reliable than assumed: frequently quoted Turek--Hron FSI3 values differ from the detailed reference tables by up to 18\%, a printed beam-benchmark inflow is inconsistent with its reference values, and first-order time integration reproduces much of a 20--25\% discrepancy between published pressure-pulse tube solutions.
+Coarse-mesh agreement with an FSI3 reference deteriorates under refinement, and a common coupling test accepts unconverged steps.
+The manufactured solution exposed first-order field-solver errors that published comparisons had not revealed.
+Credible verification requires convergence evidence and control of each error source, not agreement alone.
+All cases, verification drivers and machine-readable references are openly released.
 }
 
-\keywords{Fluid--solid interaction, Code verification, Benchmark, Reference solution, Numerical uncertainty, Partitioned coupling, Finite volume method, solids4foam, OpenFOAM}
+\keywords{Fluid--solid interaction, Code verification, Benchmark, Reference solution, Numerical uncertainty, Manufactured solution, Finite volume method}
 
 \maketitle
 
-\todo{Title, abstract, Introduction and Section~\ref{sec:numerical_methods} rewritten (October 2026) around the partitioned solution procedures that produced every result. Section~\ref{sec:math_model} is that of the parent paper, amended (October 2026) for the displacement-based partitioned solids and the small-strain formulation; its notation should remain consistent with the companion solver paper. Abstract numbers must be re-checked against Sections~\ref{sec:benchmark_suite}--\ref{sec:cross_benchmark} before submission.}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -146,7 +179,7 @@ The suite, its drivers and its machine-readable references are released so that 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Sections 4--8: verification-benchmark paper.
+% Sections 4--6: verification-benchmark paper.
 % The parent (monolithic-solver) test-case section is preserved unchanged in
 % sectionTestCases.tex but is no longer part of the build: its results come
 % from the experimental quasi-monolithic solver, which is not used as
@@ -154,50 +187,51 @@ The suite, its drivers and its machine-readable references are released so that 
 %\input{sectionTestCases.tex}
 \input{sectionVerificationMethodology.tex}
 \input{sectionBenchmarkSuite.tex}
-\input{sectionCrossBenchmark.tex}
-\input{sectionRecommendedSuite.tex}
-\input{sectionDiscussion.tex}
+\input{sectionSynthesis.tex}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Conclusions} \label{sec:conclusion}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-WIP
-The key conclusions of the work are:
-\begin{itemize}
-	\item \textbf{WIP}: WIP
-\end{itemize}
+% Numbers repeated from Sections benchmark_suite and synthesis; update them
+% there first.
+A benchmark problem is not a benchmark solution.
+An open, executable verification suite of thirteen continuum FSI problems has been assembled in which each reference is classified by its suitability as a verification reference, its independence is recorded, and the errors of reference and solution are assessed separately where the evidence allows.
+Applied to a partitioned finite volume code, it supports six principal findings.
 
+\paragraph{Published values are often less reliable than assumed.}
+The frequently quoted Turek--Hron FSI3 values differ from the detailed reference tables, which supersede them, by up to $18\%$ in one QoI; the printed inflow of a three-dimensional beam benchmark is inconsistent with its reference values, as its author has confirmed; and first-order time integration reproduces much of a 20--25\% discrepancy between published solutions of the three-dimensional pressure-pulse tube.
+Of the ten problems without an exact reference, four have an independently converged reference, and only two of these are published values.
 
+\paragraph{Agreement on coarse meshes can mislead.}
+The FSI3 displacements agree with an independent reference to $0.3\%$ on the coarsest of three levels, but move away from it under refinement, to $2\%$ in $u_x$ on $3.9\times10^5$ fluid cells, while their changes shrink at observed orders of three and above; they are not resolved to the level of their difference from the reference.
+The peak displacement of the three-dimensional tube is not monotone on three levels, and only a fourth, with $8.2\times10^{6}$ fluid cells, shows its change falling to $0.07\%$.
 
-WIP, yet several areas for future exploration remain:
-\begin{enumerate}
-	\item{WIP}: WIP
-	
-	\item{Higher order discretisation}: WIP
-\end{enumerate}
+\paragraph{An exact solution at finite deformation exposes errors that comparisons cannot.}
+The manufactured solution, with a finite-strain continuum solid, normal and tangential interface motion and constant fluid viscosity, revealed an $O(h^2/\Delta t)$ error in the outlet face flux of the fluid and first-order errors in the start-up and the deformed traction area of the solid, none of which the linear exact problems or the published comparisons had shown.
+Fluid-only and solid-only calculations traced them to the field solvers rather than to the coupling; with them removed, both partitioned couplings converge at close to second order under combined space--time refinement, except the fluid pressure on the interface faces, which converges at about first order for a reason not yet identified.
+
+\paragraph{Where the reference is exact or independently converged, the code converges as designed.}
+The ring frequency error at a practical resolution is the phase error of the second-order time integration, the finest Womersley amplitudes lie within $0.12\%$ of the exact solution, and the extrapolated flexible-bottom cavity solution agrees with two independent limits to within $0.013\%$ in the displacement and $0.006\%$ in the force, well inside its own discretisation uncertainty.
+
+\paragraph{The iterative error must be measured, not assumed.}
+A coupling test that accepts a step when either of two residual measures meets the tolerance accepted unconverged steps in every audited benchmark, and in a quasi-steady case produced a drift larger than the spatial differences under study that a steadiness check did not detect.
+Requiring every measure to meet the tolerance, with tolerance sweeps at fixed discretisation, controls it.
+
+\paragraph{An open, tiered suite makes rigorous verification routine.}
+The exact and inexpensive independently converged problems form a core suite whose routine subset runs in hours on a workstation; the three-dimensional and self-excited problems, whose finest levels cost up to $\approx2.4\times10^{4}$ core-hours, form an extended suite.
+With machine-readable references and solver-independent problem definitions, the suite can be applied to any FSI method.
+
+Its limits are stated with each case: the Turek--Hron FSI2 and FSI3 sequences are not shown to be asymptotic, and the three-dimensional tube and the Hessenthaler flap still lack a qualified independent reference.
+A credible verification claim for an FSI code therefore states the reference and its category, shows convergence with control of the spatial, temporal and iterative errors, and does not rest on agreement with a published value alone.
 
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \backmatter
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\bmhead{Data Availability}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\hl{CHECK}
-The solids4foam toolbox is publicly available at \url{https://github.com/solids4foam/solids4foam}; the benchmark cases, their verification drivers (\texttt{Allverify}), the machine-readable reference files and the analysis scripts are in the \texttt{tutorials/fluidSolidInteraction} directories of that repository. \todo{Give the release tag or commit and the Zenodo DOI of the archived case set-ups, drivers, raw outputs and reference files; several verification branches (3dTube, Hron--Turek diagnostics, Hessenthaler) are not yet merged.}
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\bmhead{Acknowledgments}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-This project has received funding from the European Research Council (ERC) under the European Union’s Horizon 2020 research and innovation programme (Grant Agreement No. 101088740).
-%Financial support is gratefully acknowledged from the Irish Research Council through the Laureate programme, grant number IRCLA/2017/45, from Bekaert through the University Technology Centre (UTC phases I and II) at UCD (www.ucd.ie/bekaert),
-Financial support is gratefully acknowledged from I-Form, funded by Science Foundation Ireland (SFI) Grant Numbers {16/RC/3872} and {21/RC/10295\_P2}, co-funded under European Regional Development Fund and by I-Form industry partners, and from NexSys, funded by SFI Grant Number 21/SPP/3756.
-Additionally, the authors wish to acknowledge the DJEI/DES/SFI/HEA Irish Centre for High-End Computing (ICHEC) for the provision of computational facilities and support (www.ichec.ie), and part of this work has been carried out using the UCD ResearchIT Sonic cluster which was funded by UCD IT Services and the UCD Research Office.
-%\hl{Ivan/Zeljko: add any additional acknowledgements here}
+\input{backmatter.tex}
 
 
 
@@ -205,12 +239,24 @@ Additionally, the authors wish to acknowledge the DJEI/DES/SFI/HEA Irish Centre 
 
 \begin{appendices}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{WIP}
-\label{app:WIP}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{appendixBeam.tex}
 
 
+
+
+
+\input{appendixRing.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{appendixMMS.tex}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{appendixLessons.tex}
+\input{appendixReferenceValues.tex}
+\input{appendixProvenance.tex}
+
+\input{appendixIndependent.tex}
 
 \end{appendices}
 

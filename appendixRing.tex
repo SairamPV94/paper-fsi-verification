@@ -1,0 +1,48 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Independent computations of the ring added-mass problem}
+\label{app:ring_independent}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The previous, longer version (compressibility and regulariser sweeps in full,
+% graded-mesh ladder, reconstructed interface mechanics, figures
+% fig:ring_febio_ratio, fig:ring_febio_decay, fig:ring_febio_traction) is in
+% archive/ring_independent_detail.tex; data in paper-data/febio_ring_added_mass/
+% and paper-data/ring_added_mass_su2_calculix/.
+
+The ring problem has an exact reference (Section~\ref{sec:ring}), so the two independent calculations summarised there serve mainly to show what the finite volume meshes do not resolve: the finite-viscosity frequency shift and the viscous decay.
+
+\paragraph{FEBio: a resolved viscous calculation.}
+FEBio~v4.13~\citep{Maas2012,Ateshian2018,Shim2019} solves the problem with its fluid--FSI module (nodal fluid velocity relative to the mesh and dilatation as unknowns, equal-order linear hexahedra, monolithic Newton solver, generalised-$\alpha$ time integration without numerical damping), with the geometry, densities and $\nu_F=10^{-7}\,\mathrm{m^2/s}$ of the finite volume calculations, no-slip on the ring and the rigid wall, and the fluid initially at rest.
+Three model-form differences remain and were quantified: a weakly compressible fluid (bulk modulus $K=10^{8}\,\mathrm{Pa}$), a finite-strain ring and a finite amplitude.
+In the moderate level, changing $K$ by a factor of ten either way, stiffening the mesh-motion regulariser tenfold or halving the amplitude changes the wet/dry ratio by less than $0.01\%$ of the reference ratio; the sequence in $K$ does not converge towards an extrapolable incompressible limit.
+FEBio imposes no-slip at the nodes and must resolve the Stokes layer, $\delta=\sqrt{2\nu_F/\omega}=2.9$--$5.1\times10^{-4}\,\mathrm{m}$: a uniform fluid mesh of 12 radial cells gives a ratio error of $-6.2\%$, whereas a first cell of $\delta/4$ at both walls, used below, gives errors against the exact finite-viscosity ratio below $0.01\%$ at all three levels (Table~\ref{tab:ring_febio}).
+FEBio therefore reproduces the viscous frequency shift of the reference ($0.001$--$0.083\%$ from the inviscid ratio) and, to within $3\%$, its viscous decay rate; halving the time step or doubling the ring and tangential resolution changes the ratio by less than $0.001\%$.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\setlength{\tabcolsep}{4pt}
+	\caption{Ring added-mass problem, FEBio v4.13, no-slip on the ring and the rigid wall, fluid initially at rest, fluid mesh graded to a first cell of $\delta/4$ at both walls (52 radial cells), 100 steps per period, four periods. f1 and f2: ring and tangential resolution ($4\times48$ and $8\times96$ ring cells; $48$ and $96$ tangential fluid cells). Errors of the wet/dry frequency ratio against the exact inviscid ratio (A) and the exact finite-viscosity ratio (V, the linearised viscous eigenvalue); the last column is the fitted amplitude decay rate divided by the exact viscous rate $\alpha_V=1.005\times10^{-4}$, $4.748\times10^{-4}$, $5.621\times10^{-4}\,\mathrm{s^{-1}}$. Source: \texttt{paper-data/febio\_ring\_added\_mass/no\_slip\_resolved/}.}
+	\label{tab:ring_febio}
+	\begin{tabular}{llrrrr}
+		\toprule
+		Level & Mesh & $\omega$ (rad/s) & Ratio error vs A & Ratio error vs V & Decay$/\alpha_V$ \\
+		\midrule
+		weak ($m^*=0.101$) & f1 & 2.49852 & $-$0.0010\% & $+0.0031$\% & 0.998 \\
+		weak ($m^*=0.101$) & f2 & 2.45089 & $-$0.0006\% & $+0.0035$\% & 0.985 \\
+		moderate ($m^*=1.008$) & f1 & 1.85056 & $-$0.0311\% & $-$0.0049\% & 0.984 \\
+		moderate ($m^*=1.008$) & f2 & 1.81529 & $-$0.0305\% & $-$0.0043\% & 0.977 \\
+		strong ($m^*=10.08$) & f1 & 0.78786 & $-$0.0828\% & $-$0.0097\% & 0.983 \\
+		strong ($m^*=10.08$) & f2 & 0.77284 & $-$0.0821\% & $-$0.0090\% & 0.974 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\paragraph{Comparison with solids4foam.}
+The finite volume fluid meshes do not resolve the Stokes layer ($\delta/h=0.009$--$0.036$), and the solids4foam ratio errors (moderate level, standard solid: $-0.023\%$, $-0.0044\%$ and $-0.0009\%$ on mesh factors 1, 2 and 4) fall with refinement towards the inviscid ratio, not towards the viscous shift ($-0.026\%$).
+The remaining solids4foam amplitude decay falls by factors of $7.1$ and $7.5$ with each halving of the time step, close to the $\Delta t^3$ scaling of the BDF2 dissipation, so it is the decay of the time scheme, and the physical viscous decay is not resolved.
+The viscous shift and damping are therefore verified for FEBio only, and the two discretisations agree to $0.1\%$ in the ratio.
+
+\paragraph{SU2--CalculiX: artificial compressibility.}
+The inviscid problem was also solved with SU2~7.5.1~\citep{Economon2016,Economon2020} (incompressible, inviscid, slip walls), a CalculiX~\citep{Dhondt2004} ring (C3D8I hexahedra, Hilber--Hughes--Taylor integration with $\alpha = -0.05$) and IQN-ILS coupling through preCICE (\texttt{paper-data/ring\_added\_mass\_su2\_calculix/}); its ratios converge at observed orders of $1.91$--$1.92$ to Richardson values within $0.02\%$ of the exact ratio (Section~\ref{sec:ring}).
+Its amplitude loss, at most $0.03\%$ per period on the finest mesh, is not a clean measure of the coupled scheme: the solid integrator is slightly dissipative, and the artificial-compressibility parameter of the fluid changes the loss about fourfold between two values at which the fluid solve converges, while moving the ratio by only $0.01\%$.
+Frequency and ratio are therefore robust against the artificial compressibility, whereas damping comparisons with such a solver need the parameter to be fixed and reported.

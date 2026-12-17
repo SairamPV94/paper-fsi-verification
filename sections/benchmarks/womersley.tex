@@ -1,0 +1,55 @@
+%%-------------------------------------------------------------------
+\subsubsection{Pulsatile compliant tube}\label{sec:womersley}
+%%-------------------------------------------------------------------
+
+\paragraph{Problem and purpose.}
+Pressure-wave propagation in a compliant vessel combines added mass, viscous attenuation and wall compliance, with separate amplitude and phase quantities, and a truncated tube also tests the treatment of open ends.
+Womersley's analysis~\citep{Womersley1955, Womersley1957} has been used to verify FSI codes~\citep{Filonova2020, Hessenthaler2020}, usually in a thin-wall, long-wave form; for this wall the thin-wall wave speed is $4.7\%$ higher than the exact one, which would hide every discretisation error studied here, so the exact thick-wall solution is used.
+A harmonic wave travels along an axisymmetric tube (Fig.~\ref{fig:geometry_panel}c) of inner radius $R = 1\,\mathrm{m}$, wall thickness $h = 0.1\,\mathrm{m}$ and length $L = 15\,\mathrm{m}$, with a linear-elastic wall ($E_S = 20\,\mathrm{kPa}$, $\nu_S = 0.3$, $\rho_S = 1000\,\mathrm{kg/m^3}$) and a fluid of $\rho_F = 1000\,\mathrm{kg/m^3}$ and $\mu_F = 5\,\mathrm{Pa\,s}$, forced at $f = 0.02\,\mathrm{Hz}$ with a pressure amplitude of $1\,\mathrm{Pa}$ on the axis at $x = 0$ ($\alpha = R\sqrt{\omega\rho_F/\mu_F} = 5.01$, $\rho_S h/(\rho_F R) = 0.1$).
+The outer wall surface is traction free and the wall is not tethered axially.
+The ends carry the exact travelling-wave pressure and normal velocity gradient, so that the wave is not reflected, and the initial fields are exact; the amplitudes ($\approx5\times10^{-4}R$) are small enough for linear theory to hold to well below $10^{-3}$.
+Each QoI is the first Fourier coefficient at $\omega$ over periods 5 and 6, $a = (2/N)\sum_j f(t_j)\exp(-\mathrm{i}\omega t_j)$, with amplitude $|a|$ and phase $\arg a$: the axial velocity profile and the flow rate at $x = L/2$, the radial displacement of the inner wall there, and the wave speed and attenuation $\mathrm{Im}(k)$ from a least-squares fit of $\log\hat{p}(x)$ at $r = R/2$.
+
+The one-cell wedge meshes are refined by factors 1, 2 and 4 (L1--L3) at 200 steps per period, with 50--400 steps per period on L2.
+The solid is the standard small-strain variant; the coupling is Robin--Neumann with the full interface pressure condition~\eqref{eq:interface_pressure} and the either-measure test at $10^{-6}$, with IQN-ILS for comparison; the pressure-equation flux on the ends is built from the boundary velocity (flux-consistent ends).
+
+\paragraph{Reference solution.}
+The reference is the exact linear solution for a thick linear-elastic cylinder coupled to the linearised Navier--Stokes equations, computed by Chebyshev collocation; 8 and 24 intervals agree to $\approx10^{-11}$, so this reference is categorised as A.
+It reduces to Womersley's thin-wall equation (Filonova et al., Eq.~41) as $h/R\to0$; the exact wave number and our finest-level errors are in Table~\ref{tab:refvals_womersley} (Appendix~\ref{app:reference_values}).
+
+\paragraph{Verification results.}
+
+% Table womersley: driver output of the released tutorial (Allverify, main
+% study) with the face-based viscous term of the full interface pressure
+% condition; data in the revision rerun package womersley_tube/fixed/.
+\begin{table}[htbp]
+	\centering
+	\small
+	\setlength{\tabcolsep}{4pt}
+	\caption{Womersley tube: observed orders from successive differences (three levels) and errors against the exact solution on L3 at 200 steps per period. Time orders on L2 from 50/100/200 and 100/200/400 steps per period; the profile mesh order is from its errors on the two finest meshes. Phases in radians.}
+	\label{tab:womersley}
+	\begin{tabular}{lrrr}
+		\toprule
+		Quantity & Mesh order & Time order & Finest-mesh error \\
+		\midrule
+		velocity profile (max.) & 2.05 & -- & $1.20\times10^{-3}$ \\
+		flow-rate amplitude & 2.05 & 2.04, 2.05 & $-3.17\times10^{-4}$ \\
+		flow-rate phase & 1.91 & 1.85, 1.91 & $7.6\times10^{-5}$ \\
+		wall displacement amplitude & 1.99 & 1.96, 1.97 & $-2.46\times10^{-4}$ \\
+		wall displacement phase & 1.44 & 2.14, 2.07 & $-1.21\times10^{-3}$ \\
+		wave speed & 2.01 & 1.94, 1.96 & $1.6\times10^{-6}$ \\
+		attenuation, $\mathrm{Im}(k)$ & -- & 2.11, 2.01 & $-2.00\times10^{-3}$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Every QoI converges at second order in time, and every QoI except the wall phase ($1.44$) in space (Table~\ref{tab:womersley}).
+The temporal orders require the flux-consistent ends: with the usual mixed velocity condition and fixed pressure the end flux differs from the boundary-velocity flux by a term proportional to $\Delta t$ and the temporal orders fall towards one on every mesh; the remaining $O(\Delta t\,h)$ inconsistency, as at a standard fixed-pressure outlet, does not affect the orders (Appendix~\ref{app:lessons}).
+The attenuation error is $\approx-2\times10^{-3}$ on every mesh and time step, consistent with the level at which linear theory holds ($\approx10^{-3}$ in $k$, of which $\mathrm{Im}(k)$ is only $14\%$).
+At 200 steps per period the temporal error, from the L2 time study, exceeds the finest-mesh error for the wall amplitude ($3.9\times10^{-4}$) and the wave speed ($9.9\times10^{-5}$), so these finest-mesh errors contain partly cancelling spatial and temporal parts.
+The first-period start-up transient ($0.2$--$0.3\%$) does not reach periods 5 and 6 (period-to-period change $\le7\times10^{-5}$), and IQN-ILS and Robin--Neumann agree to $2.1\times10^{-4}$ or better in every QoI.
+
+\paragraph{Key findings.}
+The commonly used thin-wall theory differs from the exact thick-wall solution by more than the discretisation errors, so it can confirm neither convergence nor order.
+A truncated-domain benchmark verifies its boundary treatment as much as its interior scheme: with a standard end condition the temporal order is sub-nominal although the coupling is not involved, so such an order should be traced, for example with fluid-only runs against the exact solution, before it is attributed to the coupling.
+The attenuation can be verified only to $\approx0.2\%$, the level at which linear theory holds at these amplitudes.

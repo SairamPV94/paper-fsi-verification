@@ -1,0 +1,18 @@
+{
+  "time": 0.9999999999999999,
+  "load_factor": 1.0,
+  "newton_iterations": 2,
+  "ux_A": 2.908857701575892e-18,
+  "uy_A": -0.01921229614585059,
+  "dux_A_z1": 1.743446945847651e-16,
+  "duy_A_z1": -1.491862189340054e-16,
+  "applied_load": [
+    2.518024049623138e-15,
+    -6.666629481832452
+  ],
+  "python": "3.11.18",
+  "host": "etsmartsim",
+  "omp_num_threads_env": "2",
+  "kratos_threads": 2,
+  "wall_s": 853.699
+}

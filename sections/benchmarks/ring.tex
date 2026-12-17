@@ -1,0 +1,83 @@
+%%-------------------------------------------------------------------
+\subsubsection{Ring added-mass problem}\label{sec:ring}
+%%-------------------------------------------------------------------
+
+\paragraph{Problem and purpose.}
+Added mass, the principal source of instability and slow convergence in partitioned FSI~\citep{Causin2005}, is present in most benchmarks at a fixed, unquantified strength.
+This problem varies the added-mass ratio at fixed solid properties, and its wet/dry frequency ratio separates the added-mass coupling from the solid and temporal errors, which the dry and wet runs share.
+An elastic ring vibrates freely in its $n=2$ mode inside a fluid-filled rigid annulus (plane strain, linear geometry, amplitude $\approx5\times10^{-4}$ of the radius, effectively inviscid fluid), with the parameters of Table~\ref{tab:ring_params} and Fig.~\ref{fig:geometry_panel}(a).
+The dry ring is compared with three wet levels, weak, moderate and strong, which differ only in the fluid density; the added-mass ratio is the ratio of the potential-flow added mass of the $n=2$ mode to the modal mass of a thin inextensional ring,
+\begin{equation}
+m^* = \frac{n^2}{n^2+1}\,\frac{m_a R}{\rho_S h a},
+\qquad
+m_a = \frac{\rho_F R}{n}\,\frac{b^{2n}+R^{2n}}{b^{2n}-R^{2n}},
+\end{equation}
+so that a thin ring vibrates at $\omega_{\mathrm{wet}} = \omega_{\mathrm{dry}}(1+m^*)^{-1/2}$; the reference is the full continuum solution, not this thin-ring estimate.
+The QoIs are the angular frequency $\omega$ and the wet/dry frequency ratio; the amplitude loss per period is a diagnostic.
+\begin{table}[htbp]
+	\centering
+	\small
+	\caption{Ring added-mass problem, physical parameters (plane strain).}
+	\label{tab:ring_params}
+	\begin{tabular}{lll}
+		\toprule
+		Parameter & Value & Units \\
+		\midrule
+		Ring mean radius $a$, thickness $h$ & $1$, $0.1$ & m \\
+		Ring inner and outer radii $R_i$, $R$ & $0.95$, $1.05$ & m \\
+		Rigid wall radius $b$ & $1.5$ & m \\
+		Solid density $\rho_S$ & $1000$ & kg/m$^3$ \\
+		Young's modulus $E_S$, Poisson's ratio $\nu_S$ & $10^{6}$, $0.3$ & Pa, -- \\
+		Fluid density $\rho_F$ (weak, moderate, strong) & $14$, $140$, $1400$ & kg/m$^3$ \\
+		Added-mass ratio $m^*$ & $0.101$, $1.008$, $10.08$ & -- \\
+		Fluid kinematic viscosity $\nu_F$ & $10^{-7}$ & m$^2$/s \\
+		Initial velocity amplitude $V_0$ ($n=2$ mode) & $1.5\times10^{-3}$ & m/s \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+A quadrant is computed with symmetry planes and the high-order small-strain solid unless stated, on meshes refined by factors 1, 2 and 4 (L1--L3) at 100 steps per period, with 25--100 steps per period on L2.
+IQN-ILS and Robin--Neumann both use the full interface pressure condition~\eqref{eq:interface_pressure}, made consistent with zero net flux in this enclosed domain by subtracting the mean of the prescribed gradient; the flux treatment of Section~\ref{sec:coupling_algorithms} with the face-based viscous term instead changes the frequencies by at most $2.4\times10^{-7}$ relative and the ratio errors by at most $2.2\times10^{-5}$ percentage points.
+
+\paragraph{Reference solution.}
+The reference is the exact linear eigenvalue of a plane-strain continuum ring loaded by the exact potential-flow added-mass traction, computed by Chebyshev collocation; refining the collocation changes the frequencies by $\approx5\times10^{-8}$, so this reference is categorised as A (values in Table~\ref{tab:refvals_ring}, Appendix~\ref{app:reference_values}).
+Its model-form limits are linear geometry, small amplitude and an inviscid fluid; a linearised viscous solution shifts the wet frequencies by at most $-0.073\%$, so the frequency and the ratio are verified against the inviscid limit.
+Two codes that share no component with solids4foam reproduce the exact response (Appendix~\ref{app:ring_independent}): a partitioned inviscid SU2~\citep{Economon2016,Economon2020}--CalculiX~\citep{Dhondt2004} calculation converges to within $0.02\%$ of the exact ratio, and FEBio~\citep{Maas2012,Ateshian2018,Shim2019}, a monolithic finite element code with a viscous fluid and a resolved Stokes layer, agrees with the exact finite-viscosity ratio to better than $0.010\%$ and with the viscous decay rate to within $3\%$, so it verifies the viscous shift and decay, which the solids4foam meshes do not resolve.
+
+\paragraph{Verification results.}
+\begin{table}[htbp]
+	\centering
+	\small
+	\setlength{\tabcolsep}{5pt}
+	\caption{Ring added-mass problem: errors of the frequency and of the wet/dry frequency ratio against the exact solution (high-order solid, IQN-ILS). Steps: time steps per period. Source: \texttt{paper-data/ring\_added\_mass\_mwp/}.}
+	\label{tab:ring}
+	\begin{tabular}{lrrrrr}
+		\toprule
+		Added mass & Mesh & Steps & $\omega$ (rad/s) & Error in $\omega$ & Error in ratio \\
+		\midrule
+		dry & L1 & 100 & 2.55254 & $-0.098\%$ & -- \\
+		dry & L3 & 100 & 2.55173 & $-0.129\%$ & -- \\
+		dry & L2 & 25 & 2.50576 & $-1.929\%$ & -- \\
+		strong ($m^*=10.08$) & L1 & 100 & 0.76743 & $-0.159\%$ & $-0.061\%$ \\
+		strong & L2 & 100 & 0.76768 & $-0.126\%$ & $-0.016\%$ \\
+		strong & L3 & 100 & 0.76763 & $-0.134\%$ & $-0.004\%$ \\
+		strong & L2 & 25 & 0.75371 & $-1.944\%$ & $-0.016\%$ \\
+		strong & L2 & 50 & 0.76472 & $-0.512\%$ & $-0.017\%$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+Table~\ref{tab:ring} gives the frequency and ratio errors.
+\begin{itemize}
+	\item \emph{Time.} The temporal orders of the frequency are 1.89--1.90 at every level, and Richardson extrapolation in time brings every frequency within $+0.018\%$ of the exact value, so the residual error of $\approx-0.13\%$ at 100 steps per period is the phase error of BDF2.
+	\item \emph{Space.} With the high-order solid the frequency changes by at most $0.03\%$ between meshes, too little to define an order. The wet/dry ratio, in which the common time error cancels, converges at orders 1.84--1.90 to within $-0.004\%$.
+	\item \emph{Solid discretisation.} The standard second-order solid is $20.7\%$ too stiff in bending on the coarsest mesh and $1.6\%$ on the finest, yet the wet/dry ratios of the two solids agree to $0.002\%$ on the finest mesh.
+	\item \emph{Viscous layers.} The Stokes layer, $\delta=\sqrt{2\nu_F/\omega}=2.9\times10^{-4}$ to $5.1\times10^{-4}\,\mathrm{m}$, is unresolved at every refinement ($\delta/h=0.009$ to $0.036$), and the computed ratios approach the exact inviscid ratio, not the finite-viscosity ratio up to $0.08\%$ below it, whereas FEBio with nodal no-slip on an unresolved mesh gives a ratio error of $-6.2\%$ (Appendix~\ref{app:ring_independent}).
+	\item \emph{Coupling.} IQN-ILS and Robin--Neumann agree to $4\times10^{-4}\%$ in frequency and $0.001\%$ per period in amplitude loss, and both lose amplitude at the BDF2 dissipation rate to within $0.05\%$ per period; Robin--Neumann needs 3.7 times as many iterations at the strong level. With a zero normal pressure gradient on the interface instead, IQN-ILS lost up to $2.1\%$ per period on L1 at the strong level, halving with each refinement and independent of the coupling tolerance, time step, amplitude and viscosity: the $O(h)$ error of the omitted wall-acceleration term, which shifted the frequency on L1 by only $+0.13\%$ (Appendix~\ref{app:lessons}).
+\end{itemize}
+
+\paragraph{Key findings.}
+The wet/dry ratio verifies the added-mass coupling independently of the accuracy of the solid, and the exact reference attributes the remaining frequency error to a single source, the time scheme.
+The amplitude diagnostic exposed an $O(h)$ error of a zero-gradient interface pressure that the frequency barely shows, so a diagnostic chosen for its sensitivity to a mechanism can detect what the benchmark QoIs miss.
+With an unresolved Stokes layer the cell-centred finite volume solution tends to the inviscid reference and a nodal finite element solution does not, so the reference must match what the mesh resolves.
+Large-amplitude effects are, by design, not tested.
+Both couplings converge without difficulty even at $m^* \approx 10$, whereas in the collapsible channel (Section~\ref{sec:collapsible}) IQN-ILS does not converge with the all-measure test and Robin--Neumann completes only for $\rho_S/\rho_F \geq 1$, so a nominal mass ratio does not measure how hard a problem is for partitioned coupling. We attribute this, without a dedicated study, to the single smooth mode of the ring, which makes the interface operator fixed and effectively of low rank, against the many history-dependent wall modes of the collapsible channel.

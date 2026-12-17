@@ -1,0 +1,219 @@
+{
+    "analysis_stage": "KratosMultiphysics.FluidDynamicsApplication.fluid_dynamics_analysis",
+    "problem_data": {
+        "problem_name": "blob_fluid",
+        "parallel_type": "OpenMP",
+        "echo_level": 0,
+        "start_time": 0.0,
+        "end_time": 0.02
+    },
+    "solver_settings": {
+        "solver_type": "ale_fluid",
+        "echo_level": 0,
+        "ale_boundary_parts": [
+            "FluidInterface"
+        ],
+        "mesh_motion_solver_settings": {
+            "solver_type": "structural_similarity",
+            "echo_level": 0,
+            "mesh_velocity_calculation": {
+                "time_scheme": "bdf2"
+            },
+            "linear_solver_settings": {
+                "solver_type": "amgcl",
+                "tolerance": 1e-10,
+                "max_iteration": 1000,
+                "smoother_type": "ilu0",
+                "krylov_type": "gmres",
+                "coarsening_type": "aggregation",
+                "gmres_krylov_space_dimension": 100,
+                "block_size": 2,
+                "use_block_matrices_if_possible": true
+            }
+        },
+        "fluid_solver_settings": {
+            "solver_type": "Monolithic",
+            "model_part_name": "FluidModelPart",
+            "domain_size": 2,
+            "model_import_settings": {
+                "input_type": "mdpa",
+                "input_filename": "blob_fluid"
+            },
+            "material_import_settings": {
+                "materials_filename": "FluidMaterials.json"
+            },
+            "echo_level": 0,
+            "compute_reactions": true,
+            "maximum_iterations": 20,
+            "relative_velocity_tolerance": 1e-08,
+            "absolute_velocity_tolerance": 1e-12,
+            "relative_pressure_tolerance": 1e-08,
+            "absolute_pressure_tolerance": 1e-10,
+            "volume_model_part_name": "FluidModelPart.Parts_Fluid",
+            "skin_parts": [
+                "FluidModelPart.Inlet",
+                "FluidModelPart.Outlet",
+                "FluidModelPart.FluidInterface"
+            ],
+            "no_skin_parts": [
+                "FluidModelPart.NoSlip",
+                "FluidModelPart.MeshFixed"
+            ],
+            "time_scheme": "bdf2",
+            "time_stepping": {
+                "automatic_time_step": false,
+                "time_step": 0.01
+            },
+            "formulation": {
+                "element_type": "qsvms",
+                "use_orthogonal_subscales": false,
+                "dynamic_tau": 0.0,
+                "element_manages_time_integration": false
+            },
+            "linear_solver_settings": {
+                "solver_type": "amgcl",
+                "tolerance": 1e-10,
+                "max_iteration": 1000,
+                "smoother_type": "ilu0",
+                "krylov_type": "gmres",
+                "coarsening_type": "aggregation",
+                "gmres_krylov_space_dimension": 100,
+                "block_size": 3,
+                "use_block_matrices_if_possible": true
+            }
+        }
+    },
+    "processes": {
+        "initial_conditions_process_list": [],
+        "boundary_conditions_process_list": [
+            {
+                "python_module": "apply_outlet_process",
+                "kratos_module": "KratosMultiphysics.FluidDynamicsApplication",
+                "process_name": "ApplyOutletProcess",
+                "Parameters": {
+                    "model_part_name": "FluidModelPart.Outlet",
+                    "variable_name": "PRESSURE",
+                    "constrained": true,
+                    "value": 0.0,
+                    "hydrostatic_outlet": false,
+                    "h_top": 0.0
+                }
+            },
+            {
+                "python_module": "assign_vector_variable_process",
+                "kratos_module": "KratosMultiphysics",
+                "process_name": "AssignVectorVariableProcess",
+                "Parameters": {
+                    "model_part_name": "FluidModelPart.NoSlip",
+                    "variable_name": "VELOCITY",
+                    "constrained": [
+                        true,
+                        true,
+                        false
+                    ],
+                    "interval": [
+                        0.0,
+                        "End"
+                    ],
+                    "value": [
+                        0.0,
+                        0.0,
+                        null
+                    ]
+                }
+            },
+            {
+                "python_module": "assign_vector_variable_process",
+                "kratos_module": "KratosMultiphysics",
+                "process_name": "AssignVectorVariableProcess",
+                "Parameters": {
+                    "model_part_name": "FluidModelPart.FluidInterface",
+                    "variable_name": "VELOCITY",
+                    "constrained": [
+                        true,
+                        true,
+                        false
+                    ],
+                    "interval": [
+                        0.0,
+                        "End"
+                    ],
+                    "value": [
+                        0.0,
+                        0.0,
+                        null
+                    ]
+                }
+            },
+            {
+                "python_module": "fix_vector_variable_process",
+                "kratos_module": "KratosMultiphysics",
+                "process_name": "FixVectorVariableProcess",
+                "Parameters": {
+                    "model_part_name": "FluidModelPart.FluidInterface",
+                    "variable_name": "MESH_DISPLACEMENT",
+                    "constrained": [
+                        true,
+                        true,
+                        true
+                    ],
+                    "interval": [
+                        0.0,
+                        "End"
+                    ]
+                }
+            },
+            {
+                "python_module": "assign_vector_variable_process",
+                "kratos_module": "KratosMultiphysics",
+                "process_name": "AssignVectorVariableProcess",
+                "Parameters": {
+                    "model_part_name": "FluidModelPart.MeshFixed",
+                    "variable_name": "MESH_DISPLACEMENT",
+                    "constrained": [
+                        true,
+                        true,
+                        true
+                    ],
+                    "interval": [
+                        0.0,
+                        "End"
+                    ],
+                    "value": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ]
+                }
+            }
+        ],
+        "gravity": [],
+        "auxiliar_process_list": []
+    },
+    "output_processes": {
+        "vtk_output": [
+            {
+                "python_module": "vtk_output_process",
+                "kratos_module": "KratosMultiphysics",
+                "process_name": "VtkOutputProcess",
+                "Parameters": {
+                    "model_part_name": "FluidModelPart.Parts_Fluid",
+                    "output_control_type": "step",
+                    "output_interval": 100,
+                    "file_format": "binary",
+                    "output_precision": 8,
+                    "output_sub_model_parts": false,
+                    "output_path": "vtk_output",
+                    "save_output_files_in_folder": true,
+                    "nodal_solution_step_data_variables": [
+                        "VELOCITY",
+                        "PRESSURE",
+                        "MESH_DISPLACEMENT",
+                        "MESH_VELOCITY",
+                        "REACTION"
+                    ]
+                }
+            }
+        ]
+    }
+}

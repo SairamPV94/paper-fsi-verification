@@ -1,0 +1,7 @@
+FSI2: rho_s 10000, E 1.4e6, nu_s 0.4, inflow maxValue 1.5 ramped over 2 s, solid snes_atol 1e-11
+level 2
+deltaT 0.0002828427125
+endTime 12
+solid 88+520 x 34
+fluid points md5 a2eac580e785500f8f0e9410155b6a7b
+cores 32

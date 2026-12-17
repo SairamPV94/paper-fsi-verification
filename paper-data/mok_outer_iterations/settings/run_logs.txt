@@ -1,0 +1,90 @@
+== base30-dt0.1.out
+Mac-Studio.local
+Wed  2 Dec 2026 01:15:14 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running timestep/dt0.1: nx = 64, solid_ny = 8, dt = 0.1, highOrder solid, 2 rank(s)
+dt0.1 2.5142857142857142 7 1166.0
+rc=0
+Wed  2 Dec 2026 01:34:56 GMT
+parsed
+== base30-mesh64.out
+Mac-Studio.local
+Wed  2 Dec 2026 01:15:14 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running mesh/mesh64: nx = 64, solid_ny = 8, dt = 0.05, highOrder solid, 2 rank(s)
+mesh64 2.212142857142857 6 2140.0
+rc=0
+Wed  2 Dec 2026 01:51:11 GMT
+parsed
+== base30-mesh96.out
+Mac-Studio.local
+Wed  2 Dec 2026 02:40:29 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running mesh/mesh96: nx = 96, solid_ny = 8, dt = 0.025, highOrder solid, 2 rank(s)
+mesh96 1.9089285714285715 5 8151.0
+rc=0
+Wed  2 Dec 2026 04:56:40 GMT
+parsed
+== it100-dt0.1.out
+Mac-Studio.local
+Wed  2 Dec 2026 01:34:59 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running timestep/dt0.1: nx = 64, solid_ny = 8, dt = 0.1, highOrder solid, 2 rank(s)
+dt0.1 2.51 7 1858.0
+rc=0
+Wed  2 Dec 2026 02:06:13 GMT
+parsed
+== it100-mesh64.out
+Mac-Studio.local
+Wed  2 Dec 2026 01:51:14 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running mesh/mesh64: nx = 64, solid_ny = 8, dt = 0.05, highOrder solid, 2 rank(s)
+mesh64 2.2078571428571427 6 1946.0
+rc=0
+Wed  2 Dec 2026 02:23:55 GMT
+parsed
+== it100-mesh96.out
+Mac-Studio.local
+Wed  2 Dec 2026 03:08:41 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running mesh/mesh96: nx = 96, solid_ny = 8, dt = 0.025, highOrder solid, 2 rank(s)
+mesh96 1.9121428571428571 5 8571.0
+rc=0
+Wed  2 Dec 2026 05:31:52 GMT
+parsed
+== tight100-dt0.1.out
+Mac-Studio.local
+Wed  2 Dec 2026 02:06:16 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running timestep/dt0.1: nx = 64, solid_ny = 8, dt = 0.1, highOrder solid, 2 rank(s)
+dt0.1 2.5171428571428573 7 2031.0
+rc=0
+Wed  2 Dec 2026 02:40:25 GMT
+parsed
+== tight100-mesh64.out
+Mac-Studio.local
+Wed  2 Dec 2026 02:23:58 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running mesh/mesh64: nx = 64, solid_ny = 8, dt = 0.05, highOrder solid, 2 rank(s)
+mesh64 2.2085714285714286 6 2661.0
+rc=0
+Wed  2 Dec 2026 03:08:37 GMT
+parsed
+== tight100-mesh96.out
+Mac-Studio.local
+Wed  2 Dec 2026 04:56:44 GMT
+/Users/philipc/OpenFOAM/mokouter-v2512/platforms/darwin64ClangDPInt32Opt/bin/solids4Foam
+3eefd2bb84e8c9bb59ba4a132c5ea407798e3431
+Running mesh/mesh96: nx = 96, solid_ny = 8, dt = 0.025, highOrder solid, 2 rank(s)
+mesh96 1.9085714285714286 5 11337.0
+rc=0
+Wed  2 Dec 2026 08:06:05 GMT
+parsed
