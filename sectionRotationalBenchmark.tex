@@ -9,12 +9,14 @@
 % rotational_earlier_*.csv: runs with an earlier solids4foam version (zero wall-normal velocity gradient); they are used
 % only in the paragraph on that wall condition and in the noise estimate, and are labelled there.
 % Figures: paper-data/rotational_figure_sources/make_rotational_{geometry,convergence_figure}.py.
+% Order sensitivity to run-to-run variation and the torsion sigma_nv scaling (review of 17 Dec 2026):
+% paper-data/rotational_figure_sources/rotational_review_checks.py, from the CSVs above.
 
-\todo{STATUS: provisional. The reference is classified as provisional category A (no extended-precision check; case and reference kit not yet archived with a persistent identifier); the suite count of accepted category-A cases is unchanged. Before submission: re-read the published Wang--Pironneau and the Polignone--Horgan articles in full (the preprint of the former, Serino et al.\ and Hessenthaler et al.\ were read in full); author review of this text; the solids4foam tutorial (PR \#637) is not yet merged.}
+\todo{STATUS: provisional. The reference is classified as provisional category A (no extended-precision check; case and reference kit not yet archived with a persistent identifier); the suite count of accepted category-A cases is unchanged. Before submission: re-read the published Wang--Pironneau and the Polignone--Horgan articles in full (the preprint of the former, Serino et al.\ and Hessenthaler et al.\ were read in full); author review of this text; the solids4foam tutorial was merged on 17 Dec 2026 (PR \#637; its case files equal those of commit c54acb87c used here).}
 
 
 \paragraph{What it tests.}
-Both category-A cases of Section~\ref{sec:exact_refs} are linear, small-amplitude problems in which the interface transmits only a normal traction; neither has a rotational degree of freedom.
+The ring added-mass and Womersley cases of Section~\ref{sec:exact_refs} are linear, small-amplitude problems in which the interface transmits only a normal traction, and the manufactured solution transmits a shear traction at finite deformation through manufactured source terms; none has a swirling flow or a torque balance.
 The radial--torsional ring adds (i)~a swirl velocity of the fluid, whose angular momentum is transported by diffusion and, with a radial through-flow, by convection on a moving domain, and a tangential interface traction (torque); (ii)~interface rotation and tangential mesh motion at finite amplitude; and (iii)~a nonlinear stretch--rotation coupling, since in a finite-strain compressible solid a finite twist forces a radial deformation of order $\theta^2$.
 It does not add added-mass physics beyond ringAddedMass, and it is not tested for viscous wave propagation.
 The problem is planar and rotationally invariant (in-plane rotation of an annulus), so that a two-dimensional case suffices.
@@ -52,11 +54,14 @@ They share one time step, so the orders are spatial at one $\Delta t$ and no tem
 The self-convergence order compares the differences between successive meshes, without the reference.
 Interface coupling was accepted on one relative residual measure alone for most steps (the legacy minimum test with tolerance $10^{-6}$): only $16$--$50$ of the 800 steps of any run satisfy both measures, and $93.8$--$98.0\%$ fail a both-measures test at $10^{-6}$ (A-test, Section~\ref{sec:convergence_method}).
 The runs are consequently not claimed to be converged under a stricter coupling criterion, and their sensitivity to the coupling tolerance and to the partition was not measured.
-In runs with an earlier solids4foam version (see below) this noise was estimated as about $2.4\times10^{-4}$ (torsion) and $1.3\times10^{-3}$ (combined) of the peak for the torque-type quantities ($T_B$, $\sigma_{r\theta}$, $T_A$); if it is similar here, it limits the torque-type M3 errors of the combined member and their orders.
+The run-to-run variation that this acceptance and the partition cause was not measured for these runs.
+With an earlier solids4foam version (see below) it was about $2.4\times10^{-4}$ (torsion, repeated M3 runs) and $1.3\times10^{-3}$ (combined, serial against four-rank M2) of the peak for the torque-type quantities ($T_B$, $\sigma_{r\theta}$, $T_A$), and too small to affect the orders of $\alpha_B$ and $H_f$.
+Here, halving $\Delta t$ on the combined M2 mesh changes the torque-type quantities by $4$--$8\times10^{-4}$ of the peak but the rotation by only $2.4\times10^{-5}$, which is consistent with a variation of that size but does not measure it.
+Since M3 ran on four ranks and M1 and M2 serially, the M2--M3 orders also contain a change of partition.
 
 \paragraph{Torsion member.}
 The errors of rotation, wall velocity, wall torque, shear traction, drive torque and angular momenta decrease monotonically against the reference, with observed orders $1.70$--$2.05$ (Table~\ref{tab:rot_convergence}, Fig.~\ref{fig:rot_convergence}) and M3 errors of $0.08$--$0.2\%$ of the reference maximum.
-These orders are consistent with second order, but are observed from three meshes at one time step and do not show asymptotic convergence.
+These orders are consistent with second order, but are observed from three meshes at one time step and do not show asymptotic convergence; if the torque-type quantities vary between runs by as much as with the earlier version, their M2--M3 orders are uncertain by up to about $\pm0.25$.
 The radial motion and the normal traction, which in this member are small second-order effects of the rotation, converge more slowly (see below).
 
 \begin{table}[htbp]
@@ -103,8 +108,10 @@ The source of the first-order error has not been isolated.
 
 \paragraph{Combined member: the order falls with refinement.}
 The errors of all rotational quantities decrease monotonically, but not all at the rate of the torsion member (Table~\ref{tab:rot_convergence}, Fig.~\ref{fig:rot_convergence}).
-The wall torque and shear traction converge at orders $1.7$--$1.9$ and the drive torque at $2.2$--$2.3$.
+The errors of the wall torque, shear traction and drive torque fall to $0.9$--$2.0\times10^{-3}$ of the peak on M3, with nominal orders $1.7$--$2.3$.
+These M3 errors are of the size of the run-to-run variation found with the earlier version and two to three times the $\Delta t/2$ change above; an additive perturbation of $1.3\times10^{-3}$ would allow M2--M3 orders from below one to above three, so no order is claimed for these quantities.
 The orders of the rotation, the wall velocity and the two angular momenta fall from $1.54$--$1.84$ between M1 and M2 to $1.26$--$1.40$ between M2 and M3, where their errors are $1.3$--$2.3\times10^{-3}$ of the peak, $1.1$--$1.9$ times the torsion values.
+For $\alpha_B$ and $H_f$ this fall is robust: their $\Delta t/2$ changes ($2.4\times10^{-5}$ and $1.5\times10^{-4}$) move the M2--M3 order by at most $0.04$ and $0.15$, and their run-to-run variation was negligible with the earlier version.
 Their self-convergence orders stay at $1.72$--$1.97$ ($1.97$ for the rotation).
 Self-convergence therefore does not imply convergence to the reference at the same rate, in the sense of Section~\ref{sec:verification_methodology}, and only a reference of this accuracy exposes the difference.
 
@@ -127,7 +134,10 @@ The viscous normal stress $\sigma_{nv}$ transmitted to the wall in the combined 
 Each refinement about halves the deficit, and the maximum error of $\sigma_{nv}$ converges at orders $0.97$--$1.15$.
 This is consistent with evaluating the wall-normal gradient in the wall-adjacent cells, which is first-order accurate.
 The gradient is imposed from continuity, so the agreement shows that this construction converges; it is not an independent check of the computed velocity field.
-In the torsion member, where the reference stress is at most $4.1\,\mathrm{Pa}$, $\sigma_{nv}$ is not resolved: its error decreases at first order but is still $63\%$ of the reference maximum on M3.
+In the torsion member $\sigma_{nv}$ is not resolved.
+Its reference is at most $4.1\,\mathrm{Pa}$, about $1\%$ of the wall shear stress, and its maximum error ($10.3$, $5.1$ and $2.6\,\mathrm{Pa}$ on M1--M3; $63\%$ of the reference maximum on M3) halves with each refinement.
+On all three meshes this error equals $1.05$--$1.06\,\mu_F w_\mathrm{max}\Delta\theta/b$, with $w_\mathrm{max}$ the peak wall velocity and $\Delta\theta$ the azimuthal cell angle, so it scales with the viscous stress of the swirl ($\mu_Fw_\mathrm{max}/b\approx99\,\mathrm{Pa}$) and not with the normal stress itself.
+This suggests, without showing it, that a first-order error of the azimuthal velocity gradient enters the wall-normal component; an error below $10\%$ of the reference would need about three further refinements.
 An inconsistency of the patch-normal vector used by the \texttt{leastSquares} gradient in OpenFOAM-v2512 on a twisted wall, shown on manufactured linear fields only, may contribute.
 
 The total normal traction satisfies $\sigma_{rr}=-p_b+\sigma_{nv}$ to about $10^{-10}$ of its peak, and the errors of $p_b$ and $\sigma_{nv}$ are correlated and partly cancel in $\sigma_{rr}$.
@@ -152,18 +162,18 @@ Its errors decrease to $3.3\%$ ($u_B$) and $8.2\%$ ($\sigma_{rr}$) of its size o
 	\centering
 	\footnotesize
 	\setlength{\tabcolsep}{3pt}
-	\caption{Status of the quantities for the tutorial configuration. Core: monotone convergence towards the reference at orders close to two on both mesh pairs. Supplementary: monotone convergence at a lower or falling order, or a derived or quadratic quantity. Not verified: no convergence, an error that is not small against the quantity, or a quantity unresolved against the time-step spread. All entries depend on a provisional reference, one $\Delta t$ and one partition per mesh.}
+	\caption{Status of the quantities for the tutorial configuration. Core: monotone convergence towards the reference at orders close to two on both mesh pairs. Supplementary: monotone convergence at a lower or falling order, an order that the run-to-run variation does not allow to be established, or a derived or quadratic quantity; ``first order'' marks convergence to the reference below the nominal second order of the method, not an unsuitable quantity. Not verified: no convergence, an error that is not small against the quantity, or a quantity unresolved against the time-step spread. All entries depend on a provisional reference, one $\Delta t$ and one partition per mesh.}
 	\label{tab:rot_scope}
 	\begin{tabular}{p{3.6cm}p{2.6cm}p{4.0cm}p{2.8cm}}
 		\toprule
 		Quantity & Torsion & Combined & Radial \\
 		\midrule
 		$\alpha_B$, wall velocity, $H_f$, $H_s$ & core & supplementary (order falls to $1.26$--$1.40$) & not applicable \\
-		$T_B$, $\sigma_{r\theta}$, $T_A$ & core & supplementary (orders $1.7$--$2.3$) & not applicable \\
+		$T_B$, $\sigma_{r\theta}$, $T_A$ & core & supplementary (monotone; M2--M3 order not established) & not applicable \\
 		interface power, solid kinetic energy & supplementary & supplementary (power first order; energy order falls to $0.67$) & supplementary (first order) \\
 		combined $-$ torsion (rotational) & --- & supplementary & --- \\
 		$u_B$, $Q$, $\sigma_{rr}$, $p_b$ & supplementary (low order) & supplementary (first order) & supplementary (first order) \\
-		$\sigma_{nv}$ & not verified & supplementary (first order) & supplementary (first order) \\
+		$\sigma_{nv}$ & not verified (first order; $63\%$ error on M3) & supplementary (first order) & supplementary (first order) \\
 		three-way interaction & --- & not verified & --- \\
 		temporal order & not established & not established & not established \\
 		\bottomrule
@@ -181,7 +191,7 @@ And a total traction can look accurate while its pressure and viscous parts are 
 	\item The reference is a reduced, rotationally invariant ($n=0$), semi-analytical model; its category is provisional and the stability of $n\neq0$ modes is not examined.
 	\item Orders are observed from three meshes at one time step and one partition per mesh; no asymptotic or temporal order is established. The time step was halved only for the combined member on M2, and neither the coupling tolerance nor the partition was varied.
 	\item The radial motion and the normal traction are first order. The origin of this error and its link to the falling orders of the combined member are not established.
-	\item In the radial and combined runs some pressure solves stop at the limit of 1000 iterations: 51 per run during start-up, where the pressure is at round-off level, and on M2 and M3 a further $59$--$660$ per run, in at most 17 of the 800 steps, with final residuals of at most $8.1\times10^{-12}$ against the tolerance of $10^{-12}$.
+	\item In the radial and combined runs some pressure solves stop at the limit of 1000 iterations: 51 per run during start-up, where the pressure is at round-off level, and on M2 and M3 a further $59$--$660$ per run, in at most 17 of the 800 steps, with largest final residuals of $1.9$--$8.1\times10^{-12}$ per run against the tolerance of $10^{-12}$ (GAMG, OpenFOAM's normalised residual, no relative tolerance). These solves end within a factor of about eight of the tolerance, not diverging, and each of these steps then passed the coupling test, whose tolerance is $10^{-6}$. No change of convergence behaviour is visible where they occur (the radial-motion orders are $0.83$--$0.93$ on both mesh pairs, and M1 has none after start-up), but their effect on the solution was not measured.
 	\item With no non-orthogonal correctors, an M3 torsion run with the earlier solids4foam version lost contractivity of the fluid iteration near $1.81\,\mathrm{s}$ (no root cause identified); all runs reported here use two correctors.
 	\item The case and the reference kit are not yet archived with a persistent identifier. With the three members run at the same time on one desktop computer, the runs took 4--5 minutes (M1), 15--18 minutes (M2, serial) and 44--69 minutes (M3, four ranks).
 \end{itemize}
