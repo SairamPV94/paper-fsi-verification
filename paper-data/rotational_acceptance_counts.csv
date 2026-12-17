@@ -1,9 +1,11 @@
-run,both,r1_only,r2_only,absolute,A_fail_both_measures_test_pct,B_strict_mode_reject_pct,single_measure_share_pct
-torsion_M1,32,0,700,68,96.0,86.62,87.5
-torsion_M2,47,1,682,70,94.12,84.5,85.4
-torsion_M3,56,0,667,77,93.0,82.12,83.4
-combined_M1,26,0,743,31,96.75,92.25,92.9
-combined_M2,26,0,742,32,96.75,92.12,92.8
-combined_M3,20,0,715,65,97.5,88.0,89.4
-combined_M2_absTol1e-10 (F3B),17,0,720,63,97.88,88.25,90.0
-radial_M1,49,0,724,27,93.88,89.75,90.5
+run,steps,both,r1_only,r2_only,absolute,A_fail_both_measures_test_pct,B_strict_mode_reject_pct,single_measure_share_pct,p_solves_at_maxIter_startup,p_solves_at_maxIter_later,steps_with_later_maxIter,max_final_residual_later
+torsion_M1,800,33,1,694,72,95.88,86.62,86.9,0,0,0,0.0e+00
+torsion_M2,800,44,1,686,69,94.50,85.00,85.9,0,0,0,0.0e+00
+torsion_M3,800,50,0,668,82,93.75,82.88,83.5,0,0,0,0.0e+00
+combined_M1,800,23,0,747,30,97.12,92.12,93.4,51,0,0,0.0e+00
+combined_M2,800,32,0,735,33,96.00,91.12,91.9,51,59,1,2.6e-12
+combined_M3,800,16,0,723,61,98.00,88.62,90.4,51,515,12,7.2e-12
+radial_M1,800,37,0,730,33,95.38,90.25,91.2,51,0,0,0.0e+00
+radial_M2,800,23,0,743,34,97.12,92.12,92.9,51,174,3,1.9e-12
+radial_M3,800,16,0,721,63,98.00,88.25,90.1,51,660,17,8.1e-12
+dt2_combined_M2,1600,33,0,1501,66,97.94,92.50,93.8,119,84,1,2.1e-12
